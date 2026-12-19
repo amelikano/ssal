@@ -106,6 +106,9 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 
 ## GitHub Actions 자동 갱신
 
+> 저장소 파일 목록에 `.github/workflows/update-events.yml`이 없다면, `scripts/update-events.workflow.yml`에 같은 내용이 있습니다. GitHub에서 **Add file → Create new file** 로 경로를 `.github/workflows/update-events.yml`로 지정하고 이 파일 내용을 그대로 붙여 넣어 커밋하세요.
+
+
 `.github/workflows/update-events.yml`
 
 - 실행 시각: 매일 **09:00 · 12:00 KST** (`cron: '0 0,3 * * *'`, UTC 기준) + 수동 실행(`workflow_dispatch`)
