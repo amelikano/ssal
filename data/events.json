@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T18:57:50+09:00",
+ "generated_at": "2026-12-19T21:55:24+09:00",
  "today": "2026-12-19",
  "count": 339,
  "counts": {
@@ -21,7 +21,7 @@
    "name": "yeokdaega",
    "label": "오늘역대가",
    "url": "https://yeokdaega.pages.dev/events/",
-   "fetched": 86,
+   "fetched": 91,
    "ok": true
   },
   {
@@ -2787,7 +2787,8 @@
    "id": "ev-a582b0ad3d",
    "sources": [
     "seed",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트"
   },
@@ -3218,7 +3219,8 @@
    "sources": [
     "seed",
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트"
   },
@@ -3687,7 +3689,8 @@
    "id": "ev-04a9aed7ab",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "설문"
   },
@@ -4194,7 +4197,7 @@
    "prize": "2만원 상당 기프티콘 100명 추첨",
    "deadline": "2026-12-24",
    "time": "",
-   "announce": "",
+   "announce": "2026-12-30",
    "url": "https://mpb.opentest.kr/",
    "noLogin": true,
    "sns": false,
@@ -4205,7 +4208,8 @@
    "id": "ev-3f6ecd0408",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "투표"
   },
@@ -7398,7 +7402,8 @@
    "id": "ev-8bc582ddcf",
    "sources": [
     "seed",
-    "utilpick"
+    "utilpick",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트"
   },
