@@ -127,10 +127,16 @@ gh run list --workflow update-events.yml -R amelikano/ssal
 
 ### 1) Cloudflare Pages (현재 배포 방식)
 
-- 프로젝트 이름: `todayssal` → <https://todayssal.pages.dev/>
-- Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** 에서 이 저장소를 선택
-- Framework preset: `None`, Build command: 비움, **Build output directory: `/`**
-- `main`에 `data/events.json` 갱신 커밋이 푸시되면 Cloudflare Pages가 자동으로 다시 배포합니다.
+- 프로젝트: `todayssal` → <https://todayssal.pages.dev/> (Direct Upload 프로젝트, `production_branch=main`)
+- 공개 파일 9개(`index.html`, `guide.html`, `privacy.html`, `assets/*`, `data/events.json`, `robots.txt`, `sitemap.xml`)만 골라 Cloudflare Pages API로 배포한다. README·scripts 등 저장소 파일은 배포에서 자동 제외된다.
+
+```bash
+cd work/ssalmeok-web
+CF_PAGES_TOKEN="$CF_PAGES_TOKEN" python3 scripts/deploy_pages.py --message "chore: 이벤트 데이터 자동 갱신"
+```
+
+- `CF_PAGES_TOKEN`은 금고(vault)의 이름 있는 비밀값 `CF_PAGES_TOKEN`(권한: Cloudflare Pages:Edit, 계정 `bdb030994a0ce1994ccaa707a9fa9ce9`)이다. 값은 채팅·파일에 쓰지 않는다.
+- `--directory`로 다른 폴더를 배포할 수 있고, `--dry-run`으로 업로드 전 파일 목록만 확인할 수 있다.
 
 ### 2) GitHub Pages (기존 호스팅 — 현재 미사용)
 
