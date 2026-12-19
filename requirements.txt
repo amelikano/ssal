@@ -1,0 +1,5 @@
+# 쌀먹 캘린더 이벤트 수집기(scripts/collect_events.py) 의존성
+#
+# Python 3.10+ 표준 라이브러리(urllib, json, re, html, difflib 등)만 사용합니다.
+# 외부 패키지가 없어 GitHub Actions에서 별도 설치 없이 바로 실행됩니다.
+# 나중에 requests/beautifulsoup4 등을 추가하면 이 파일에 적어 주세요.

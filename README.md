@@ -1,0 +1,157 @@
+# 🗓️ 쌀먹 캘린더
+
+초기 비용 0원으로 운영하는 **무료 경품 · 설문 · 퀴즈 마감 달력** 웹사이트입니다.
+GitHub Pages(또는 Cloudflare Pages)에 그대로 배포할 수 있고, GitHub Actions가 매일 오전 9시·낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신합니다.
+
+- 공개 주소: <https://amelikano.github.io/ssal/>
+- 저장소: <https://github.com/amelikano/ssal>
+- 문의·수정 요청: [GitHub Issues](https://github.com/amelikano/ssal/issues)
+
+## 주요 기능
+
+- **월간 달력**: 이벤트가 있는 날짜에 점 표시. 날짜를 누르면 그날 마감(또는 발표) 이벤트만 모아 봅니다. 마감일 / 발표일 모드 전환.
+- **상단 요약 카드**: 오늘 날짜, 오늘 마감 건수, 전체 건수, 마감 임박(3일 이내) 응모 진행률 바.
+- **대량 데이터 대응**: 300건 이상의 이벤트도 답답하지 않도록
+  - `마감 임박 3일 먼저` / `전체 보기` 전환
+  - 날짜 섹션 접기·펼치기, 날짜별 `N건 더 보기`
+  - `고액 경품`(치킨·1만원 이상 상품권·전자기기 등) 필터 칩
+- **필터**: `전체` · `로그인X` · `10초 컷` · `인스타·SNS` · `고액 경품` · `완료 숨기기`
+- **검색**: 기관, 경품, 제목, 정답 키워드 검색
+- **응모 완료 체크**: `localStorage`에 기기에만 저장(서버 전송 없음)
+- **정답 보기**: 확인된 퀴즈 정답·시크릿 키워드·SNS 참여 방법을 카드에서 펼쳐 봅니다.
+- **라이트/다크 자동**, PC 2열 레이아웃 + 모바일 단일 컬럼, Pretendard 기반 타이포그래피
+- **광고 슬롯**(사이드바 · 인피드 · 하단)과 애드센스 심사 대비 콘텐츠 페이지(`guide.html`, `privacy.html`)
+
+## 폴더 구조
+
+```
+ssalmeok-web/
+├── index.html                 메인 캘린더 페이지
+├── guide.html                 참여 가이드 · 당첨 팁 · 자주 묻는 질문 · 데이터 출처
+├── privacy.html               개인정보처리방침
+├── assets/
+│   ├── style.css              공통 스타일 (라이트/다크)
+│   ├── app.js                 이벤트 로딩·달력·필터·검색·체크 저장
+│   └── favicon.svg
+├── data/
+│   └── events.json            자동 수집 결과 (크롤러가 생성)
+├── scripts/
+│   ├── collect_events.py      다중 소스 이벤트 수집·정규화·중복 제거
+│   └── seed_events.json       직접 확인한 이벤트 시드(응모 링크·정답·발표일)
+├── requirements.txt           의존성 (표준 라이브러리만 사용 → 외부 패키지 없음)
+├── robots.txt · sitemap.xml · .nojekyll
+└── .github/workflows/update-events.yml
+```
+
+## 로컬에서 실행하기
+
+`index.html`은 `fetch('./data/events.json')`으로 데이터를 읽으므로 파일을 더블클릭(`file://`)하지 말고 간단한 HTTP 서버로 열어 주세요.
+
+```bash
+cd ssalmeok-web
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000/ 접속
+```
+
+테스트용으로 오늘 날짜를 고정하고 싶으면 `http://localhost:8000/?today=2026-12-19` 처럼 `today` 파라미터를 붙일 수 있습니다.
+
+## 이벤트 수집기 (`scripts/collect_events.py`)
+
+Python 3.10+ **표준 라이브러리만** 사용합니다. 아래 공개 소스를 순서대로 호출해 정규화하고 중복을 합친 뒤 오늘(KST) 이후 마감 이벤트만 남겨 `data/events.json`에 씁니다.
+
+| 소스 | 주소 | 방식 |
+|---|---|---|
+| 유틸픽 경품픽 | `https://utilpick.com/api/events` | 공개 JSON API |
+| 오늘역대가 | `https://yeokdaega.pages.dev/data/events.js` + `/events/` | `window.EVENTS` 배열 + 상세 카드 HTML(참여 조건·발표일) |
+| 줍줍노트 | `https://event.lalatap.kr/ai.json` (실패 시 `llms.txt`) | 공개 JSON / 텍스트 |
+| 날마다.이벤트 | `https://event.nalmada.net/` | 공개 HTML(카드 태그·확인된 정답) |
+| 직접 확인 시드 | `scripts/seed_events.json` | 운영자가 직접 확인한 응모 링크·정답·발표일 보강 |
+
+```bash
+python3 scripts/collect_events.py                 # 오늘(KST) 기준으로 수집
+python3 scripts/collect_events.py --today 2026-12-19 --output data/events.json
+python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
+```
+
+### 정규화 필드 (`data/events.json`의 `events[]`)
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `id` | string | 안정적인 이벤트 ID(`ev-` + 제목 해시). 매일 같은 이벤트면 같은 ID라 `localStorage` 완료 체크가 유지됩니다. |
+| `title` | string | 화면 표시용 제목 (끝의 “— 경품 100명” 부제는 정리) |
+| `org` | string | 주최 기관 |
+| `prize` | string | 경품·당첨 인원 |
+| `deadline` | `YYYY-MM-DD` | 마감일 (KST) |
+| `time` | `HH:MM` 또는 `""` | 마감 시각(23:59는 표시하지 않도록 빈 값) |
+| `announce` | `YYYY-MM-DD` 또는 `""` | 당첨자 발표일 |
+| `noLogin` | bool | 로그인 없이 응모 가능한지 (`auth_required`·참여 조건 기반) |
+| `sns` | bool | 인스타·SNS 팔로우·댓글·공유 등 미션 또는 SNS 채널 조사 여부 |
+| `quick` | bool | OX·초성·낱말 퀴즈, 투표 등 ‘10초 컷’ 이벤트 여부 |
+| `highValue` | bool | 치킨·케이크·피자, 1만원 이상 상품권·포인트, 전자기기·항공권·숙박 등 고액 경품 여부 |
+| `answer` | string | 확인된 정답·시크릿 키워드·참여 방법 (없으면 `""`) |
+| `url` | string | 공식 응모 페이지(가능하면 바로 열리는 폼) |
+| `category` | string | `survey` · `quiz` · `vote` · `event` · `contest` · `apptech` · `coupon` · `trial` |
+| `source` / `sources` | string / string[] | 대표 수집원과 병합된 수집원 목록 |
+
+`data/events.json` 상단에는 `generated_at`, `today`, `count`, `counts`(로그인X·SNS·10초컷·고액·정답 건수), `sources`(소스별 수집 건수·성공 여부)가 함께 들어갑니다.
+
+### 중복 제거 규칙
+
+- 같은 응모 링크(폼 URL) + 제목 유사 → 같은 이벤트로 병합
+- 제목 정규화(연도·괄호 부연·기호 제거) 유사도 + 기관 유사도 → 병합
+- 같은 캠페인의 다른 회차(`이벤트 01/02`, ①·②·③)는 합치지 않음
+- 병합 시 필드 우선순위: `seed` > `utilpick` > `nalmada` > `yeokdaega` > `lalatap`
+  (제목·응모 링크·정답·발표일은 직접 확인한 시드와 정리된 목록을 우선, 마감일은 다수결)
+- 한 소스가 실패해도 나머지 소스로 계속 진행하며, 직전 `data/events.json`에 있던 그 소스의 이벤트로 빈자리를 메웁니다.
+
+## GitHub Actions 자동 갱신
+
+`.github/workflows/update-events.yml`
+
+- 실행 시각: 매일 **09:00 · 12:00 KST** (`cron: '0 0,3 * * *'`, UTC 기준) + 수동 실행(`workflow_dispatch`)
+- `permissions: contents: write` 로 `GITHUB_TOKEN`이 저장소에 커밋·푸시할 수 있게 함
+- `python scripts/collect_events.py` 실행 → JSON 검증 → `data/events.json`이 바뀐 경우에만 `github-actions[bot]` 이름으로 커밋·푸시
+- 첫 실행은 Actions 탭에서 `Update events data` → **Run workflow** 를 누르거나:
+
+```bash
+gh workflow run update-events.yml -R amelikano/ssal
+gh run list --workflow update-events.yml -R amelikano/ssal
+```
+
+> 저장소 Settings → Actions → General → Workflow permissions 가 “Read repository contents and packages permissions”여도 워크플로 파일에 선언한 `permissions: contents: write`가 우선 적용됩니다. 만약 push가 403으로 실패하면 “Read and write permissions”로 바꿔 주세요.
+
+## 배포 방법
+
+### 1) GitHub Pages (현재 배포 방식)
+
+1. 이 폴더(`ssalmeok-web`)를 GitHub 저장소의 루트로 푸시합니다. (`.nojekyll` 포함 → Jekyll 처리 없이 정적 파일 그대로 배포)
+2. 저장소 **Settings → Pages → Build and deployment → Source: Deploy from a branch**, Branch: `main` / `/ (root)` 선택.
+3. 1~2분 뒤 `https://<계정>.github.io/<저장소>/` 에서 열립니다.
+
+CLI로 한 번에 설정하려면:
+
+```bash
+gh api -X POST repos/amelikano/ssal/pages \
+  -f "source[branch]=main" -f "source[path]=/" \
+  || gh api -X PUT repos/amelikano/ssal/pages \
+       -f "source[branch]=main" -f "source[path]=/"
+```
+
+### 2) Cloudflare Pages (비용 0원 대안)
+
+1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** 에서 저장소를 선택
+2. Framework preset: `None`, Build command: 비움, **Build output directory: `/`**
+3. 배포 후 `https://<프로젝트>.pages.dev` 주소가 생깁니다. GitHub Actions가 `data/events.json`을 커밋하면 Cloudflare Pages가 자동으로 다시 배포합니다.
+4. `index.html`의 `og:url`, `sitemap.xml`, `robots.txt`의 도메인을 실제 주소로 바꿔 주세요.
+
+## 구글 애드센스 준비
+
+- 광고 슬롯은 `index.html`의 `.ad-slot` 3곳(사이드바 300×250, 목록 중간, 하단)에 자리 표시자로 있습니다. 승인 후 애드센스 코드를 해당 슬롯이나 `</head>`에 넣고 자리 표시자를 교체하면 됩니다.
+- 심사에 도움이 되도록 `guide.html`(참여 가이드·당첨 팁·FAQ·데이터 출처), `privacy.html`(개인정보처리방침), `robots.txt`, `sitemap.xml`을 포함했습니다.
+- 승인 후 `ads.txt`(게시자 ID 포함)를 루트에 추가하세요.
+
+## 주의 · 면책
+
+- 이 사이트는 공개된 이벤트 정보를 정리해 안내만 합니다. 응모 대행·당첨 예측·당첨 보장을 하지 않습니다.
+- 마감일·경품·당첨 인원·참여 자격은 주최 기관 사정으로 바뀔 수 있으며, **주최 기관의 공지가 항상 우선**합니다.
+- 개인정보는 공식 응모 페이지에만 입력하세요. 사이트는 개인정보를 수집하지 않고, 완료 체크는 브라우저에만 저장됩니다.
