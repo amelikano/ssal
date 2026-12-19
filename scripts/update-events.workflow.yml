@@ -1,9 +1,9 @@
 name: Update events data
 
-# 매일 09:00 · 12:00 (KST) 자동 실행, 수동 실행(workflow_dispatch)도 지원
+# 매일 03:00 UTC(한국시간 12:00) 자동 실행 · 수동 실행(workflow_dispatch) 지원
 on:
   schedule:
-    - cron: '0 0,3 * * *'   # 00:00 · 03:00 UTC = 09:00 · 12:00 KST
+    - cron: '0 3 * * *'   # 03:00 UTC = 12:00 KST
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Collect free events
-        run: python scripts/collect_events.py
+        run: python scripts/collect_events.py --today "$(TZ=Asia/Seoul date +%F)"
 
       - name: Verify output is valid JSON
         run: |
@@ -42,7 +42,7 @@ jobs:
           assert isinstance(data, dict) and isinstance(data.get('events'), list)
           assert data['count'] == len(data['events'])
           assert data['count'] >= 1
-          print(f"events.json OK: {data['count']}건 · generated_at {data.get('generated_at')}")
+          print(f"events.json OK: {data['count']}건 · generated_at {data.get('generated_at')} · today {data.get('today')}")
           PY
 
       - name: Commit and push if changed
@@ -53,6 +53,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "data/events.json 변경 없음 — 커밋하지 않습니다."
           else
-            git commit -m "chore: update events data ($(TZ=Asia/Seoul date +%Y-%m-%d %H:%M KST))"
+            git commit -m "chore: update events data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
             git push
           fi
+
+      - name: Deploy to Cloudflare Pages (todayssal)
+        env:
+          CF_PAGES_TOKEN: ${{ secrets.CF_PAGES_TOKEN }}
+        run: |
+          python scripts/deploy_pages.py --message "chore: 이벤트 데이터 자동 갱신 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"

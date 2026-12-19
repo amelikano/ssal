@@ -1,7 +1,7 @@
 # 🗓️ 쌀먹 캘린더
 
 초기 비용 0원으로 운영하는 **무료 경품 · 설문 · 퀴즈 마감 달력** 웹사이트입니다.
-Cloudflare Pages에 그대로 배포할 수 있고, 매일 오전 9시·낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신·배포합니다.
+Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신하고 Cloudflare Pages(`todayssal`)에 다시 배포합니다.
 
 - 공개 주소: <https://todayssal.pages.dev/>
 - 저장소: <https://github.com/amelikano/ssal>
@@ -111,9 +111,9 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 
 `.github/workflows/update-events.yml`
 
-- 실행 시각: 매일 **09:00 · 12:00 KST** (`cron: '0 0,3 * * *'`, UTC 기준) + 수동 실행(`workflow_dispatch`)
+- 실행 시각: 매일 **12:00 KST** (`cron: '0 3 * * *'`, 03:00 UTC) + 수동 실행(`workflow_dispatch`)
 - `permissions: contents: write` 로 `GITHUB_TOKEN`이 저장소에 커밋·푸시할 수 있게 함
-- `python scripts/collect_events.py` 실행 → JSON 검증 → `data/events.json`이 바뀐 경우에만 `github-actions[bot]` 이름으로 커밋·푸시
+- `python scripts/collect_events.py --today "$(TZ=Asia/Seoul date +%F)"` 실행 → JSON 검증 → `data/events.json`이 바뀐 경우에만 `github-actions[bot]` 이름으로 커밋·푸시 → `python scripts/deploy_pages.py`로 Cloudflare Pages(`todayssal`) 배포(저장소 시크릿 `CF_PAGES_TOKEN` 사용)
 - 첫 실행은 Actions 탭에서 `Update events data` → **Run workflow** 를 누르거나:
 
 ```bash
@@ -136,6 +136,7 @@ CF_PAGES_TOKEN="$CF_PAGES_TOKEN" python3 scripts/deploy_pages.py --message "chor
 ```
 
 - `CF_PAGES_TOKEN`은 금고(vault)의 이름 있는 비밀값 `CF_PAGES_TOKEN`(권한: Cloudflare Pages:Edit, 계정 `bdb030994a0ce1994ccaa707a9fa9ce9`)이다. 값은 채팅·파일에 쓰지 않는다.
+- GitHub Actions에서는 같은 이름의 Repository secret `CF_PAGES_TOKEN`(Settings → Secrets and variables → Actions)으로 전달된다.
 - `--directory`로 다른 폴더를 배포할 수 있고, `--dry-run`으로 업로드 전 파일 목록만 확인할 수 있다.
 
 ### 2) GitHub Pages (기존 호스팅 — 현재 미사용)
