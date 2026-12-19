@@ -1,11 +1,11 @@
 # 🗓️ 쌀먹 캘린더
 
 초기 비용 0원으로 운영하는 **무료 경품 · 설문 · 퀴즈 마감 달력** 웹사이트입니다.
-GitHub Pages(또는 Cloudflare Pages)에 그대로 배포할 수 있고, GitHub Actions가 매일 오전 9시·낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신합니다.
+Cloudflare Pages에 그대로 배포할 수 있고, 매일 오전 9시·낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신·배포합니다.
 
-- 공개 주소: <https://amelikano.github.io/ssal/>
+- 공개 주소: <https://todayssal.pages.dev/>
 - 저장소: <https://github.com/amelikano/ssal>
-- 문의·수정 요청: [GitHub Issues](https://github.com/amelikano/ssal/issues)
+- 문의·수정 요청: 운영팀 문의 창구 준비 중
 
 ## 주요 기능
 
@@ -125,27 +125,18 @@ gh run list --workflow update-events.yml -R amelikano/ssal
 
 ## 배포 방법
 
-### 1) GitHub Pages (현재 배포 방식)
+### 1) Cloudflare Pages (현재 배포 방식)
+
+- 프로젝트 이름: `todayssal` → <https://todayssal.pages.dev/>
+- Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** 에서 이 저장소를 선택
+- Framework preset: `None`, Build command: 비움, **Build output directory: `/`**
+- `main`에 `data/events.json` 갱신 커밋이 푸시되면 Cloudflare Pages가 자동으로 다시 배포합니다.
+
+### 2) GitHub Pages (기존 호스팅 — 현재 미사용)
 
 1. 이 폴더(`ssalmeok-web`)를 GitHub 저장소의 루트로 푸시합니다. (`.nojekyll` 포함 → Jekyll 처리 없이 정적 파일 그대로 배포)
 2. 저장소 **Settings → Pages → Build and deployment → Source: Deploy from a branch**, Branch: `main` / `/ (root)` 선택.
 3. 1~2분 뒤 `https://<계정>.github.io/<저장소>/` 에서 열립니다.
-
-CLI로 한 번에 설정하려면:
-
-```bash
-gh api -X POST repos/amelikano/ssal/pages \
-  -f "source[branch]=main" -f "source[path]=/" \
-  || gh api -X PUT repos/amelikano/ssal/pages \
-       -f "source[branch]=main" -f "source[path]=/"
-```
-
-### 2) Cloudflare Pages (비용 0원 대안)
-
-1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** 에서 저장소를 선택
-2. Framework preset: `None`, Build command: 비움, **Build output directory: `/`**
-3. 배포 후 `https://<프로젝트>.pages.dev` 주소가 생깁니다. GitHub Actions가 `data/events.json`을 커밋하면 Cloudflare Pages가 자동으로 다시 배포합니다.
-4. `index.html`의 `og:url`, `sitemap.xml`, `robots.txt`의 도메인을 실제 주소로 바꿔 주세요.
 
 ## 구글 애드센스 준비
 

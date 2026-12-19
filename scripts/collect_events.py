@@ -55,7 +55,7 @@ SEED_PATH = HERE / "seed_events.json"
 
 USER_AGENT = (
     "Mozilla/5.0 (compatible; SsalmeokCalendarBot/1.0; "
-    "+https://github.com/amelikano/ssal)"
+    "+https://todayssal.pages.dev/)"
 )
 
 SOURCE_META = {

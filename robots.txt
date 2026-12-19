@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://amelikano.github.io/ssal/sitemap.xml
+Sitemap: https://todayssal.pages.dev/sitemap.xml
