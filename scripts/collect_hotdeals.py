@@ -19,8 +19,10 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
   단축 URL(bit.ly·me2.do 등)이나 낯선 개인 도메인은 `original_url = ""`로 비워 원문 커뮤니티 글에서 확인하게 한다.
 - 각 딜에 original_price(정가, 원)·discount_rate(할인율, %)를 보강한다. 근거 없는 숫자는 지어내지 않으며
   ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 차단 없이 열리는 쇼핑몰
-  상품 페이지의 정가/소비자가/할인전가격(JSON-LD·OpenGraph·가격 DOM) ④ 외부 쇼핑 검색(차단 시 즉시 중단)
-  순으로 확인되는 값만 채운다.
+  상품 페이지의 정가/소비자가/할인전가격(JSON-LD·OpenGraph·가격 DOM)
+  ④ 네이버 쇼핑 검색 오픈API(Client ID/Secret, .env 또는 환경변수) — 상품명·모델·수량/용량이
+  일치하는 일반 상품 최저가(lprice)만 채택(`price_source="naver_api"`)
+  순으로 확인되는 값만 채운다. 키가 없으면 기존 HTML 쇼핑 검색(차단 시 즉시 중단)으로 대체한다.
 
 사용:
     python3 scripts/collect_hotdeals.py
@@ -35,6 +37,7 @@ import html as H
 import io
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -1418,6 +1421,310 @@ def enrich_original_prices(deals, limit=56, delay=0.3, log=None):
     return filled
 
 
+# ── 네이버 쇼핑 검색 오픈API (정가/최저가 비교) ───────────────────────────────
+# https://openapi.naver.com/v1/search/shop.json · 헤더 X-Naver-Client-Id / X-Naver-Client-Secret
+# (하루 25,000회). original_price가 비어 있는 딜만 핵심 상품명으로 검색(display=5, sort=sim)하고,
+# 상품명 토큰·모델 식별자·수량/용량 단위가 모두 일치하는 일반 상품 최저가(lprice)만
+# lprice > price, 5 <= discount_rate <= 85 일 때 original_price·price_source="naver_api"로 채운다.
+NAVER_API_SHOP_URL = "https://openapi.naver.com/v1/search/shop.json"
+NAVER_API_DISPLAY = 5
+NAVER_API_SORT = "sim"
+NAVER_API_EXCLUDE = "used:rental"       # 중고·렌탈 제외(일반 상품 최저가만)
+NAVER_API_STOP_STATUS = {401, 403, 429, 500, 502, 503}
+
+
+def load_env_file(path=None):
+    """ROOT/.env(KEY=VALUE)를 읽어 아직 없는 환경변수만 채운다. 파일이 없으면 조용히 넘어간다."""
+    p = Path(path) if path else ROOT / ".env"
+    if not p.is_file():
+        return False
+    try:
+        for raw in p.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key, val = key.strip(), val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def naver_api_credentials():
+    cid = (os.environ.get("NAVER_CLIENT_ID") or "").strip()
+    csec = (os.environ.get("NAVER_CLIENT_SECRET") or "").strip()
+    return (cid, csec) if cid and csec else None
+
+
+def naver_shop_search(query, client_id, client_secret, display=NAVER_API_DISPLAY, sort=NAVER_API_SORT, timeout=15):
+    """네이버 쇼핑 검색 오픈API 호출 → {'status': int|None, 'items': [...], 'error': str|None}"""
+    qs = urlparse.urlencode({"query": query, "display": int(display), "sort": sort, "exclude": NAVER_API_EXCLUDE})
+    req = urlrequest.Request(NAVER_API_SHOP_URL + "?" + qs, headers={
+        "X-Naver-Client-Id": client_id,
+        "X-Naver-Client-Secret": client_secret,
+        "User-Agent": UA,
+        "Accept": "application/json",
+    })
+    t0 = time.time()
+    try:
+        with urlrequest.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            status = resp.status
+    except urlerror.HTTPError as e:
+        try:
+            raw = e.read()
+        except Exception:  # noqa: BLE001
+            raw = b""
+        status = e.code
+    except Exception as e:  # noqa: BLE001
+        return {"status": None, "items": [], "error": repr(e), "sec": round(time.time() - t0, 2)}
+    try:
+        obj = json.loads(raw.decode("utf-8", errors="replace"))
+    except Exception:  # noqa: BLE001
+        obj = {}
+    items = obj.get("items") if isinstance(obj, dict) else None
+    err = None
+    if status != 200:
+        err = (obj.get("errorMessage") if isinstance(obj, dict) else None) or f"HTTP {status}"
+    return {"status": status, "items": items if isinstance(items, list) else [], "error": err,
+            "sec": round(time.time() - t0, 2)}
+
+
+# 매장명·수식어·홍보 문구 (검색어에서는 제거)
+_NAVER_PROMO_RE = re.compile(
+    r"(?:지역별\s*상이|타겟\s*쿠폰\s*적용가|타겟|역대가|역대급|초특가|특가|핫딜|떨이|최저가|무료\s*배송|"
+    r"한정\s*수량|오늘만|마감\s*임박|쿠폰\s*적용가|쿠폰|적용가|공동\s*구매|모음전|체감가|결제가|기한\s*임박|"
+    r"패밀리\s*세일|타임\s*세일|빅\s*세일|브랜드\s*데이|(?<![가-힣])할인가?(?![가-힣])|(?<![가-힣])세일(?![가-힣])|옵션\s*선택|골라담기|랜덤)", re.I)
+
+# 할인율(%)·세일 배너따위 상품이 아닌 글 — 네이버 최저가 비교 대상에서 제외
+_NAVER_BANNER_RE = re.compile(
+    r"(?:패밀리\s*세일|타임\s*세일|빅\s*세일|브랜드\s*데이|모음전|기획전|특가\s*전|세일\s*전|최대\s*\d+\s*%|"
+    r"~\s*$|부터|제품\s*다양|전품목|전상품|래플딜|행사\s*$)", re.I)
+
+# 상품명 동일성 판정에서 빼는 홍보·쇼핑몰 수식어 토큰(소문자)
+_ID_NOISE = {
+    "무료배송", "무료", "정품", "공식", "공식인증점", "세일", "할인", "특가", "초특가", "핫딜", "최저가",
+    "최대", "쿠폰", "적용가", "행사", "기획전", "판매", "발송", "증정", "사은품", "한정", "수량", "오늘",
+    "마감", "임박", "역대가", "역대급", "공동구매", "모음전", "골라담기", "옵션선택", "체감가", "결제가",
+    "최종", "포함", "기준", "이상", "이하", "신규", "가입", "패밀리세일", "타겟", "상이", "지역별",
+    "정식", "판매처", "인기", "신상", "추천", "출시", "정발", "한정판", "한정수량",
+}
+
+
+def build_naver_query(title):
+    """딜 제목 → 네이버 쇼핑 검색어. 괄호 안 매장명·수식어·증정 문구와 홍보 단어를 제거한 핵심 상품명."""
+    t = strip_junk_tags(str(title or ""))
+    t = re.sub(r"\([^()]{0,80}\)|\[[^\[\]]{0,80}\]|（[^（）]{0,80}）|【[^【】]{0,80}】", " ", t)
+    t = _NAVER_PROMO_RE.sub(" ", t)
+    # 할인율 표기만 제거(함량 % — 예: '3.5% 멸균우유' — 는 유지)
+    t = re.sub(r"(?:최대\s*)?\d+(?:\.\d+)?\s*%\s*(?:할인|세일|dc|DC)?\s*~?", lambda m: " " if ("최대" in m.group(0) or "할인" in m.group(0) or "세일" in m.group(0) or m.group(0).rstrip().endswith("~")) else m.group(0), t)
+    # 쉼표 찍힌 원 가격("13,560원")·단위 뒤 x 표기("175mlx30캔" → "175ml 30캔") 정리
+    t = re.sub(r"(?<!\d)\d{1,3}(?:,\d{3})+\s*원", " ", t)
+    t = re.sub(r"(\d+(?:\.\d+)?\s*(?:kg|mg|ml|g|l|개입|개|병|팩|판|롤|구|박스|봉|포|캔|입|장|매|종))\s*[xX×]\s*(\d+)",
+               r"\1 \2", t, flags=re.I)
+    t = re.sub(r"(?<=\s)[xX×]\s*(?=\d)", " ", t)
+    t = t.replace(",", "")
+    t = re.sub(r"(?<=\d)\s*\+\s*(?=\d)", "+", t)
+    t = re.sub(r"[^0-9A-Za-z가-힣.%+]+", " ", t)
+    t = re.sub(r"\s+외(?:\s|$)", " ", t)
+    t = re.sub(r"\s*(?:외|등|및|\+)\s*$", "", t)
+    t = re.sub(r"\s+", " ", t).strip(" .%+")
+    return t
+
+
+_QTY_UNITS = {
+    "kg": ("mass", 1000.0), "킬로그램": ("mass", 1000.0),
+    "g": ("mass", 1.0), "그램": ("mass", 1.0),
+    "mg": ("mass", 0.001),
+    "l": ("vol", 1000.0), "리터": ("vol", 1000.0), "ml": ("vol", 1.0),
+    "개입": ("pcs", 1.0), "개": ("pcs", 1.0), "입": ("pcs", 1.0), "포": ("pcs", 1.0), "봉": ("pcs", 1.0),
+    "캔": ("pcs", 1.0), "장": ("pcs", 1.0), "매": ("pcs", 1.0), "병": ("pcs", 1.0), "팩": ("pcs", 1.0),
+    "판": ("pcs", 1.0), "롤": ("pcs", 1.0), "구": ("pcs", 1.0), "마리": ("pcs", 1.0),
+    "pcs": ("pcs", 1.0), "ea": ("pcs", 1.0), "p": ("pcs", 1.0),
+    "박스": ("box", 1.0), "세트": ("box", 1.0), "묶음": ("box", 1.0), "인분": ("box", 1.0),
+    "종": ("kind", 1.0),
+}
+_QTY_UNIT_ALT = "|".join(sorted((re.escape(u) for u in _QTY_UNITS), key=len, reverse=True))
+_QTY_RE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(" + _QTY_UNIT_ALT + r")(?![a-z가-힣])", re.I)
+_QTY_TOKEN_RE = re.compile(r"^(\d+(?:\.\d+)?)(" + _QTY_UNIT_ALT + r")$", re.I)
+
+
+def _is_quantity_token(tok):
+    return bool(_QTY_TOKEN_RE.match(str(tok or "")))
+
+
+def extract_quantities(text):
+    """상품명의 수량·용량을 {(차원, 정규화값)}으로 추출.
+
+    kg→g, L→mL, mg→g로 환산하고 개·입·병·캔·팩·판·구 등 낱개 단위는 pcs, 박스·세트·묶음·인분은 box,
+    종(맛/종류 수)은 kind로 묶는다. "12개월"처럼 수량이 아닌 표기(개월)는 잡히지 않는다.
+    """
+    s = str(text or "")
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*(kg|mg|ml|g|l|개입|개|병|팩|판|롤|구|박스|봉|포|캔|입|장|매|종|마리|인분)\s*[xX×]\s*(?=\d)",
+               r"\1\2 ", s, flags=re.I)
+    out = set()
+    for m in _QTY_RE.finditer(s):
+        try:
+            num = float(m.group(1))
+        except Exception:  # noqa: BLE001
+            continue
+        dim_mult = _QTY_UNITS.get(m.group(2).lower())
+        if not dim_mult:
+            continue
+        dim, mult = dim_mult
+        val = num * mult
+        out.add((dim, int(round(val)) if abs(val - round(val)) < 1e-6 else round(val, 3)))
+    return out
+
+
+_ID_TOK_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:%?[a-z가-힣]+)?|[a-z가-힣]+", re.I)
+
+
+def _clean_for_tokens(s):
+    s = re.sub(r"<[^>]+>", " ", str(s or "")).replace(",", "")
+    s = re.sub(r"\b\d{1,2}\s*[/.~\-]\s*\d{1,2}(?:\s*[/.~\-]\s*\d{1,2})?\b", " ", s)
+    s = re.sub(r"\d{1,2}\s*월\s*\d{1,2}\s*일?", " ", s)
+    s = re.sub(r"(\d)\s+(kg|mg|ml|g|l|개입|개|병|팩|판|롤|구|박스|봉|포|캔|입|장|매|종|p|ea|gb|tb)\b", r"\1\2", s, flags=re.I)
+    return s
+
+
+def _token_set(s):
+    return {t for t in _ID_TOK_RE.findall(_clean_for_tokens(s).lower()) if len(t) >= 2 and t not in _ID_NOISE}
+
+
+def _plus_patterns(s):
+    """'2+1', '2+2+2', '12+256' 같은 묶음 표기(단위 없는 숫자+숫자)."""
+    return {re.sub(r"\s+", "", m.group(0)) for m in
+            re.finditer(r"(?<![\d.])\d+(?:\s*\+\s*\d+)+(?![\d.])", str(s or ""))}
+
+
+def _naver_item_reject_reason(deal_title, query, item_title, price, lprice):
+    """네이버 검색 결과 1건이 이 딜과 '같은 상품'인지 검증. 통과하면 None, 아니면 사유 문자열."""
+    want = _token_set(query)
+    have = _token_set(item_title)
+    if len(want) < 2:
+        return "query_too_short"
+    overlap = want & have
+    if len(overlap) < 2 or len(overlap) / len(want) < 0.6:
+        return f"title_mismatch({len(overlap)}/{len(want)})"
+    # 모델명·용량(GB/TB)·% 등 숫자가 들어간 식별 토큰은 모두 일치해야 한다
+    for tok in want:
+        if re.search(r"\d", tok) and not _is_quantity_token(tok) and tok not in have:
+            return f"identifier_missing({tok})"
+    # 수량·용량 단위 일치 검증 — 어긋나면 단품 최저가와 묶음 가격을 비교하는 오류가 나므로 절대 채우지 않는다
+    deal_q = extract_quantities(deal_title)
+    item_q = extract_quantities(item_title)
+    if deal_q:
+        missing = deal_q - item_q
+        if missing:
+            return f"quantity_mismatch(deal={sorted(deal_q)} item={sorted(item_q)})"
+    else:
+        for dim, val in item_q:
+            if (dim == "pcs" and val >= 2) or dim in ("box", "kind"):
+                return f"item_extra_quantity({sorted(item_q)})"
+        # 검색어가 짧고(2토큰 이하) 딜 제목에 수량·용량이 없으면, 결과 제목의 수량·용량이 다른 상품일 수 있어 제외
+        if item_q and len(want) <= 2:
+            return f"item_extra_quantity_short_query({sorted(item_q)})"
+    deal_plus, item_plus = _plus_patterns(deal_title), _plus_patterns(item_title)
+    if deal_plus and not deal_plus <= item_plus:
+        return f"plus_mismatch(deal={sorted(deal_plus)} item={sorted(item_plus)})"
+    if lprice <= price:
+        return f"not_cheaper(lprice={lprice}<=deal={price})"
+    rate = int(round((1 - price / lprice) * 100))
+    if not (5 <= rate <= 85):
+        return f"rate_out_of_range({rate}%)"
+    return None
+
+
+def enrich_original_prices_naver_api(deals, limit=600, delay=0.12, display=NAVER_API_DISPLAY, log=None):
+    """original_price가 비어 있는 딜에만 네이버 쇼핑 검색 오픈API로 정가(일반 최저가 lprice)를 보강한다.
+
+    - 상품명·모델 식별자·수량/용량 단위가 일치하고 lprice > price, 5 <= discount_rate <= 85일 때만 채운다.
+    - lprice가 0(가격 정보 없음)·중고/단종/판매예정 상품(productType 4~12)·상품명이 어긋난 결과는 건너뛴다.
+    - 401/403/429 등 인증·한도 오류면 이번 실행에서 즉시 중단한다.
+    """
+    creds = naver_api_credentials()
+    if not creds:
+        log and log("[naver-api] NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 없음 — 건너뜀")
+        return 0
+    cid, csec = creds
+    cands = [d for d in sorted(deals, key=lambda x: -float(x.get("score") or 0))
+             if not d.get("original_price") and d.get("price") and d.get("title")]
+    cands = cands[:max(0, int(limit))]
+    filled = tried = skipped = 0
+    for i, d in enumerate(cands):
+        if i:
+            time.sleep(delay)
+        title = d.get("title") or ""
+        try:
+            price = int(d["price"])
+        except Exception:  # noqa: BLE001
+            skipped += 1
+            continue
+        query = build_naver_query(title)
+        if _NAVER_BANNER_RE.search(title):
+            skipped += 1
+            continue
+        if len(_token_set(query)) < 2:
+            skipped += 1
+            continue
+        tried += 1
+        try:
+            res = naver_shop_search(query, cid, csec, display=display)
+        except Exception as e:  # noqa: BLE001
+            log and log(f"[naver-api] error {e!r} — 중단")
+            break
+        if res.get("status") in NAVER_API_STOP_STATUS:
+            log and log(f"[naver-api] HTTP {res.get('status')} {res.get('error')} — 중단")
+            break
+        if res.get("status") != 200:
+            skipped += 1
+            log and log(f"[naver-api] HTTP {res.get('status')} {res.get('error')} — 건너뜀")
+            continue
+        picked = None
+        reasons = []
+        for item in res.get("items") or []:
+            try:
+                ptype = int(item.get("productType")) if item.get("productType") not in (None, "") else None
+            except Exception:  # noqa: BLE001
+                ptype = None
+            if ptype is not None and ptype not in (1, 2, 3):
+                reasons.append("not_general_product")
+                continue
+            item_title = clean(item.get("title") or "")
+            try:
+                lprice = int(item.get("lprice") or 0)
+            except Exception:  # noqa: BLE001
+                lprice = 0
+            if lprice <= 0:
+                reasons.append("no_lprice")
+                continue
+            reason = _naver_item_reject_reason(title, query, item_title, price, lprice)
+            if reason:
+                reasons.append(reason)
+                continue
+            picked = (item, item_title, lprice)
+            break
+        if not picked:
+            skipped += 1
+            if log and reasons:
+                log(f"[naver-api] skip {title[:34]} | {reasons[0]}")
+            continue
+        item, item_title, lprice = picked
+        rate = int(round((1 - price / lprice) * 100))
+        d["original_price"] = lprice
+        d["discount_rate"] = rate
+        d["price_source"] = "naver_api"
+        filled += 1
+        if log:
+            log(f"[naver-api] {title[:32]} | 딜 {price:,} → lprice {lprice:,} ({rate}%) | {item_title[:46]} [{item.get('mallName')}]")
+    if log:
+        log(f"[naver-api] tried={tried} filled={filled} skipped={skipped} candidates={len(cands)}")
+    return filled
+
+
 # ── 열리는 쇼핑몰 상품 페이지 직접 정가 파싱 (차단 없는 몰만 · 실패 시 즉시 중단) ───────
 # 2026-12-20 이 환경(해외 IP)에서 소수 샘플로 HTTP 200 응답을 확인한 결과:
 #   열림  : www.cjthemarket.com(200), store.steampowered.com(200, cc=kr로 원화 가격), www.hmall.com(200),
@@ -1785,11 +2092,15 @@ def main(argv=None):
     ap.add_argument("--external-price-limit", type=int, default=56)
     ap.add_argument("--external-price-delay", type=float, default=0.3)
     ap.add_argument("--no-external-price", action="store_true")
+    ap.add_argument("--naver-price-limit", type=int, default=600)
+    ap.add_argument("--naver-price-delay", type=float, default=0.12)
+    ap.add_argument("--no-naver-price", action="store_true")
     ap.add_argument("--no-affiliate", action="store_true")
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-detail", action="store_true")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
+    load_env_file()  # ROOT/.env 의 NAVER_CLIENT_ID·NAVER_CLIENT_SECRET (이미 있는 환경변수는 유지)
 
     now = datetime.now(KST)
     out_path = Path(args.out)
@@ -1951,6 +2262,9 @@ def main(argv=None):
             "views": d.get("views") or 0,
             "fire": bool(d.get("fire")),
         }
+        ex_src = ex.get("price_source") if (d.get("original_price") is None and ex.get("original_price") is not None) else d.get("price_source")
+        if ex_src:
+            rec["price_source"] = ex_src
         rec["_thumb"] = d.get("thumb_large") or d.get("thumb")
         rec["_thumb_large"] = d.get("thumb_large")
         rec["_thumb_small"] = d.get("thumb")
@@ -2045,9 +2359,19 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             log(f"[mall-price] ERROR {e!r}")
 
-    # 4.2) 외부 정가 보강 — 원문 근거 없는 인기 딜 상위 N건만 조회, 차단되면 즉시 중단
+    # 4.2) 외부 정가 보강 — original_price가 비어 있는 딜만 네이버 쇼핑 검색 오픈API(일반 최저가 lprice)로 비교
+    naver_api_filled = 0
     price_ext_filled = 0
-    if not args.no_external_price:
+    naver_creds = naver_api_credentials()
+    if not args.no_naver_price and naver_creds:
+        try:
+            naver_api_filled = enrich_original_prices_naver_api(
+                list(temp.values()), limit=args.naver_price_limit,
+                delay=args.naver_price_delay, log=log)
+        except Exception as e:  # noqa: BLE001
+            log(f"[naver-api] ERROR {e!r}")
+    elif not args.no_external_price and not naver_creds:
+        # 키가 없을 때만 기존 HTML 쇼핑 검색(상위 N건 · 차단되면 즉시 중단)으로 대체
         try:
             price_ext_filled = enrich_original_prices(
                 list(temp.values()), limit=args.external_price_limit,
@@ -2122,6 +2446,8 @@ def main(argv=None):
         title_orig, title_ev_rate = extract_price_evidence(title_text, None, price)
         title_rate = extract_discount_rate(title_text)
         if title_orig:
+            if d.get("price_source") and d.get("original_price") != title_orig:
+                d.pop("price_source", None)  # 제목 원문 정가가 우선 — API·몰 출처 표시 제거
             d["original_price"] = title_orig
             if title_ev_rate is not None:
                 title_rate = title_ev_rate
@@ -2143,16 +2469,20 @@ def main(argv=None):
                     d["discount_rate"] = calc
                 else:
                     d["original_price"] = None
+                    d.pop("price_source", None)
             else:
                 d["original_price"] = None
+                d.pop("price_source", None)
         else:
             d["original_price"] = None
+            d.pop("price_source", None)
         # 할인율만 확인된 경우(제목·본문 %) price로 정가를 백원 단위 역산 — 상한/시작가 표기는 제외
         if d.get("original_price") is None and d.get("discount_rate") and price:
             cand = original_price_from_rate(price, d["discount_rate"], title_text)
             if cand:
                 d["original_price"] = cand
                 d["discount_rate"] = int(round((1 - price / cand) * 100))
+                d.pop("price_source", None)
         if "original_price" not in d:
             d["original_price"] = None
         try:
@@ -2208,6 +2538,7 @@ def main(argv=None):
                "with_affiliate": out["counts"]["with_affiliate"],
                "price_ext_filled": price_ext_filled,
                "mall_price_filled": mall_price_filled,
+               "naver_api_price_filled": naver_api_filled,
                "original_url_cleaned": url_cleaned_existing + url_cleaned_final,
                "affiliate_converted": aff_converted, "affiliate_failed": aff_failed,
                "detail_fetched": detail_n, "images_saved": img_n, "images_removed": removed_imgs}

@@ -37,6 +37,9 @@ jobs:
       - name: Collect hot deals
         id: hotdeals
         continue-on-error: true
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: python scripts/collect_hotdeals.py
 
       - name: Verify output is valid JSON
