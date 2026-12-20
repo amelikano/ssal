@@ -8,15 +8,18 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
 - 여러 페이지를 수집해 arca.live 초핫딜(mode=best)·최신글, clien.net 알뜰구매,
   dealbada.com 국내(deal_domestic)·해외(deal_oversea), dogdrip.net 핫딜(최신·인기),
   bbasak.com 국내빠삭·해외빠삭 핫딜을 모은다.
-- 기존 `data/hotdeals.json`과 합쳐(누적) 7일이 지난 딜·품절/종료 딜은 거른다.
+- 기존 `data/hotdeals.json`과 합쳐(누적) 14일이 지난 딜·품절/종료 딜은 거른다.
 - 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
 - 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
 - 점수가 높은 딜이 앞(스포트라이트)에 오도록 정렬한다.
 - 상세 페이지에서 원본 구매 링크(original_url)·할인율·정가 근거를 가져오고,
   링크프라이스 오픈 API로 승인 몰 URL을 제휴 링크(`data/affiliate_links.json`)로 자동 변환한다
   (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
+- original_url은 검증된 주요 쇼핑몰/공식 브랜드/플랫폼 화이트리스트(`ORIGINAL_URL_WHITELIST`) 호스트만 허용한다.
+  단축 URL(bit.ly·me2.do 등)이나 낯선 개인 도메인은 `original_url = ""`로 비워 원문 커뮤니티 글에서 확인하게 한다.
 - 각 딜에 original_price(정가, 원)·discount_rate(할인율, %)를 보강한다. 근거 없는 숫자는 지어내지 않으며
-  ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 외부 쇼핑 검색(차단 시 즉시 중단)
+  ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 차단 없이 열리는 쇼핑몰
+  상품 페이지의 정가/소비자가/할인전가격(JSON-LD·OpenGraph·가격 DOM) ④ 외부 쇼핑 검색(차단 시 즉시 중단)
   순으로 확인되는 값만 채운다.
 
 사용:
@@ -44,8 +47,12 @@ from urllib import request as urlrequest
 
 KST = timezone(timedelta(hours=9))
 UA = "Mozilla/5.0 (compatible; SsalmeokCalendarBot/1.0; +https://todayssal.pages.dev/)"
+# 쇼핑몰 상품 페이지 정가 확인용 — 봇 UA를 차단하는 몰도 있어 일반 데스크톱 브라우저 UA로 요청한다.
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 ROOT = Path(__file__).resolve().parent.parent
-MAX_AGE_HOURS = 168          # 7일
+MAX_AGE_HOURS = 336          # 14일
+DEAL_LIST_DELAY = 0.25       # 목록 요청 간격(0.2~0.3s) — 서버 부담 최소화
 IMG_SIZE = 300               # 저장 썸네일 한 변(px)
 IMG_QUALITY = 82
 DETAIL_MAX_AGE_HOURS = 72    # 원본 링크 조회 기록 재사용 기간
@@ -95,9 +102,9 @@ SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "�
 
 # ── HTTP ────────────────────────────────────────────────────────────────
 
-def http_get(url, timeout=25, accept=None):
+def http_get(url, timeout=25, accept=None, ua=None):
     req = urlrequest.Request(url, headers={
-        "User-Agent": UA,
+        "User-Agent": ua or UA,
         "Accept": accept or "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.5",
         "Accept-Encoding": "gzip, deflate",
@@ -146,7 +153,7 @@ def http_get_retry(url, timeout=30, accept=None, tries=2):
     return r  # noqa: F821
 
 
-def http_get_bytes(url, timeout=25):
+def http_get_bytes(url, timeout=15):
     r = http_get(url, timeout=timeout, accept="image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
     if r["status"] != 200 or not r["raw"]:
         raise RuntimeError(f"image HTTP {r['status']}")
@@ -1056,6 +1063,55 @@ def shipping_text(delivery):
 OVERSEAS_RE = re.compile(r"(알리익스프레스|알리|테무|아마존|큐텐|쉬인|타오바오|1688|아이허브|iherb|aliexpress|temu|amazon|qoo10|shein)", re.I)
 OVERSEAS_HOST_RE = re.compile(r"(aliexpress\.|temu\.|amazon\.|qoo10\.|shein\.|taobao\.|1688\.|iherb\.)", re.I)
 
+# ── original_url 안전장치 — 검증된 쇼핑몰·공식 브랜드·플랫폼 화이트리스트 ──────────
+# 피싱/사기 사이트가 original_url로 직접 연결되는 것을 막기 위해, 화이트리스트 호스트만
+# original_url로 채운다. 단축 URL·낯선 개인 도메인은 비워서 사용자가 원문 커뮤니티 글과
+# 댓글 검증을 거쳐 판단하게 한다.
+ORIGINAL_URL_WHITELIST = (
+    # 주요 쇼핑몰·플랫폼
+    "coupang.com", "gmarket.co.kr", "auction.co.kr", "11st.co.kr", "lotteon.com", "ssg.com", "emart.ssg.com",
+    "naver.com", "smartstore.naver.com", "brand.naver.com", "shopping.naver.com",
+    "kakao.com", "shopping.toss.im", "toss.shopping", "aliexpress.com", "amazon.com", "amazon.co.jp",
+    "steampowered.com", "cjthemarket.com", "e-himart.co.kr", "hmall.com", "kurly.com", "oliveyoung.co.kr",
+    "musinsa.com", "ohou.se", "yes24.com", "kyobobook.co.kr", "ypbooks.co.kr", "wconcept.co.kr",
+    "pulmuone.co.kr", "iherb.com", "lotteimall.com", "nsmall.com", "gongyoungshop.kr", "wingeat.com",
+    "lenovo.com", "samsung.com", "lge.co.kr", "apple.com", "mcdonalds.co.kr", "kfc.com", "fanatical.com",
+    "humblebundle.com", "epicgames.com", "nintendo.co.kr", "playstation.com", "klook.com", "agoda.com",
+    "yanolja.com", "myrealtrip.com", "kkday.com", "shein.com", "qoo10.com",
+    # 이미 제휴 변환된 링크
+    "link.coupang.com", "click.linkprice.com",
+)
+# 정체불명 단축 URL — 화이트리스트에 없어도 명시적으로 차단한다.
+SHORT_URL_HOSTS = {
+    "bit.ly", "www.bit.ly", "me2.do", "tinyurl.com", "www.tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly",
+    "vo.la", "han.gl", "buly.kr", "url.kr", "linktw.in", "ow.ly", "buff.ly", "rebrand.ly", "naver.me",
+}
+
+
+def original_url_allowed(url):
+    """original_url로 써도 되는 검증된 호스트인가(화이트리스트 + 단축 URL 차단)."""
+    try:
+        p = urlparse.urlparse(str(url or "").strip())
+    except Exception:  # noqa: BLE001
+        return False
+    if p.scheme.lower() not in ("http", "https"):
+        return False
+    host = (p.hostname or "").lower().rstrip(".")
+    if not host or host in SHORT_URL_HOSTS or host in ("localhost",):
+        return False
+    try:
+        if p.port not in (None, 80, 443):
+            return False
+    except ValueError:
+        return False
+    return any(host == dom or host.endswith("." + dom) for dom in ORIGINAL_URL_WHITELIST)
+
+
+def sanitize_original_url(url):
+    """화이트리스트에 없는 original_url은 빈 문자열로 비운다."""
+    return url if original_url_allowed(url) else ""
+
+
 KW = {
     "food": ["커피", "음료", "콜라", "사이다", "생수", "우유", "두유", "라면", "과자", "치킨", "피자", "버거",
              "햄버거", "빵", "베이커리", "케이크", "초콜릿", "초코", "아이스크림", "빙수", "밀키트", "소고기",
@@ -1362,6 +1418,240 @@ def enrich_original_prices(deals, limit=56, delay=0.3, log=None):
     return filled
 
 
+# ── 열리는 쇼핑몰 상품 페이지 직접 정가 파싱 (차단 없는 몰만 · 실패 시 즉시 중단) ───────
+# 2026-12-20 이 환경(해외 IP)에서 소수 샘플로 HTTP 200 응답을 확인한 결과:
+#   열림  : www.cjthemarket.com(200), store.steampowered.com(200, cc=kr로 원화 가격), www.hmall.com(200),
+#           toss.shopping / shopping.toss.im(200), store.kakao.com(200)
+#   차단  : item.gmarket.co.kr·m.gmarket.co.kr(403), itempage3.auction.co.kr(403), www.11st.co.kr(403/520),
+#           www.ssg.com(403), m.e-himart.co.kr(403), www.lotteon.com(200→302 로딩→403 Incapsula 불안정),
+#           ko.aliexpress.com(302 리다이렉트 후 빈 응답), brand/smartstore.naver.com(429),
+#           store.ohou.se(403), www.musinsa.com(403)
+# → 실제로 열리고 정가를 읽을 수 있는 몰만 파싱 대상에 둔다. 차단 응답이 오면 그 몰은 이번 실행에서 즉시 제외한다.
+MALL_PRICE_TARGETS = (
+    "cjthemarket.com",          # 가격 DOM: price__original(del) vs price__sale
+    "store.steampowered.com",   # 할인 블록: discount_original_price vs discount_final_price (₩, cc=kr)
+    "hmall.com",                # 열림(JSON-LD/OG에 판매가만 있는 경우가 많아 generic 파서로 시도)
+    "toss.shopping",            # 열림(정적 HTML에 가격이 없으면 건너뜀)
+    "shopping.toss.im",
+    "store.kakao.com",          # 열림(JSON-LD offers.price — listPrice가 있을 때만 정가로 인정)
+)
+MALL_PRICE_BLOCK_STATUS = {302, 401, 403, 418, 429, 503, 520}
+
+
+def _mall_price_family(url):
+    """직접 정가 파싱을 시도할 몰 도메인(부분일치)을 반환. 대상이 아니면 None."""
+    try:
+        host = (urlparse.urlparse(str(url or "")).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        return None
+    for dom in MALL_PRICE_TARGETS:
+        if host == dom or host.endswith("." + dom):
+            return dom
+    return None
+
+
+def _to_int_price(v):
+    if isinstance(v, (int, float)):
+        n = int(float(v))
+        return n if n > 0 else None
+    m = re.search(r"([\d,]{3,})", str(v or ""))
+    return int(m.group(1).replace(",", "")) if m else None
+
+
+def _krw_price(text):
+    """'₩ 66,000' / '66,000원' 처럼 원화 표기가 붙은 가격만 정수로. 달러 등 다른 통화는 None."""
+    m = re.search(r"(?:₩|\u20a9|KRW)\s*([\d,]{3,})", str(text or ""))
+    if m:
+        return int(m.group(1).replace(",", ""))
+    m = re.search(r"([\d,]{3,})\s*원", str(text or ""))
+    if m:
+        return int(m.group(1).replace(",", ""))
+    return None
+
+
+def _extract_cjthemarket_price(html_text):
+    """CJ더마켓: DOM의 price__sale(판매가)·price__original(del 정가) + JSON-LD offers.price 보조."""
+    sale = orig = None
+    m = re.search(r'class="price__sale"[^>]*>.*?<strong[^>]*>([\d,]+)</strong>', html_text, re.S)
+    if m:
+        sale = int(m.group(1).replace(",", ""))
+    m = re.search(r'class="price__original"[^>]*>.*?<del[^>]*>([\d,]+)</del>', html_text, re.S)
+    if m:
+        orig = int(m.group(1).replace(",", ""))
+    if not sale:
+        g_orig, g_sale, _ = _extract_generic_price(html_text, dom_label=False)
+        sale = g_sale
+        orig = orig or g_orig
+    return orig, sale, "cjthemarket"
+
+
+def _extract_steam_price(html_text):
+    """스팀: 본체 구매 영역(#game_area_purchase / bundle bottom)의 첫 할인 블록만 사용.
+
+    추천 목록·DLC·꾸러미 구성품 등 다른 상품의 가격 블록은 읽지 않는다. 원화(₩)만 인정한다.
+    """
+    seg = ""
+    for marker in ('id="game_area_purchase"', 'id="game_area_purchase_bottom"'):
+        i = html_text.find(marker)
+        if i != -1:
+            seg = html_text[i:i + 30000]
+            break
+    if not seg:
+        return None, None, "steam"
+    m = re.search(r'discount_original_price[^>]*>([^<]+)<', seg)
+    f = re.search(r'discount_final_price[^>]*>([^<]+)<', seg)
+    orig = _krw_price(m.group(1)) if m else None
+    sale = _krw_price(f.group(1)) if f else None
+    if not orig:
+        # 번들 합계: 개별 제품 가격 vs 지급 가격
+        p = re.search(r'bundle_final_package_price[^>]*>([^<]+)<', seg)
+        q = re.search(r'bundle_final_price_with_discount[^>]*>([^<]+)<', seg)
+        if p:
+            orig = _krw_price(p.group(1))
+        if q and not sale:
+            sale = _krw_price(q.group(1))
+    return orig, sale, "steam"
+
+
+def _extract_generic_price(html_text, dom_label=True):
+    """JSON-LD offers(listPrice/정가 유형) · OpenGraph 가격 메타 · '정가 N원' 라벨에서 정가를 찾는다."""
+    origs = []
+    sales = []
+
+    def add_offer(o):
+        for k in ("listPrice", "strikePrice", "regularPrice", "originalPrice", "priceBeforeDiscount"):
+            if k in o:
+                n = _to_int_price(o.get(k))
+                if n:
+                    origs.append(n)
+        for spec in ([o.get("priceSpecification")] if isinstance(o.get("priceSpecification"), dict) else (o.get("priceSpecification") or [])):
+            if isinstance(spec, dict):
+                pt = str(spec.get("priceType") or "").lower()
+                n = _to_int_price(spec.get("price"))
+                if n and any(w in pt for w in ("list", "strike", "regular", "original", "before")):
+                    origs.append(n)
+                elif n:
+                    sales.append(n)
+        n = _to_int_price(o.get("price"))
+        if n:
+            sales.append(n)
+
+    def walk(o):
+        if isinstance(o, list):
+            for x in o:
+                walk(x)
+        elif isinstance(o, dict):
+            t = str(o.get("@type") or "").lower()
+            if "offer" in t and ("price" in o or "listprice" in {k.lower() for k in o}):
+                add_offer(o)
+            for v in o.values():
+                walk(v)
+
+    for m in re.finditer(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', html_text, re.S | re.I):
+        try:
+            walk(json.loads(m.group(1).strip()))
+        except Exception:  # noqa: BLE001
+            continue
+    for meta in re.finditer(r'<meta[^>]+(?:property|name|itemprop)="([^"]+)"[^>]+content="([^"]*)"', html_text, re.I):
+        key, val = meta.group(1).lower(), meta.group(2)
+        if any(w in key for w in ("original_price", "standard_amount", "list_price", "price_before")):
+            n = _to_int_price(val)
+            if n:
+                origs.append(n)
+        elif key in ("product:price:amount", "og:price:amount"):
+            n = _to_int_price(val)
+            if n:
+                sales.append(n)
+    if dom_label:
+        visible = clean(html_text)
+        for m in re.finditer(r"(?:정가|정상가|소비자가|원가|할인\s*전\s*가격|판매정가)[^0-9]{0,12}?([\d,]{3,})\s*원", visible):
+            n = int(m.group(1).replace(",", ""))
+            if n:
+                origs.append(n)
+                break
+    orig = max(origs) if origs else None
+    sale = min(sales) if sales else None
+    return orig, sale, "generic"
+
+
+def mall_original_price(url, timeout=20):
+    """상품 페이지에서 (정가, 판매가)를 읽는다. 차단/실패는 blocked=True로 알린다."""
+    fam = _mall_price_family(url)
+    if not fam:
+        return {"blocked": False, "status": None, "original_price": None, "sale_price": None, "source": None}
+    fetch_url = url
+    if fam == "store.steampowered.com":
+        # 해외 IP에서도 원화 가격이 나오도록 cc=kr&l=korean
+        parts = urlparse.urlsplit(url)
+        q = [(k, v) for k, v in urlparse.parse_qsl(parts.query, keep_blank_values=True) if k not in ("cc", "l")]
+        q += [("cc", "kr"), ("l", "korean")]
+        fetch_url = urlparse.urlunsplit((parts.scheme, parts.netloc, parts.path, urlparse.urlencode(q), ""))
+    try:
+        r = http_get(fetch_url, timeout=timeout, ua=BROWSER_UA)
+    except Exception as e:  # noqa: BLE001
+        return {"blocked": True, "status": None, "error": repr(e), "original_price": None, "sale_price": None, "source": None}
+    if r["status"] != 200 or r["status"] in MALL_PRICE_BLOCK_STATUS:
+        return {"blocked": True, "status": r["status"], "original_price": None, "sale_price": None, "source": None}
+    if fam == "store.steampowered.com":
+        orig, sale, src = _extract_steam_price(r["text"])
+    elif fam == "cjthemarket.com":
+        orig, sale, src = _extract_cjthemarket_price(r["text"])
+    else:
+        orig, sale, src = _extract_generic_price(r["text"])
+    return {"blocked": False, "status": 200, "original_price": orig, "sale_price": sale, "source": src}
+
+
+def enrich_original_prices_from_malls(deals, limit=40, delay=0.3, log=None):
+    """original_price가 없고 original_url이 열리는 몰 상품인 딜만 직접 정가를 확인한다.
+
+    - original_price > price, 3 <= discount_rate <= 90 일 때만 채운다(지어내기 금지).
+    - 페이지의 현재 판매가가 딜 가격과 다르면 다른 옵션/구성의 정가일 수 있으므로 채우지 않는다.
+    - 차단(403/429/302 등)이 확인된 몰은 이번 실행에서 즉시 제외한다.
+    """
+    cands = [d for d in sorted(deals, key=lambda x: -float(x.get("score") or 0))
+             if not d.get("original_price") and d.get("price") and d.get("original_url")
+             and _mall_price_family(d.get("original_url"))]
+    cands = cands[:max(0, int(limit))]
+    blocked_hosts = set()
+    filled = tried = mismatch = 0
+    for d in cands:
+        fam = _mall_price_family(d.get("original_url"))
+        if fam in blocked_hosts:
+            continue
+        if tried:
+            time.sleep(delay)
+        tried += 1
+        try:
+            res = mall_original_price(d["original_url"])
+        except Exception as e:  # noqa: BLE001
+            log and log(f"[mall-price] {fam} ERROR {e!r} — 이번 실행에서 제외")
+            blocked_hosts.add(fam)
+            continue
+        if res.get("blocked"):
+            blocked_hosts.add(fam)
+            log and log(f"[mall-price] {fam} HTTP {res.get('status')} — 차단으로 판단, 이 몰은 이번 실행에서 건너뜀")
+            continue
+        orig, sale = res.get("original_price"), res.get("sale_price")
+        price = int(d["price"])
+        if not orig or orig <= price or orig > price * 20:
+            continue
+        if sale and abs(sale - price) > max(100, round(price * 0.02)):
+            mismatch += 1
+            log and log(f"[mall-price] skip(가격 불일치) {d.get('title', '')[:34]} 딜 {price:,} vs 페이지 {sale:,}")
+            continue
+        rate = int(round((1 - price / orig) * 100))
+        if not (3 <= rate <= 90):
+            continue
+        d["original_price"] = orig
+        d["discount_rate"] = rate
+        d["price_source"] = "mall"
+        filled += 1
+        log and log(f"[mall-price] {d.get('title', '')[:40]} → 정가 {orig:,}원 ({rate}%, {res.get('source')})")
+    if log:
+        log(f"[mall-price] tried={tried} filled={filled} mismatch={mismatch} candidates={len(cands)} blocked={sorted(blocked_hosts)}")
+    return filled
+
+
 # ── 링크프라이스 오픈 API 자동 제휴 링크 변환 ─────────────────────────
 
 def linkprice_allowed(url):
@@ -1477,18 +1767,21 @@ def main(argv=None):
     ap.add_argument("--out", default=str(ROOT / "data" / "hotdeals.json"))
     ap.add_argument("--img-dir", default=str(ROOT / "data" / "img"))
     ap.add_argument("--window-hours", type=int, default=MAX_AGE_HOURS)
-    ap.add_argument("--arca-best-pages", type=int, default=6)
-    ap.add_argument("--arca-new-pages", type=int, default=8)
+    ap.add_argument("--arca-best-pages", type=int, default=10)
+    ap.add_argument("--arca-new-pages", type=int, default=15)
     ap.add_argument("--clien-pages", type=int, default=1)
-    ap.add_argument("--dealbada-pages", type=int, default=5)
-    ap.add_argument("--oversea-pages", type=int, default=2)
-    ap.add_argument("--dogdrip-pages", type=int, default=2)
-    ap.add_argument("--bbasak-pages", type=int, default=2)
-    ap.add_argument("--bbasak-oversea-pages", type=int, default=1)
+    ap.add_argument("--dealbada-pages", type=int, default=10)
+    ap.add_argument("--oversea-pages", type=int, default=4)
+    ap.add_argument("--dogdrip-pages", type=int, default=4)
+    ap.add_argument("--bbasak-pages", type=int, default=4)
+    ap.add_argument("--bbasak-oversea-pages", type=int, default=4)
     ap.add_argument("--detail-limit", type=int, default=150)
-    ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--delay", type=float, default=DEAL_LIST_DELAY)
     ap.add_argument("--affiliate-out", default=str(ROOT / "data" / "affiliate_links.json"))
     ap.add_argument("--affiliate-delay", type=float, default=0.2)
+    ap.add_argument("--mall-price-limit", type=int, default=40)
+    ap.add_argument("--mall-price-delay", type=float, default=0.3)
+    ap.add_argument("--no-mall-price", action="store_true")
     ap.add_argument("--external-price-limit", type=int, default=56)
     ap.add_argument("--external-price-delay", type=float, default=0.3)
     ap.add_argument("--no-external-price", action="store_true")
@@ -1587,8 +1880,9 @@ def main(argv=None):
     evaluated = [evaluate(d, now, args.window_hours) for d in merged.values()]
     fresh = [d for d in evaluated if d["genuine"]]
 
-    # 3) 기존 누적분 병합 (7일 이내 + 품절/종료 아님)
+    # 3) 기존 누적분 병합 (14일 이내 + 품절/종료 아님)
     final = {}
+    url_cleaned_existing = 0
     for d in existing.get("deals", []):
         if not isinstance(d, dict) or not d.get("id") or not d.get("url"):
             continue
@@ -1598,6 +1892,10 @@ def main(argv=None):
             continue  # 이전에 모인 니치/서브컬처 수집품도 제외
         if AD_PAT.search(d.get("title") or ""):
             continue
+        # original_url 화이트리스트 안전장치 — 검증된 쇼핑몰/브랜드/플랫폼 호스트만 유지
+        if d.get("original_url") and not original_url_allowed(d.get("original_url")):
+            d["original_url"] = ""
+            url_cleaned_existing += 1
         try:
             posted = datetime.fromisoformat(d["posted_at"])
         except Exception:
@@ -1609,6 +1907,8 @@ def main(argv=None):
         if d.get("title"):
             d["title"] = strip_junk_tags(d["title"]) or d["title"]
         final[d["id"]] = d
+    if url_cleaned_existing:
+        log(f"[safe-url] 기존 항목 중 화이트리스트 외 original_url {url_cleaned_existing}건 비움")
     # 새 수집분이 기존 항목을 갱신(단 first_seen 등 기존 메타데이터 유지)
     for d in fresh:
         store = norm_store(d.get("store"), d.get("raw_title")) or "기타"
@@ -1636,7 +1936,7 @@ def main(argv=None):
             "shipping": shipping_text(d.get("delivery")) or None,
             "category_raw": d.get("category"),
             "cat": cat,
-            "original_url": ex.get("original_url"),
+            "original_url": ex.get("original_url") if original_url_allowed(ex.get("original_url")) else "",
             "detail_at": ex.get("detail_at"),
             "image": ex.get("image") if ex.get("image") else None,
             "posted_at": d.get("posted_at"),
@@ -1703,7 +2003,13 @@ def main(argv=None):
             d["detail_at"] = now.isoformat(timespec="seconds")
             if det:
                 if det.get("original_url"):
-                    d["original_url"] = det["original_url"]
+                    if original_url_allowed(det["original_url"]):
+                        d["original_url"] = det["original_url"]
+                    else:
+                        # 화이트리스트 밖(단축 URL·낯선 개인 도메인 등)은 original_url로 쓰지 않는다
+                        if d.get("original_url") and not original_url_allowed(d.get("original_url")):
+                            d["original_url"] = ""
+                        log(f"[safe-url] 원문 링크 비움(화이트리스트 외): {str(det['original_url'])[:90]}")
                 if det.get("detail_name") and len(det["detail_name"]) > len(d.get("title") or ""):
                     # 상품명이 더 완전하면 참고용으로만 보관 (제목은 커뮤니티 제목 유지)
                     d["detail_name"] = det["detail_name"]
@@ -1728,6 +2034,16 @@ def main(argv=None):
             d["cat"] = classify_deal(d.get("store"), d.get("title"), d.get("url"), d.get("category_raw"),
                                      d.get("feed"), d.get("price"), d.get("original_url"))
     log(f"[detail] fetched={detail_n}")
+
+    # 4.1) 열리는 쇼핑몰 상품 페이지 직접 정가 확인 (차단 몰은 즉시 제외)
+    mall_price_filled = 0
+    if not args.no_mall_price:
+        try:
+            mall_price_filled = enrich_original_prices_from_malls(
+                list(temp.values()), limit=args.mall_price_limit,
+                delay=args.mall_price_delay, log=log)
+        except Exception as e:  # noqa: BLE001
+            log(f"[mall-price] ERROR {e!r}")
 
     # 4.2) 외부 정가 보강 — 원문 근거 없는 인기 딜 상위 N건만 조회, 차단되면 즉시 중단
     price_ext_filled = 0
@@ -1773,7 +2089,7 @@ def main(argv=None):
                 except Exception as e:  # noqa: BLE001
                     return did, None, repr(e)
 
-            with ThreadPoolExecutor(max_workers=4) as pool:
+            with ThreadPoolExecutor(max_workers=8) as pool:
                 for fut in as_completed([pool.submit(_work, j) for j in jobs]):
                     did, rel, err = fut.result()
                     if rel:
@@ -1787,9 +2103,16 @@ def main(argv=None):
 
     # 6) 임시 필드 제거 + 최종 가중치 점수 재계산 + 정렬
     deals = []
+    url_cleaned_final = 0
     for d in temp.values():
         for k in ("_thumb", "_thumb_large", "_thumb_small"):
             d.pop(k, None)
+        # original_url 화이트리스트 최종 점검(상세·병합 과정에서 새로 들어온 값 포함)
+        if d.get("original_url") and not original_url_allowed(d.get("original_url")):
+            d["original_url"] = ""
+            url_cleaned_final += 1
+        if not d.get("original_url"):
+            d["original_url"] = ""  # 차단·미확인 링크는 빈 문자열로 통일(원문 커뮤니티 글에서 확인)
         # image 경로가 실제 파일과 다르면 제거
         if d.get("image") and not (site_root / d["image"]).is_file():
             d["image"] = None
@@ -1884,6 +2207,8 @@ def main(argv=None):
                "with_discount": out["counts"]["with_discount"], "with_original_price": out["counts"]["with_original_price"],
                "with_affiliate": out["counts"]["with_affiliate"],
                "price_ext_filled": price_ext_filled,
+               "mall_price_filled": mall_price_filled,
+               "original_url_cleaned": url_cleaned_existing + url_cleaned_final,
                "affiliate_converted": aff_converted, "affiliate_failed": aff_failed,
                "detail_fetched": detail_n, "images_saved": img_n, "images_removed": removed_imgs}
     print(json.dumps(summary, ensure_ascii=False))

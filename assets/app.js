@@ -487,7 +487,8 @@
     affiliate: {},
     affIndex: {},
     activeCat: 'all',
-    query: ''
+    query: '',
+    limit: PREVIEW_STEP
   };
 
   // 쿠팡 상품 URL은 쿼리 파라미터만 달라도 같은 상품이므로 vp/products/<id> 기준 보조 인덱스를 만든다.
@@ -709,7 +710,12 @@
     }
     $('dl-count').textContent = filtered.length;
     $('dl-heading').textContent = CAT_LABEL[dlState.activeCat] || '오늘의 핫딜';
-    grid.innerHTML = gridList.map(cardHTML).join('');
+    var shown = gridList.slice(0, dlState.limit);
+    var gridHtml = shown.map(cardHTML).join('');
+    if (gridList.length > shown.length) {
+      gridHtml += '<button type="button" class="more-btn" data-more-deals>남은 ' + (gridList.length - shown.length) + '건 더 보기</button>';
+    }
+    grid.innerHTML = gridHtml;
     if (!filtered.length) {
       if (q) showDlEmpty('검색 결과가 없습니다', '다른 상품명이나 카테고리로 찾아보세요.', '');
       else showDlEmpty((CAT_LABEL[dlState.activeCat] || '이 카테고리') + '에 아직 등록된 딜이 없습니다', '잠시 후 다시 확인해 주세요.', '');
@@ -955,6 +961,7 @@
       if (!btn) return;
       var cat = btn.getAttribute('data-cat');
       dlState.activeCat = cat;
+      dlState.limit = PREVIEW_STEP;
       Array.prototype.forEach.call($('dl-cats').querySelectorAll('.cat'), function (c) {
         var on = c === btn;
         c.classList.toggle('active', on);
@@ -969,6 +976,7 @@
 
     $('dl-search').addEventListener('input', function (e) {
       dlState.query = e.target.value || '';
+      dlState.limit = PREVIEW_STEP;
       renderDeals();
     });
 
@@ -977,6 +985,11 @@
     });
 
     $('view-deals').addEventListener('click', function (e) {
+      if (e.target.closest('[data-more-deals]')) {
+        dlState.limit += PREVIEW_STEP;
+        renderDeals();
+        return;
+      }
       var a = e.target.closest('a[data-out]');
       if (!a) return;
       var out = a.getAttribute('data-out');

@@ -939,7 +939,8 @@ a { color: inherit; }
 @media (hover: hover) {
   .ev-go:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 }
-.ev-list .more-btn {
+.ev-list .more-btn,
+.grid .more-btn {
   grid-column: 1 / -1;
   min-height: 46px;
   padding: 0 16px;
@@ -953,7 +954,8 @@ a { color: inherit; }
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-.ev-list .more-btn:hover { border-color: var(--ink-3); color: var(--ink); background: var(--surface); }
+.ev-list .more-btn:hover,
+.grid .more-btn:hover { border-color: var(--ink-3); color: var(--ink); background: var(--surface); }
 .mini-btn {
   display: inline-flex;
   align-items: center;
