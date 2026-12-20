@@ -115,7 +115,18 @@ AFFILIATE_STORES = {
     "토스쇼핑", "톡딜", "CJ더마켓", "CJ온스타일", "네이버", "알리익스프레스", "알리", "위메프", "티몬",
     "iHerb", "하프클럽", "이랜드몰", "오늘의집", "무신사", "네이버쇼핑", "교보문고", "예스24",
 }
-SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다", "dogdrip": "개드립", "bbasak": "빠삭"}
+SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다", "dogdrip": "개드립", "bbasak": "빠삭",
+                 "coupang_goldbox": "쿠팡 골드박스"}
+# 맥북 업데이터가 실제 크롬(chrome_profile)으로 추출해 넣는 쿠팡 골드박스 상품.
+# 커뮤니티 수집기가 다시 긁어오지 않으므로, 기존 누적분은 이 신선도 기준으로 자연 만료시킨다
+# (영구 고착 방지 · 업데이터가 새로 추출하면 같은 id 를 최신 posted_at 으로 교체).
+GOLDBOX_SOURCE = "coupang_goldbox"
+GOLDBOX_MAX_AGE_HOURS = 36
+
+
+def is_goldbox_deal(d):
+    """맥북 업데이터가 추출한 쿠팡 골드박스 상품인가."""
+    return isinstance(d, dict) and d.get("source") == GOLDBOX_SOURCE
 
 # ── 비할인/낚시성 글 제외 (금융·적금·이벤트·홍보 잡글) ─────────────────────
 # 실제 상품 할인이 아니라 꽁돈·적금·계좌개설·카드발급·가입 이벤트·응모·무료나눔 같은 글을 거른다.
@@ -2605,6 +2616,7 @@ def main(argv=None):
     url_cleaned_existing = 0
     dogdrip_existing_removed = 0
     junk_existing_removed = 0
+    goldbox_expired_removed = 0
     for d in existing.get("deals", []):
         if not isinstance(d, dict) or not d.get("id") or not d.get("url"):
             continue
@@ -2629,7 +2641,12 @@ def main(argv=None):
         except Exception:
             continue
         age = (now - posted).total_seconds() / 3600
-        if age > args.window_hours or age < -24:
+        if d.get("source") == GOLDBOX_SOURCE:
+            # 골드박스 추출 상품은 별도 신선도(36시간)로 만료 — 커뮤니티 수집기에서 영구 고착되지 않는다
+            if age > GOLDBOX_MAX_AGE_HOURS or age < -24:
+                goldbox_expired_removed += 1
+                continue
+        elif age > args.window_hours or age < -24:
             continue
         d["age_hours"] = round(age, 1)
         if d.get("title"):
@@ -2639,6 +2656,8 @@ def main(argv=None):
         log(f"[safe-url] 기존 항목 중 화이트리스트 외 original_url {url_cleaned_existing}건 비움")
     if dogdrip_existing_removed or junk_existing_removed:
         log(f"[clean] 기존 항목 제외 — 개드립 {dogdrip_existing_removed}건 · 비할인/낚시성 제목 {junk_existing_removed}건")
+    if goldbox_expired_removed:
+        log(f"[clean] 골드박스 만료 제거 {goldbox_expired_removed}건 ({GOLDBOX_MAX_AGE_HOURS}시간 초과)")
     # 새 수집분이 기존 항목을 갱신(단 first_seen 등 기존 메타데이터 유지)
     for d in fresh:
         store = norm_store(d.get("store"), d.get("raw_title")) or "기타"
@@ -2971,6 +2990,7 @@ def main(argv=None):
                "mall_price_filled": mall_price_filled,
                "naver_api_price_filled": naver_api_filled,
                "original_url_cleaned": url_cleaned_existing + url_cleaned_final,
+               "goldbox_expired_removed": goldbox_expired_removed,
                "affiliate_converted": aff_converted, "affiliate_failed": aff_failed,
                "detail_fetched": detail_n, "images_saved": img_n, "images_removed": removed_imgs}
     print(json.dumps(summary, ensure_ascii=False))
