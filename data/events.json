@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-20T12:30:06+09:00",
+ "generated_at": "2026-12-20T14:50:37+09:00",
  "today": "2026-12-20",
- "count": 337,
+ "count": 338,
  "counts": {
-  "noLogin": 140,
+  "noLogin": 141,
   "sns": 174,
   "quick": 98,
-  "highValue": 174,
+  "highValue": 175,
   "withAnswer": 34
  },
  "sources": [
@@ -14,7 +14,7 @@
    "name": "utilpick",
    "label": "유틸픽 경품픽",
    "url": "https://utilpick.com/events",
-   "fetched": 294,
+   "fetched": 295,
    "ok": true
   },
   {
@@ -5561,6 +5561,28 @@
     "yeokdaega"
    ],
    "categoryLabel": "이벤트"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "레인보우전망대 명칭 공모 (남해군)",
+   "org": "남해군 (관광진흥과 관광시설팀)",
+   "prize": "최종 명칭 선정 1명 남해사랑상품권 50만원·최종심사대상 9건 각 5만원 (총 95만원, 남해사랑상품권 '화전')",
+   "deadline": "2026-12-31",
+   "time": "17:00",
+   "announce": "",
+   "url": "https://naver.me/GT4jeZjn",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "contest",
+   "highValue": true,
+   "id": "ev-e58f731635",
+   "sources": [
+    "utilpick"
+   ],
+   "categoryLabel": "공모"
   },
   {
    "source": "utilpick",
