@@ -17,7 +17,7 @@ Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시�
 - **이벤트 검색**: 기관, 경품, 제목, 정답 키워드 검색. `60건 더 보기` 방식으로 300건 이상도 빠르게 렌더링.
 - **응모 완료 체크**: 기존 저장 키 `ssalmeok:done:v1` 그대로 `localStorage`에 기기에만 저장(서버 전송 없음). ID가 유지되어 기존 사용자의 체크가 보존됩니다.
 - **정답 보기**: 확인된 퀴즈 정답·시크릿 키워드·SNS 참여 방법을 카드에서 펼쳐 봅니다.
-- **오늘의 핫딜**: 7개 카테고리(`전체` · `100원·무료체감` · `식품·음료` · `생필품·육아` · `디지털·가전` · `패션·뷰티` · `해외직구·알리`), 점수 1위 스포트라이트 카드, 2열(모바일)·3~4열(데스크탑) 상품 그리드, 검색, 가격·배송비·추천/댓글/조회·경과 시간 표시. 썸네일은 `data/img/`에 로컬 저장해 서명 URL 만료를 피합니다.
+- **오늘의 핫딜**: 7개 카테고리(`전체` · `100원·무료체감` · `식품·음료` · `생필품·육아` · `디지털·가전` · `패션·뷰티` · `해외직구·알리`), 점수 1위 스포트라이트 카드, 2열(모바일)·3~4열(데스크탑) 상품 그리드, 검색, 가격·배송비·추천/댓글/조회·경과 시간 표시. 가격은 쇼핑몰 스타일로 작은 회색 취소선 정가(위) → 빨간 할인율 + 굵은 할인가 + `무배` 뱃지(아래) 순으로 보여줍니다. 썸네일은 `data/img/`에 로컬 저장해 서명 URL 만료를 피합니다.
 - **쿠팡 파트너스 배너 · 고지**: 카테고리 레일 아래 `쿠팡 오늘의 골드박스 · 로켓특가` 배너(`rel="sponsored noopener"`)와 필수 고지 문구 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”를 배너 하단·하단 고지에 표시합니다.
 - **GA4 이벤트 추적**: `tab_switch`, `category_click`, `filter_click`, `date_select`, `event_check`, `event_click`, `deal_click`(제휴 링크 포함) 이벤트를 `gtag('event', …)`로 전송합니다.
 - **다크 모드 자동**, Pretendard 타이포그래피, 애드센스 심사 대비 콘텐츠 페이지(`guide.html`, `privacy.html`)
@@ -120,7 +120,7 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
   - 보너스: 할인율(40%+ 가산, 20%+ 중간, 10%+ 소폭), 꿀딜 키워드(`100원·무료·역대가·대란·선착순·최저가·1+1·반값·타임세일` 등, 최대 3개×6), `won100` +10, 12시간 이내 +8
   - 최신성: 6시간 이내 ×1.65 → 12시간 ×1.55 → 24시간 ×1.40 → 36시간 ×1.25 → 48시간 ×1.12 → 72시간 ×0.95 → 96시간 ×0.78 → 120시간 ×0.60 → 그 이상 ×0.45
   - 대중 카테고리: `food` 1.15 · `living` 1.12 · `won100` 1.20 · `digital` 1.07 · `fashion` 1.0 · `overseas` 0.95 / 제휴 가능 몰(쿠팡·지마켓·옥션·롯데온·SSG·11번가·하이마트·토스쇼핑·톡딜·CJ더마켓·네이버·알리 등) ×1.12
-- 할인율(`discount_rate`): 제목의 `38%`·`38% 할인`·`반값`(=50)·`정가 20,000원 -> 12,000원` 같은 근거, 또는 상세 본문에서 `할인` 문맥이 확인되는 `%`만 추출해 정수로 저장합니다. 적립·캐시백·쿠폰·수수료 등은 제외하며, 근거가 없으면 `null`입니다.
+- 정가(`original_price`)·할인율(`discount_rate`): 근거가 확인되는 숫자만 저장하고 지어내지 않습니다. ① 커뮤니티 제목·본문의 `정가·원가·정상가·기존가·평소·시중가 X원` 라벨, `X원 → Y원`·`X원 -> Y원` 가격쌍(딜의 판매가와 일치할 때만) ② `price`와 할인율이 모두 확인되면 정가를 백원 단위 반올림으로 역산, 정가와 판매가가 모두 있으면 할인율을 3~90% 범위에서 자동 계산 ③ 원문에 근거가 없는 상위 인기 딜(기본 56건, `--external-price-delay` 0.3초)만 네이버 쇼핑 검색으로 정가를 조회하되, 상품명이 정확히 매칭되고 정가가 판매가보다 클 때만 채우며 차단(403/418/429 등)되면 즉시 중단하고 원문 기반 값만 씁니다(`--no-external-price`로 끔). `반값`(=50), 적립·캐시백·쿠폰·수수료 등은 할인율에서 제외하고, `최대 85%~`·`44,390원 부터` 같은 상한·시작가 표기는 정가 역산에 쓰지 않으며 근거가 없으면 `null`입니다.
 - 누적: 기존 `data/hotdeals.json`과 합쳐 7일 지난 딜·품절/종료 딜·니치 상품을 정리합니다.
 - 원본 구매 링크: arca·개드립·빠삭 상세 페이지의 구매 링크를 `original_url`로 저장하고, 상대경로·경고 페이지·비-http 링크는 버립니다.
 - 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다/빠삭 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트.
@@ -131,9 +131,10 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 python3 scripts/collect_hotdeals.py                       # 전체 수집 (기본 delay 1.0s)
 python3 scripts/collect_hotdeals.py --no-images --no-detail --arca-new-pages 2   # 빠른 점검
 python3 scripts/collect_hotdeals.py --delay 0.7           # 로컬에서 조금 빠르게
+python3 scripts/collect_hotdeals.py --no-external-price   # 외부 정가 조회 없이 원문 기반만
 ```
 
-`data/hotdeals.json` 필드: `id`, `source`, `feed`, `url`, `source_label`, `title`, `store`, `price`, `price_text`, `delivery`, `shipping`, `category_raw`, `cat`, `original_url`, `detail_at`, `image`, `posted_at`, `first_seen`, `last_seen`, `score`, `base_score`, `age_hours`, `discount_rate`, `upvotes`, `comments`, `views`, `fire` 및 상단의 `generated_at`, `count`, `counts`(카테고리·소스별·이미지·원본링크·할인율·제휴링크 수), `sources`.
+`data/hotdeals.json` 필드: `id`, `source`, `feed`, `url`, `source_label`, `title`, `store`, `price`, `price_text`, `original_price`, `discount_rate`, `delivery`, `shipping`, `category_raw`, `cat`, `original_url`, `detail_at`, `image`, `posted_at`, `first_seen`, `last_seen`, `score`, `base_score`, `age_hours`, `upvotes`, `comments`, `views`, `fire` 및 상단의 `generated_at`, `count`, `counts`(카테고리·소스별·이미지·원본링크·할인율·정가·제휴링크 수), `sources`.
 
 ## GitHub Actions 자동 갱신
 

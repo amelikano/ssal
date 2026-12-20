@@ -541,7 +541,14 @@
     }
     var imgPath = raw.image ? ('./' + String(raw.image).replace(/^\.?\//, '')) : '';
     var dr = Number(raw.discount_rate);
-    var discountRate = (isFinite(dr) && dr >= 5 && dr <= 90) ? Math.round(dr) : null;
+    var discountRate = (isFinite(dr) && dr >= 3 && dr <= 90) ? Math.round(dr) : null;
+    var op = Number(raw.original_price);
+    var originalPrice = (isFinite(op) && op > 0 && price != null && op > price && op <= price * 20) ? Math.round(op) : null;
+    if (originalPrice) {
+      var calcRate = Math.round((1 - price / originalPrice) * 100);
+      if (calcRate >= 3 && calcRate <= 90) discountRate = calcRate;
+      else originalPrice = null;
+    }
     return {
       id: String(raw.id),
       title: String(raw.title),
@@ -549,6 +556,8 @@
       cat: cat,
       price: price,
       priceText: priceText,
+      originalPrice: originalPrice,
+      originalPriceText: originalPrice ? fmtWon(originalPrice) : '',
       shipping: raw.shipping ? String(raw.shipping) : '',
       image: imgPath,
       source: raw.source ? String(raw.source) : '',
@@ -593,8 +602,24 @@
   }
   function dealRel(d) { return d.isAffiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'; }
 
-  function discHTML(d) {
-    return d.discountRate ? '<span class="disc-badge" aria-label="할인율 ' + d.discountRate + '퍼센트">' + d.discountRate + '%</span>' : '';
+  // 배송 뱃지: 무료배송일 때만 가격 줄에 '무배'를 붙인다(유료배송 문구는 메타 줄에 그대로 둠).
+  function shipBadgeText(d) {
+    var s = String(d.shipping || '');
+    return (s.indexOf('무료') !== -1 || s.indexOf('무배') !== -1) ? '무배' : '';
+  }
+  // 쇼핑몰 스타일 가격 블록: 작은 회색 취소선 정가(위) → 빨간 할인율 + 굵은 할인가 + 무배 뱃지(아래)
+  function priceInnerHTML(d, nowClass) {
+    var html = '';
+    if (d.originalPrice && d.originalPriceText) {
+      html += '<span class="price-old">' + esc(d.originalPriceText) + '</span>';
+    }
+    html += '<span class="price-main">';
+    if (d.discountRate) html += '<span class="price-rate">' + d.discountRate + '%</span>';
+    html += '<span class="' + nowClass + '">' + esc(d.priceText) + '</span>';
+    var ship = shipBadgeText(d);
+    if (ship) html += '<span class="price-ship">' + esc(ship) + '</span>';
+    html += '</span>';
+    return html;
   }
   function featureHTML(d) {
     var badge = dealBadge(d);
@@ -604,16 +629,15 @@
       + '<div class="f-kick">오늘의 베스트 딜</div>'
       + '<h2 class="f-title">' + esc(d.title) + '</h2>'
       + '<p class="f-note">' + esc(dealNoteText(d)) + '</p>'
-      + '<div class="f-price"><span class="f-now">' + esc(d.priceText) + '</span></div>'
+      + '<div class="f-price">' + priceInnerHTML(d, 'f-now') + '</div>'
       + '<div class="f-meta"><span class="store">' + esc(d.store) + '</span>'
-      + (d.shipping ? '<span>·</span><span>' + esc(d.shipping) + '</span>' : '')
+      + (d.shipping && !shipBadgeText(d) ? '<span>·</span><span>' + esc(d.shipping) + '</span>' : '')
       + (d.ageH != null ? '<span>·</span><span>' + esc(timeAgo(d.ageH)) + '</span>' : '')
       + '</div>'
       + '<span class="f-cta">특가 확인하기 ' + ARROW_RIGHT + '</span>'
       + '</div>'
       + '<div class="feature-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
-      + discHTML(d)
       + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
       + '</div>'
       + '</a>';
@@ -625,16 +649,15 @@
     return '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
       + '<div class="card-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
-      + discHTML(d)
       + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
       + '</div>'
       + '<div class="card-body">'
       + '<div class="card-meta"><span class="store">' + esc(d.store) + '</span>'
-      + (d.shipping ? '<span class="sep"></span><span>' + esc(d.shipping) + '</span>' : '')
+      + (d.shipping && !shipBadgeText(d) ? '<span class="sep"></span><span>' + esc(d.shipping) + '</span>' : '')
       + '</div>'
       + '<h3 class="card-title">' + esc(d.title) + '</h3>'
       + '<div class="card-note">' + esc(dealStatText(d)) + '</div>'
-      + '<div class="card-price"><span class="now">' + esc(d.priceText) + '</span></div>'
+      + '<div class="card-price">' + priceInnerHTML(d, 'now') + '</div>'
       + '<div class="card-sub"><span class="src">' + esc(d.sourceLabel) + '</span><span class="time">' + esc(timeAgo(d.ageH)) + '</span></div>'
       + '</div>'
       + '</a>';

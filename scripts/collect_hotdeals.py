@@ -12,9 +12,12 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
 - 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
 - 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
 - 점수가 높은 딜이 앞(스포트라이트)에 오도록 정렬한다.
-- 상세 페이지에서 원본 구매 링크(original_url)·할인율 근거를 가져오고,
+- 상세 페이지에서 원본 구매 링크(original_url)·할인율·정가 근거를 가져오고,
   링크프라이스 오픈 API로 승인 몰 URL을 제휴 링크(`data/affiliate_links.json`)로 자동 변환한다
   (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
+- 각 딜에 original_price(정가, 원)·discount_rate(할인율, %)를 보강한다. 근거 없는 숫자는 지어내지 않으며
+  ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 외부 쇼핑 검색(차단 시 즉시 중단)
+  순으로 확인되는 값만 채운다.
 
 사용:
     python3 scripts/collect_hotdeals.py
@@ -591,6 +594,140 @@ def extract_discount_rate(title=None, body=None):
     return None
 
 
+# ── 정가(원가) 추출 · 할인율 상호 계산 — 근거가 확인되는 경우만 ──────────────
+# 라벨이 붙은 정가: "정가 18,900원", "원가 33,000원", "평소 12,000원" 등
+ORIG_LABEL_RE = re.compile(
+    r"(?:정가|원가|정상가|소비자가|출고가|시중가|기존\s*가격|기존가|정찰가|"
+    r"평소(?:\s*(?:판매)?가(?:격)?)?|원래\s*가(?:격)?)[^0-9]{0,12}?([\d,]{3,})\s*원"
+)
+# '최대 85%~' 같은 상한 표기·'44,390원 부터' 같은 시작가는 특정 상품의 정가 근거로 쓰지 않는다.
+DISC_UPPER_BEFORE_RE = re.compile(r"(?:최대|최고|up\s*to)\s*$", re.I)
+DISC_UPPER_AFTER_RE = re.compile(r"^\s*(?:~|∼|이상)")
+PRICE_FROM_RE = re.compile(r"\d[\d,]*\s*원\s*(?:부터|~|∼)")
+
+
+def _discount_pct_info(text, require_ctx=False, price=None):
+    """텍스트에서 할인율과 '최대/이상' 상한 표기 여부를 반환. (rate, is_upper)"""
+    t = str(text or "")
+    if not t:
+        return None, False
+    if not require_ctx and len(t) <= 160 and re.search(r"반값(?!\s*택배)", t):
+        return 50, False
+    for pat in PRICE_PAIR_PATTERNS:
+        for m in pat.finditer(t):
+            try:
+                orig = int(m.group(1).replace(",", ""))
+                sale = int(m.group(2).replace(",", ""))
+            except Exception:  # noqa: BLE001
+                continue
+            if sale <= 0 or orig <= sale or orig > sale * 20:
+                continue
+            if price and sale != price:
+                continue  # 딜의 판매가와 다른 가격쌍은 근거로 쓰지 않는다
+            rate = int(round((1 - sale / orig) * 100))
+            if 5 <= rate <= 90:
+                return rate, False
+    for m in DISC_PCT_RE.finditer(t):
+        rate = int(round(float(m.group(1))))
+        if not (5 <= rate <= 90):
+            continue
+        after = t[m.end():m.end() + 10]
+        before = t[max(0, m.start() - 10):m.start()]
+        if DISC_NEG_AFTER.search(after) or DISC_NEG_BEFORE.search(before):
+            continue
+        if require_ctx and not DISC_CTX_RE.search(t[max(0, m.start() - 14):m.end() + 14]):
+            continue
+        upper = bool(DISC_UPPER_BEFORE_RE.search(before) or DISC_UPPER_AFTER_RE.search(after))
+        return rate, upper
+    return None, False
+
+
+def _price_pair_evidence(text, price=None):
+    """'정가 X원 → Y원' / 'X원 -> Y원' 형태의 명시적 가격쌍. (original_price, discount_rate)"""
+    t = str(text or "")
+    for pat in PRICE_PAIR_PATTERNS:
+        for m in pat.finditer(t):
+            try:
+                orig = int(m.group(1).replace(",", ""))
+                sale = int(m.group(2).replace(",", ""))
+            except Exception:  # noqa: BLE001
+                continue
+            if sale <= 0 or orig <= sale or orig > sale * 20:
+                continue
+            if price and sale != price:
+                continue  # 딜의 판매가와 다른 가격쌍은 근거로 쓰지 않는다
+            rate = int(round((1 - sale / orig) * 100))
+            if 3 <= rate <= 90:
+                return orig, rate
+    return None, None
+
+
+def original_price_from_rate(price, rate, text=None):
+    """price와 할인율(%)이 모두 확인되면 정가를 백원 단위 반올림으로 역산. 근거가 약하면 None."""
+    try:
+        price = int(price or 0)
+        rate = int(round(float(rate)))
+    except Exception:  # noqa: BLE001
+        return None
+    if price <= 0 or not (3 <= rate <= 90):
+        return None
+    t = str(text or "")
+    for m in DISC_PCT_RE.finditer(t):
+        r = int(round(float(m.group(1))))
+        if r != rate:
+            continue
+        before = t[max(0, m.start() - 10):m.start()]
+        after = t[m.end():m.end() + 10]
+        if DISC_UPPER_BEFORE_RE.search(before) or DISC_UPPER_AFTER_RE.search(after):
+            return None  # '최대 N%~' 는 이 상품의 할인율이라는 보장이 없다
+    if PRICE_FROM_RE.search(t):
+        return None  # 'N원 부터' 시작가는 대표 가격이 아니다
+    cand = int(round((price / (1 - rate / 100.0)) / 100.0)) * 100
+    if cand <= price or cand > price * 20:
+        return None
+    calc = int(round((1 - price / cand) * 100))
+    if 3 <= calc <= 90 and abs(calc - rate) <= 2:
+        return cand
+    return None
+
+
+def extract_price_evidence(title=None, body=None, price=None):
+    """제목 → 본문 순으로 근거 있는 (original_price, discount_rate) 반환. 지어내지 않음."""
+    t_title = str(title or "")
+    t_body = str(body or "")
+    # 1) 명시적 가격쌍 (정가 X원 → Y원, X원 -> Y원)
+    for t in (t_title, t_body):
+        if not t:
+            continue
+        orig, rate = _price_pair_evidence(t, price)
+        if orig:
+            return orig, rate
+    # 2) '정가/원가/정상가… X원' 라벨을 판매가와 대조
+    for t in (t_title, t_body):
+        if not t:
+            continue
+        for m in ORIG_LABEL_RE.finditer(t):
+            try:
+                orig = int(m.group(1).replace(",", ""))
+            except Exception:  # noqa: BLE001
+                continue
+            if not price or orig <= price or orig > price * 20:
+                continue
+            rate = int(round((1 - price / orig) * 100))
+            if 3 <= rate <= 90:
+                return orig, rate
+    # 3) 할인율(%) 근거 → 정가 역산 (제목 완화 → 본문 문맥 필수)
+    rate, upper = _discount_pct_info(t_title, require_ctx=False, price=price)
+    src = t_title
+    if rate is None and t_body:
+        rate, upper = _discount_pct_info(t_body, require_ctx=True, price=price)
+        src = t_body
+    if rate is not None:
+        orig = None if upper else original_price_from_rate(price, rate, src)
+        return orig, rate
+    return None, None
+
+
 def freshness_mult(age_h):
     """최근 24~48시간 내 따끈한 딜에 높은 최신성 가중치, 오래된 딜은 감쇠."""
     if age_h is None:
@@ -664,6 +801,15 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     cm = d.get("comments") or 0
     vw = d.get("views") or 0
     disc = extract_discount_rate(title)
+    ev_orig, ev_rate = extract_price_evidence(title, None, d.get("price_krw"))
+    if ev_orig:
+        d["original_price"] = ev_orig
+        if ev_rate is not None:
+            disc = ev_rate
+    else:
+        d["original_price"] = None
+        if ev_rate is not None and disc is None:
+            disc = ev_rate
     d["discount_rate"] = disc
     d["score"] = round(3 * min(up, 50) + 0.5 * min(cm, 100) + min(vw, 20000) / 1000 + (3 if d.get("fire") else 0), 1)
     gem = (disc or 0) >= 30 or bool(GEM_PAT.search(title)) or bool(FREE_RE.search(title))
@@ -1111,6 +1257,98 @@ def save_thumbnail(d, img_dir):
     return "data/img/" + p.name
 
 
+# ── 외부 정가 보강 (표준 HTTP · 차단 시 즉시 중단) ────────────────────────
+NAVER_SHOP_SEARCH = "https://search.shopping.naver.com/search/all?query="
+EXTERNAL_PRICE_BLOCK_STATUS = {403, 418, 429, 503}
+
+
+def _product_tokens(s):
+    s = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", str(s or "").lower())
+    s = re.sub(r"[^0-9a-z가-힣]+", " ", s)
+    noise = {"무료배송", "무료", "최대", "할인", "세일", "특가", "핫딜", "대란", "떨이", "쿠폰", "적립",
+             "역대가", "초특가", "한정", "수량", "오늘", "마감", "임박", "판매"}
+    return {tok for tok in s.split() if len(tok) >= 2 and tok not in noise}
+
+
+def naver_shopping_original_price(title, price, timeout=15):
+    """네이버 쇼핑 검색에서 상품명이 정확히 매칭되고 정가가 판매가보다 큰 경우만 정가를 반환.
+
+    차단(403/418/429 등)이면 {'blocked': True}로 알려 무리하지 않게 한다.
+    """
+    query = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", str(title or ""))
+    query = re.sub(r"\s+", " ", query).strip()
+    if not query:
+        return {"blocked": False, "original_price": None}
+    r = http_get(NAVER_SHOP_SEARCH + urlparse.quote(query), timeout=timeout)
+    if r["status"] in EXTERNAL_PRICE_BLOCK_STATUS:
+        return {"blocked": True, "status": r["status"], "original_price": None}
+    if r["status"] != 200:
+        return {"blocked": False, "status": r["status"], "original_price": None}
+    t = r["text"]
+    want = _product_tokens(query)
+    if len(want) < 2:
+        return {"blocked": False, "status": 200, "original_price": None}
+    best = None
+    for m in re.finditer(r'"productName"\s*:\s*"([^"]{2,120})"', t):
+        have = _product_tokens(m.group(1))
+        if not have:
+            continue
+        overlap = len(want & have)
+        if overlap < 2 or overlap / len(want) < 0.6:
+            continue  # 상품명이 정확히 매칭될 때만
+        window = t[max(0, m.start() - 400):m.end() + 600]
+        pm = re.search(r'"originalPrice"\s*:\s*"?([\d,]{3,})"?', window)
+        sp = re.search(r'"price"\s*:\s*"?([\d,]{3,})"?', window)
+        if not pm:
+            continue
+        try:
+            op = int(pm.group(1).replace(",", ""))
+            sale = int(sp.group(1).replace(",", "")) if sp else (price or 0)
+        except Exception:  # noqa: BLE001
+            continue
+        if price and op > price and op > sale and op <= price * 20:
+            best = op
+            break
+    return {"blocked": False, "status": 200, "original_price": best}
+
+
+def enrich_original_prices(deals, limit=56, delay=0.3, log=None):
+    """원문 근거가 없는 인기 딜 상위 N건만 네이버 쇼핑에서 정가를 조회(0.3초 간격).
+
+    차단되면 즉시 중단하고 원문 기반 값만 사용한다. 정가를 채운 건수 반환.
+    """
+    cands = [d for d in sorted(deals, key=lambda x: -float(x.get("score") or 0))
+             if not d.get("original_price") and d.get("price") and d.get("title")]
+    cands = cands[:max(0, int(limit))]
+    filled = tried = 0
+    for i, d in enumerate(cands):
+        if i:
+            time.sleep(delay)
+        tried += 1
+        try:
+            res = naver_shopping_original_price(d["title"], d["price"])
+        except Exception as e:  # noqa: BLE001
+            if log:
+                log(f"[price] external lookup error {e!r} — 중단")
+            break
+        if res.get("blocked"):
+            if log:
+                log(f"[price] external lookup blocked (HTTP {res.get('status')}) — 원문 기반만 사용")
+            break
+        op = res.get("original_price")
+        if op and op > d["price"]:
+            calc = int(round((1 - d["price"] / op) * 100))
+            if 3 <= calc <= 90:
+                d["original_price"] = op
+                d["discount_rate"] = calc
+                filled += 1
+                if log:
+                    log(f"[price] {tried:2d} {d['title'][:40]} → 정가 {op:,}원 ({calc}%)")
+    if log:
+        log(f"[price] external tried={tried} filled={filled} candidates={len(cands)}")
+    return filled
+
+
 # ── 링크프라이스 오픈 API 자동 제휴 링크 변환 ─────────────────────────
 
 def linkprice_allowed(url):
@@ -1238,6 +1476,9 @@ def main(argv=None):
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--affiliate-out", default=str(ROOT / "data" / "affiliate_links.json"))
     ap.add_argument("--affiliate-delay", type=float, default=0.2)
+    ap.add_argument("--external-price-limit", type=int, default=56)
+    ap.add_argument("--external-price-delay", type=float, default=0.3)
+    ap.add_argument("--no-external-price", action="store_true")
     ap.add_argument("--no-affiliate", action="store_true")
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-detail", action="store_true")
@@ -1387,7 +1628,9 @@ def main(argv=None):
             "first_seen": ex.get("first_seen") or now.isoformat(timespec="seconds"),
             "last_seen": now.isoformat(timespec="seconds"),
             "score": d.get("score", 0),
-            "discount_rate": d.get("discount_rate"),
+            # 이번 수집에서 못 찾은 본문 기반 근거는 기존 항목에 저장돼 있던 값을 유지
+            "original_price": d.get("original_price") if d.get("original_price") is not None else ex.get("original_price"),
+            "discount_rate": d.get("discount_rate") if d.get("discount_rate") is not None else ex.get("discount_rate"),
             "upvotes": d.get("upvotes") or 0,
             "comments": d.get("comments") or 0,
             "views": d.get("views") or 0,
@@ -1458,16 +1701,28 @@ def main(argv=None):
                     d["price"] = won(det["detail_price"])
                     if d["price"]:
                         d["price_text"] = f"{d['price']:,}원"
-                # 제목에서 확인 못한 할인율은 상세 본문에서 근거가 확인될 때만 보완
-                if det.get("body") and not d.get("discount_rate"):
-                    body_rate = extract_discount_rate(None, det["body"])
-                    if body_rate:
+                # 제목에서 확인 못한 정가·할인율은 상세 본문에서 근거가 확인될 때만 보완
+                if det.get("body"):
+                    body_orig, body_rate = extract_price_evidence(None, det["body"], d.get("price"))
+                    if body_orig and not d.get("original_price"):
+                        d["original_price"] = body_orig
+                    if body_rate and not d.get("discount_rate"):
                         d["discount_rate"] = body_rate
             log(f"[detail] {detail_n:3d} {d['url']} -> {d.get('original_url')}")
             # 해외 호스트가 original_url로 확인되면 카테고리 재분류
             d["cat"] = classify_deal(d.get("store"), d.get("title"), d.get("url"), d.get("category_raw"),
                                      d.get("feed"), d.get("price"), d.get("original_url"))
     log(f"[detail] fetched={detail_n}")
+
+    # 4.2) 외부 정가 보강 — 원문 근거 없는 인기 딜 상위 N건만 조회, 차단되면 즉시 중단
+    price_ext_filled = 0
+    if not args.no_external_price:
+        try:
+            price_ext_filled = enrich_original_prices(
+                list(temp.values()), limit=args.external_price_limit,
+                delay=args.external_price_delay, log=log)
+        except Exception as e:  # noqa: BLE001
+            log(f"[price] external ERROR {e!r}")
 
     # 4.5) 링크프라이스 오픈 API — 승인 몰 original_url을 제휴 링크로 자동 변환·병합
     aff_map, aff_converted, aff_failed = {}, 0, 0
@@ -1524,11 +1779,44 @@ def main(argv=None):
         if d.get("image") and not (site_root / d["image"]).is_file():
             d["image"] = None
         # 기존 누적분도 제목에서 확인되는 할인율로 갱신 (없으면 기존 본문 기반 값 유지)
-        title_rate = extract_discount_rate(d.get("title"))
+        price = d.get("price")
+        title_text = d.get("title") or ""
+        title_orig, title_ev_rate = extract_price_evidence(title_text, None, price)
+        title_rate = extract_discount_rate(title_text)
+        if title_orig:
+            d["original_price"] = title_orig
+            if title_ev_rate is not None:
+                title_rate = title_ev_rate
         if title_rate:
             d["discount_rate"] = title_rate
         elif "discount_rate" not in d:
             d["discount_rate"] = None
+        # 정가·판매가가 모두 있으면 할인율을 다시 계산해 서로 맞춘다(3~90%만 인정)
+        orig = d.get("original_price")
+        if orig is not None and price:
+            try:
+                orig = int(orig)
+            except Exception:  # noqa: BLE001
+                orig = None
+            if orig and orig > price and orig <= price * 20:
+                calc = int(round((1 - price / orig) * 100))
+                if 3 <= calc <= 90:
+                    d["original_price"] = orig
+                    d["discount_rate"] = calc
+                else:
+                    d["original_price"] = None
+            else:
+                d["original_price"] = None
+        else:
+            d["original_price"] = None
+        # 할인율만 확인된 경우(제목·본문 %) price로 정가를 백원 단위 역산 — 상한/시작가 표기는 제외
+        if d.get("original_price") is None and d.get("discount_rate") and price:
+            cand = original_price_from_rate(price, d["discount_rate"], title_text)
+            if cand:
+                d["original_price"] = cand
+                d["discount_rate"] = int(round((1 - price / cand) * 100))
+        if "original_price" not in d:
+            d["original_price"] = None
         try:
             posted = datetime.fromisoformat(d["posted_at"])
             d["age_hours"] = round((now - posted).total_seconds() / 3600, 1)
@@ -1566,6 +1854,7 @@ def main(argv=None):
             "with_image": sum(1 for d in deals if d.get("image")),
             "with_original_url": sum(1 for d in deals if d.get("original_url")),
             "with_discount": sum(1 for d in deals if d.get("discount_rate")),
+            "with_original_price": sum(1 for d in deals if d.get("original_price")),
             "with_affiliate": sum(1 for d in deals if (d.get("original_url") or "") in aff_map),
         },
         "sources": sources,
@@ -1577,7 +1866,9 @@ def main(argv=None):
     tmp_path.replace(out_path)  # 중간에 끊겨도 기존 JSON은 그대로 남도록 원자적 교체
     summary = {"count": out["count"], "by_category": out["counts"]["by_category"], "by_source": out["counts"]["by_source"],
                "with_image": out["counts"]["with_image"], "with_original_url": out["counts"]["with_original_url"],
-               "with_discount": out["counts"]["with_discount"], "with_affiliate": out["counts"]["with_affiliate"],
+               "with_discount": out["counts"]["with_discount"], "with_original_price": out["counts"]["with_original_price"],
+               "with_affiliate": out["counts"]["with_affiliate"],
+               "price_ext_filled": price_ext_filled,
                "affiliate_converted": aff_converted, "affiliate_failed": aff_failed,
                "detail_fetched": detail_n, "images_saved": img_n, "images_removed": removed_imgs}
     print(json.dumps(summary, ensure_ascii=False))
