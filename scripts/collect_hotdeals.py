@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""쌀먹 캘린더 — 오늘의 핫딜 수집기 (arca.live / clien.net / dealbada.com).
+"""쌀먹 캘린더 — 오늘의 핫딜 수집기 (arca.live / clien.net / dealbada.com / dogdrip.net / bbasak.com).
 
 표준 라이브러리만으로 동작하며(GitHub Actions 호환), Pillow가 설치되어 있으면
 썸네일을 300px JPEG로 정사각 크롭·압축해 `data/img/<deal_id>.jpg`로 저장한다.
 Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp/.png).
 
 - 여러 페이지를 수집해 arca.live 초핫딜(mode=best)·최신글, clien.net 알뜰구매,
-  dealbada.com 국내(deal_domestic)·해외(deal_oversea) 핫딜을 모은다.
+  dealbada.com 국내(deal_domestic)·해외(deal_oversea), dogdrip.net 핫딜(최신·인기),
+  bbasak.com 국내빠삭·해외빠삭 핫딜을 모은다.
 - 기존 `data/hotdeals.json`과 합쳐(누적) 7일이 지난 딜·품절/종료 딜은 거른다.
+- 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
+- 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
 - 점수가 높은 딜이 앞(스포트라이트)에 오도록 정렬한다.
-- arca.live 상세 페이지에서 원본 구매 링크(original_url)를 가져오고,
-  목록 썸네일(1시간 서명 URL)은 즉시 내려받아 로컬에 저장한다.
+- 상세 페이지에서 원본 구매 링크(original_url)·할인율 근거를 가져오고,
+  링크프라이스 오픈 API로 승인 몰 URL을 제휴 링크(`data/affiliate_links.json`)로 자동 변환한다
+  (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
 
 사용:
     python3 scripts/collect_hotdeals.py
@@ -24,6 +28,7 @@ import hashlib
 import html as H
 import io
 import json
+import math
 import re
 import sys
 import time
@@ -31,6 +36,7 @@ import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib import error as urlerror
+from urllib import parse as urlparse
 from urllib import request as urlrequest
 
 KST = timezone(timedelta(hours=9))
@@ -40,6 +46,49 @@ MAX_AGE_HOURS = 168          # 7일
 IMG_SIZE = 300               # 저장 썸네일 한 변(px)
 IMG_QUALITY = 82
 DETAIL_MAX_AGE_HOURS = 72    # 원본 링크 조회 기록 재사용 기간
+
+# ── 링크프라이스 오픈 API (자동 제휴 링크 변환) ─────────────────────────
+LINKPRICE_AID = "A100712541"
+LINKPRICE_URL = "https://api.linkprice.com/ci/service/custom_link_xml"
+# 승인 완료 몰 + 승인 대기 몰(11st/kurly/aliexpress — result=='S'일 때만 저장되므로 안전).
+# 쿠팡(coupang.com)은 사용자가 쿠팡 파트너스 링크를 수동 매핑하므로 여기 넣지 않는다.
+LINKPRICE_DOMAINS = (
+    # 1차 승인
+    "gmarket.co.kr", "auction.co.kr", "lotteon.com", "ssg.com", "emart.ssg.com",
+    "e-himart.co.kr", "hmall.com", "cjthemarket.com", "yes24.com", "kyobobook.co.kr", "wconcept.co.kr",
+    # 2026-12-20 추가 승인 (44개 머천트)
+    "shopping.toss.im", "toss.shopping", "pulmuone.co.kr", "iherb.com", "lotteimall.com", "nsmall.com",
+    "gongyoungshop.kr", "wingeat.com", "lenovo.com", "ypbooks.co.kr", "halfclub.com", "clubclio.co.kr",
+    "shokz.co.kr", "marshall.co.kr", "fanatical.com", "klook.com", "agoda.com", "yanolja.com", "kkday.com",
+    "myrealtrip.com", "socar.kr", "soomgo.com", "kr.shein.com", "shein.com",
+    # 승인 대기(호출은 하되 성공('S')만 저장)
+    "11st.co.kr", "kurly.com", "aliexpress.com",
+)
+
+# ── 대중 수요 중심 필터 · 숨은 꿀딜 신호 ───────────────────────────────
+# 피규어/굿즈/프라모델/TCG 등 서브컬처·니치 수집품은 대중 핫딜 목록에서 제외한다.
+NICHE_PAT = re.compile(
+    r"(피규어|넨도로이드|넨도|아크릴\s*스탠드|아크릴\s*키링|아크릴\s*코롯토|굿즈|프라모델|건프라|포토카드|포토\s*카드|"
+    r"포카(?!칩)|TCG|스태츄|스테츄|블루\s*아카이브|원신|홀로라이브|가샤폰|가챠|트레이딩\s*카드|피그마|메가하우스|"
+    r"굿스마일|반다이\s*남코|응원봉|랜덤\s*박스|랜박|전지\s*피규어|조립\s*모형)",
+    re.I,
+)
+# 숨은 꿀딜 키워드 — 추천수가 적어도 이 신호가 있으면 상단·카테고리에 노출
+GEM_PAT = re.compile(
+    r"(100원|1\s*천원|천원\s*딜|무료\s*체험|무료\s*배포|무료\s*나눔|공짜|역대가|역대급|사상\s*최저|올타임|"
+    r"대란|선착순|떨이|반값(?!\s*택배)|가격\s*오류|오류\s*딜|1\s*\+\s*1|최저가|핫딜가|체감가|초특가|"
+    r"타임\s*세일|깜짝\s*특가|한정\s*수량|품절\s*임박|오늘\s*끝|오늘의\s*특가)",
+    re.I,
+)
+# 대중 수요 가산 카테고리(식품·음료, 생필품·육아, 100원·무료체감, 대중 디지털·가전)
+POPULAR_CAT_MULT = {"food": 1.15, "living": 1.12, "won100": 1.20, "digital": 1.07, "fashion": 1.0, "overseas": 0.95}
+# 제휴 가능 몰 가산점
+AFFILIATE_STORES = {
+    "쿠팡", "지마켓", "G마켓", "옥션", "롯데온", "이마트", "SSG", "11번가", "하이마트", "롯데하이마트",
+    "토스쇼핑", "톡딜", "CJ더마켓", "CJ온스타일", "네이버", "알리익스프레스", "알리", "위메프", "티몬",
+    "iHerb", "하프클럽", "이랜드몰", "오늘의집", "무신사", "네이버쇼핑", "교보문고", "예스24",
+}
+SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다", "dogdrip": "개드립", "bbasak": "빠삭"}
 
 # ── HTTP ────────────────────────────────────────────────────────────────
 
@@ -303,15 +352,301 @@ def parse_dealbada(text, board="deal_domestic"):
     return out
 
 
+TITLE_PRICE_RE = re.compile(r"(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,7})\s*원")
+
+
+def infer_store_price(title):
+    """제목에서 쇼핑몰 접두사([G마켓] 등)·가격·배송비 힌트를 추출한다(개드립·빠삭)."""
+    t = (title or "").strip()
+    store = None
+    m = re.match(r"^[\[\(]([^\]\)]{1,24})[\]\)]\s*", t)
+    if m:
+        cand = m.group(1).strip()
+        # '[오늘끝딜 3800원]', '[골드박스 13090원]', '[최대 85%]' 같은 프로모션 문구는 쇼핑몰이 아니다
+        if re.search(r"\d\s*원|%|할인|특가|세일|쿠폰|오늘|골드박스|핫딜|최대|~|!|만원", cand):
+            store = None
+        else:
+            store = cand
+        rest = t[m.end():]
+    else:
+        rest = t
+    price = None
+    for pm in TITLE_PRICE_RE.finditer(rest):
+        pre = rest[max(0, pm.start() - 8):pm.start()]
+        if re.search(r"(당|per)\s*$", pre):
+            continue  # (100g당 5,262원) 같은 단가 표기는 제외
+        price = int(pm.group(1).replace(",", ""))
+        break
+    delivery = None
+    if re.search(r"\(\s*무배\s*\)|\(\s*무료\s*\)|무료\s*배송|배송\s*무료", title or ""):
+        delivery = "무료"
+    else:
+        dm = re.search(r"배송비\s*([\d,]+)\s*원", title or "")
+        if dm:
+            delivery = dm.group(1) + "원"
+    return store, price, delivery
+
+
+def parse_kr_time(s, now):
+    """'11 시간 전', '2 일 전', '10:54:47', '26-12-19' 같은 시각 표기를 KST datetime으로."""
+    s = (s or "").strip()
+    if not s:
+        return None
+    try:
+        if "방금" in s:
+            return now
+        m = re.match(r"(\d+)\s*초\s*전", s)
+        if m:
+            return now - timedelta(seconds=int(m.group(1)))
+        m = re.match(r"(\d+)\s*분\s*전", s)
+        if m:
+            return now - timedelta(minutes=int(m.group(1)))
+        m = re.match(r"(\d+)\s*시간\s*전", s)
+        if m:
+            return now - timedelta(hours=int(m.group(1)))
+        m = re.match(r"(\d+)\s*일\s*전", s)
+        if m:
+            return now - timedelta(days=int(m.group(1)))
+        m = re.match(r"(\d{4})[.\-/](\d{2})[.\-/](\d{2})", s)
+        if m:
+            return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), 12, 0, tzinfo=KST)
+        m = re.match(r"(\d{2})[.\-/](\d{2})[.\-/](\d{2})", s)
+        if m:
+            y = 2000 + int(m.group(1))
+            return datetime(y, int(m.group(2)), int(m.group(3)), 12, 0, tzinfo=KST)
+        m = re.match(r"(\d{2})[.\-/](\d{2})$", s)
+        if m:
+            dt = datetime(now.year, int(m.group(1)), int(m.group(2)), 12, 0, tzinfo=KST)
+            if dt > now + timedelta(days=1):
+                dt = dt.replace(year=now.year - 1)
+            return dt
+        m = re.match(r"(\d{1,2}):(\d{2})(?::(\d{2}))?$", s)
+        if m:
+            dt = now.replace(hour=int(m.group(1)), minute=int(m.group(2)),
+                             second=int(m.group(3) or 0), microsecond=0)
+            if dt > now + timedelta(minutes=5):
+                dt -= timedelta(days=1)
+            return dt
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def parse_dogdrip(text, kind="deal"):
+    """개드립 핫딜 게시판(dogdrip.net/hotdeal) 목록 — 웹진형 li 항목."""
+    out = []
+    now = datetime.now(KST)
+    for r in re.split(r'<li class="ed flex flex-left flex-middle webzine', text)[1:]:
+        r = r.split("</li>")[0]
+        m = re.search(r'<a href="(?:https?://www\.dogdrip\.net)?/?(?:hotdeal/)?(\d+)[^"]*"[^>]*class="ed title-link"[^>]*>(.*?)</a>', r, re.S)
+        if not m:
+            continue
+        did = m.group(1)
+        title = clean(m.group(2))
+        if not title or "핫딜 게시판" in title:
+            continue
+        m_cat = re.search(r'text-muted"[^>]*>\s*\[([^\]]+)\]', r)
+        m_up = re.search(r'fa-thumbs-up"></i></span>\s*<span[^>]*>(\d+)', r)
+        m_cm = re.search(r'class="ed title-link"[^>]*>.*?</a>\s*<span[^>]*>(\d+)</span>', r, re.S)
+        m_tm = re.search(r'fa-clock"></i>\s*([^<]+)', r)
+        m_thumb = re.search(r'<img src="([^"]+)"[^>]*webzine-thumbnail', r) or re.search(r'<img src="([^"]+)"', r)
+        thumb = H.unescape(m_thumb.group(1)) if m_thumb else None
+        if thumb and thumb.startswith("//"):
+            thumb = "https:" + thumb
+        store, price, delivery = infer_store_price(title)
+        posted = parse_kr_time(m_tm.group(1), now) if m_tm else None
+        out.append({
+            "source": "dogdrip", "feed": kind, "raw_title": title, "thumb": thumb, "thumb_large": None,
+            "store": store, "category": clean(m_cat.group(1)) if m_cat else None,
+            "price_text": None, "price_krw": price, "delivery": delivery,
+            "url": f"https://www.dogdrip.net/hotdeal/{did}",
+            "comments": int(m_cm.group(1)) if m_cm else 0,
+            "upvotes": int(m_up.group(1)) if m_up else 0,
+            "views": None, "fire": False,
+            "posted_at": posted.isoformat() if posted else None,
+            "sold_out": False,
+        })
+    return out
+
+
+def parse_bbasak(text, board="bbasak1"):
+    """빠삭(bbasak.com) 국내빠삭(bbasak1)·해외빠삭(bbasak2) 핫딜 게시판 목록."""
+    out = []
+    now = datetime.now(KST)
+    for rm in re.finditer(r"<tr[^>]*>(.*?)</tr>", text, re.S):
+        row = rm.group(1)
+        if "wr_id=" not in row or "color_primary" in row:
+            continue
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(tds) < 7:
+            continue
+        tm = re.search(r'<td class="tit">.*?<a href="([^"]+)"[^>]*>(.*?)</a>', row, re.S)
+        if not tm:
+            continue
+        url = H.unescape(tm.group(1)).replace(":443", "")
+        title = clean(tm.group(2))
+        if not title:
+            continue
+        category = clean(tds[1]) if len(tds) > 1 else None
+        date_txt = clean(tds[5]) if len(tds) > 5 else ""
+        up = clean(tds[6]) if len(tds) > 6 else ""
+        vw = clean(tds[7]) if len(tds) > 7 else ""
+        m_thumb = re.search(r'<img src="([^"]+)"', tds[3], re.S) if len(tds) > 3 else None
+        thumb = H.unescape(m_thumb.group(1)) if m_thumb else None
+        if thumb and thumb.startswith("/"):
+            thumb = "https://bbasak.com" + thumb
+        m_trail = re.search(r"showtrail\([^']*'([^']+)'", row)
+        thumb_large = None
+        if m_trail:
+            tl = m_trail.group(1)
+            thumb_large = tl if tl.startswith("http") else ("https://bbasak.com" + tl)
+        store, price, delivery = infer_store_price(title)
+        posted = parse_kr_time(date_txt, now)
+        out.append({
+            "source": "bbasak", "feed": board, "raw_title": title, "thumb": thumb, "thumb_large": thumb_large,
+            "store": store, "category": category,
+            "price_text": None, "price_krw": price, "delivery": delivery,
+            "url": url, "comments": None,
+            "upvotes": int(up) if up.isdigit() else 0,
+            "views": int(vw) if vw.isdigit() else None, "fire": False,
+            "posted_at": posted.isoformat() if posted else None,
+            "sold_out": False,
+        })
+    return out
+
+
 # ── 진짜 핫딜 판별 ─────────────────────────────────────────────────────
 
-AD_PAT = re.compile(r"(정보\s*안내|할인\s*코드|쿠폰\s*모음|체험단|협찬|제휴|바이럴|상품\s*홍보|제휴\s*링크|파트너스)")
+AD_PAT = re.compile(r"(정보\s*안내|할인\s*코드|쿠폰\s*모음|체험단|협찬|제휴|바이럴|상품\s*홍보|제휴\s*링크|파트너스|일일\s*적립|클릭\s*적립|출석\s*체크|출첵)")
 END_PAT = re.compile(r"(품절|판매\s*종료|종료됨|절판|종료\s*\]|\[종료)")
 FREE_RE = re.compile(r"(?<![\d,])(?:0|1|100)\s*원|공짜|무료\s*체험|무료배포|무료나눔|체험가")
 
+# ── 할인율(%) 추출 — 제목/본문에서 실제로 확인되는 근거만 사용 ─────────────
+DISC_PCT_RE = re.compile(r"(?<![\d.])(\d{1,2}(?:\.\d+)?)\s*%")
+DISC_NEG_AFTER = re.compile(r"^\s*(?:적립|캐시백|페이백|포인트|마일리지|수수료|이자|할부|확률|당첨|쿠폰)")
+DISC_NEG_BEFORE = re.compile(r"(?:적립|캐시백|페이백|포인트|마일리지|수수료|이자|할부|확률|당첨|쿠폰)\s*$")
+DISC_CTX_RE = re.compile(r"(할인|세일|sale|\bdc\b|\boff\b|특가|최저가|가격|인하|떨이|반값|할인율)", re.I)
+PRICE_PAIR_PATTERNS = (
+    re.compile(r"(?:정가|원가|정상가|소비자가|출고가|시중가|기존\s*가격|기존가|정찰가)[^\d]{0,10}([\d,]{3,})\s*원[^\d]{0,30}?"
+               r"(?:->|→|=>|▶|에서|할인(?:가|된)?|판매가|특가|최종|쿠폰\s*적용가|현재|지금)[^\d]{0,10}([\d,]{3,})\s*원"),
+    re.compile(r"([\d,]{3,})\s*원\s*(?:->|→|=>|에서)\s*([\d,]{3,})\s*원"),
+)
+
+
+def is_niche_deal(title, category=None):
+    """피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품인가(제외 대상)."""
+    text = f"{title or ''} {category or ''}"
+    return bool(NICHE_PAT.search(text))
+
+
+def _rate_from_price_pair(text):
+    for pat in PRICE_PAIR_PATTERNS:
+        for m in pat.finditer(text):
+            try:
+                orig = int(m.group(1).replace(",", ""))
+                sale = int(m.group(2).replace(",", ""))
+            except Exception:  # noqa: BLE001
+                continue
+            if sale <= 0 or orig <= sale or orig > sale * 20:
+                continue
+            rate = int(round((1 - sale / orig) * 100))
+            if 5 <= rate <= 90:
+                return rate
+    return None
+
+
+def _extract_discount(text, require_ctx=False):
+    """한 텍스트에서 근거 있는 할인율 하나만 추출. 없으면 None."""
+    t = str(text or "")
+    if not t:
+        return None
+    if len(t) <= 160 and re.search(r"반값(?!\s*택배)", t):
+        return 50
+    r = _rate_from_price_pair(t)
+    if r:
+        return r
+    for m in DISC_PCT_RE.finditer(t):
+        rate = int(round(float(m.group(1))))
+        if not (5 <= rate <= 90):
+            continue
+        after = t[m.end():m.end() + 10]
+        before = t[max(0, m.start() - 10):m.start()]
+        if DISC_NEG_AFTER.search(after) or DISC_NEG_BEFORE.search(before):
+            continue
+        if require_ctx and not DISC_CTX_RE.search(t[max(0, m.start() - 14):m.end() + 14]):
+            continue
+        return rate
+    return None
+
+
+def extract_discount_rate(title=None, body=None):
+    """제목(완화된 규칙) → 본문(할인 문맥 필수) 순으로 확인되는 할인율만 반환. 지어내지 않음."""
+    r = _extract_discount(title or "", require_ctx=False)
+    if r:
+        return r
+    if body:
+        r = _extract_discount(body, require_ctx=True)
+        if r:
+            return r
+    return None
+
+
+def freshness_mult(age_h):
+    """최근 24~48시간 내 따끈한 딜에 높은 최신성 가중치, 오래된 딜은 감쇠."""
+    if age_h is None:
+        return 0.7
+    if age_h <= 6:
+        return 1.65
+    if age_h <= 12:
+        return 1.55
+    if age_h <= 24:
+        return 1.40
+    if age_h <= 36:
+        return 1.25
+    if age_h <= 48:
+        return 1.12
+    if age_h <= 72:
+        return 0.95
+    if age_h <= 96:
+        return 0.78
+    if age_h <= 120:
+        return 0.60
+    return 0.45
+
+
+def deal_rank_score(d):
+    """대중 수요(압축된 인기도) + 숨은 꿀딜 보너스(할인율·키워드·100원딜) × 최신성·대중 카테고리·제휴 몰 가중치."""
+    up = d.get("upvotes") or 0
+    cm = d.get("comments") or 0
+    vw = d.get("views") or 0
+    base = 3 * min(up, 50) + 0.5 * min(cm, 100) + min(vw, 20000) / 1000 + (3 if d.get("fire") else 0)
+    # 인기도는 제곱근으로 압축 → 추천 3~5개 신생 딜도 상단 경쟁 가능
+    pop = math.sqrt(max(base, 0.0)) * 13
+    bonus = 0.0
+    disc = d.get("discount_rate") or 0
+    if disc >= 40:
+        bonus += 26 + min(disc - 40, 45) * 0.4
+    elif disc >= 20:
+        bonus += 8 + (disc - 20) * 0.7
+    elif disc >= 10:
+        bonus += (disc - 10) * 0.6
+    title = d.get("title") or ""
+    hits = len({m.group(0).strip().lower() for m in GEM_PAT.finditer(title)})
+    bonus += min(hits, 3) * 6
+    if d.get("cat") == "won100":
+        bonus += 10
+    age = d.get("age_hours")
+    if age is not None and age <= 12:
+        bonus += 8
+    mult = freshness_mult(age) * POPULAR_CAT_MULT.get(d.get("cat"), 1.0)
+    if d.get("store") in AFFILIATE_STORES:
+        mult *= 1.12
+    d["base_score"] = round(base, 1)
+    return round((pop + bonus) * mult, 1)
+
 
 def evaluate(d, now, window_hours=MAX_AGE_HOURS):
-    """프로토타입 검증 규칙(REPORT.md §6). 나이 기준만 48h → 7일(window_hours)로 확장."""
+    """프로토타입 검증 규칙(REPORT.md §6)에 니치 제외·숨은 꿀딜 완화 규칙을 더한다."""
     reasons = []
     posted = datetime.fromisoformat(d["posted_at"]) if d.get("posted_at") else None
     age_h = round((now - posted).total_seconds() / 3600, 1) if posted else None
@@ -321,13 +656,18 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     if d["source"] == "clien" and d.get("category") == "이벤트정보":
         is_ad = True  # 앱 무료/리딤·게임 무료 — '핫딜'이 아니라 이벤트 정보
     ended = bool(d.get("sold_out")) or bool(END_PAT.search(title))
+    niche = is_niche_deal(title, d.get("category"))
     d["is_ad"] = is_ad
     d["is_ended"] = ended
+    d["is_niche"] = niche
     up = d.get("upvotes") or 0
     cm = d.get("comments") or 0
     vw = d.get("views") or 0
-    score = 3 * min(up, 50) + 0.5 * min(cm, 100) + min(vw, 20000) / 1000 + (3 if d.get("fire") else 0)
-    d["score"] = round(score, 1)
+    disc = extract_discount_rate(title)
+    d["discount_rate"] = disc
+    d["score"] = round(3 * min(up, 50) + 0.5 * min(cm, 100) + min(vw, 20000) / 1000 + (3 if d.get("fire") else 0), 1)
+    gem = (disc or 0) >= 30 or bool(GEM_PAT.search(title)) or bool(FREE_RE.search(title))
+    fresh = age_h is not None and age_h <= 24
     ok = True
     if is_ad:
         ok = False
@@ -335,6 +675,9 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     if ended:
         ok = False
         reasons.append("품절/종료")
+    if niche:
+        ok = False
+        reasons.append("니치/서브컬처 수집품 제외")
     if age_h is None:
         ok = False
         reasons.append("작성시각 없음")
@@ -345,20 +688,33 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
         ok = False
         reasons.append("가격 없음(0원/정보글)")
     if d["source"] == "arca":
-        if not (up >= 5 or d.get("fire") or cm >= 15):
+        strong = (up >= 5 or d.get("fire") or cm >= 15) and cm >= 3
+        hidden = (up >= 2 or cm >= 2) and age_h is not None and age_h <= 36 and (gem or (disc or 0) >= 40)
+        if not (strong or hidden):
             ok = False
-            reasons.append("추천 5·댓글 15 미만")
-        if cm < 3:
-            ok = False
-            reasons.append("댓글 3 미만")
+            reasons.append("추천 5·댓글 15 미만(숨은 딜 조건도 미달)")
     elif d["source"] == "clien":
-        if not (up >= 3 or cm >= 5):
+        if not (up >= 3 or cm >= 5 or (up >= 2 and fresh) or (gem and up >= 1 and age_h is not None and age_h <= 36)):
             ok = False
             reasons.append("추천 3·댓글 5 미만")
     elif d["source"] == "dealbada":
-        if vw < 500:
+        if not (vw >= 200 or gem or up >= 1):
             ok = False
-            reasons.append("조회 500 미만")
+            reasons.append("조회 200 미만")
+    elif d["source"] == "dogdrip":
+        # 인기글(추천) + 숨은 꿀딜(갓 올라온 알짜·할인율·키워드) 모두 수용
+        hidden = age_h is not None and age_h <= 12
+        if not (up >= 2 or cm >= 2 or hidden or (gem and age_h is not None and age_h <= 36) or up >= 1):
+            ok = False
+            reasons.append("개드립 인기·최신 기준 미달")
+        if age_h is not None and age_h > 48 and up < 1:
+            ok = False
+            reasons.append("개드립 오래된 무추천 글")
+    elif d["source"] == "bbasak":
+        # 빠삭은 추천 표시가 없어 조회수·신선도·꿀딜 신호로 판단
+        if not (vw >= 30 or gem or (age_h is not None and age_h <= 24)):
+            ok = False
+            reasons.append("빠삭 조회 30·최신 기준 미달")
     d["genuine"] = ok
     d["reject_reasons"] = reasons
     return d
@@ -384,8 +740,75 @@ def arca_detail(url):
     if link and (not re.match(r"^https?://", link, re.I) or "unsafe-internal-urls" in link
                  or re.search(r"^https?://(www\.|m\.)?arca\.live", link, re.I)):
         link = None
+    body = ""
+    ci = t.find('class="article-content')
+    if ci == -1:
+        ci = t.find('class="fr-view')
+    if ci != -1:
+        tail = t[ci:ci + 24000]
+        for stop in ("<div class=\"vote-area\"", "id=\"vote\"", "<div class=\"article-menu"):
+            si = tail.find(stop)
+            if si != -1:
+                tail = tail[:si]
+                break
+        body = clean(tail)[:4000]
     return {"original_url": link, "detail_store": field("쇼핑몰"), "detail_price": field("가격"),
-            "detail_delivery": field("배송비"), "detail_name": field("상품명")}
+            "detail_delivery": field("배송비"), "detail_name": field("상품명"), "body": body}
+
+
+def dogdrip_detail(url):
+    """개드립 핫딜 상세 — extra-value 테이블(링크·쇼핑몰·상품명·가격·배송비)과 본문."""
+    r = http_get(url)
+    if r["status"] != 200:
+        return None
+    t = r["text"]
+
+    def extra(label):
+        m = re.search(r"<th[^>]*>\s*" + label + r"[^<]*</th>\s*<td[^>]*>(.*?)</td>", t, re.S)
+        return clean(m.group(1)) if m else None
+
+    m_link = re.search(r'<th[^>]*class="affiliate-link-th"[^>]*>.*?</th>\s*<td[^>]*>\s*<a href="([^"]+)"', t, re.S)
+    if not m_link:
+        m_link = re.search(r'<th[^>]*>\s*링크\b.*?</th>\s*<td[^>]*>\s*<a href="([^"]+)"', t, re.S)
+    link = H.unescape(m_link.group(1)).strip() if m_link else None
+    if link and not re.match(r"^https?://", link, re.I):
+        link = None
+    if link and re.search(r"^https?://(www\.)?dogdrip\.net", link, re.I):
+        link = None
+    body = ""
+    m_body = re.search(r'<div class="document_\d+_\d+[^"]*">(.*?)</div>\s*<!--AfterDocument', t, re.S)
+    if m_body:
+        body = clean(m_body.group(1))[:4000]
+    return {"original_url": link, "detail_store": extra("쇼핑몰"), "detail_price": extra("가격"),
+            "detail_delivery": extra("배송비"), "detail_name": extra("상품명"), "body": body}
+
+
+def bbasak_detail(url):
+    """빠삭 상세 — '링크 :' 구매 링크와 view_content 본문·상품명·가격."""
+    r = http_get(url)
+    if r["status"] != 200:
+        return None
+    t = r["text"]
+    m_link = re.search(r'<p class="link1"[^>]*>\s*링크\s*:\s*<a href="([^"]+)"', t, re.S)
+    link = H.unescape(m_link.group(1)).strip() if m_link else None
+    if link and not re.match(r"^https?://", link, re.I):
+        link = None
+    if link and re.search(r"^https?://(www\.)?bbasak\.com", link, re.I):
+        link = None
+
+    def field(label):
+        m = re.search(r'<li><span class="titTxt">' + label + r'</span>(.*?)</li>', t, re.S)
+        return clean(m.group(1)) if m else None
+
+    body = ""
+    ci = t.find('<div id="view_content">')
+    if ci != -1:
+        tail = t[ci:ci + 24000]
+        tail = re.sub(r"<script.*?</script>", " ", tail, flags=re.S)
+        body = clean(tail)[:4000]
+    dprice = field("가격")
+    return {"original_url": link, "detail_store": None, "detail_price": (dprice + "원") if dprice and dprice.isdigit() else dprice,
+            "detail_delivery": None, "detail_name": field("상품명"), "body": body}
 
 
 # ── 정규화: 쇼핑몰명 · 제목 · 카테고리 ────────────────────────────────
@@ -407,6 +830,9 @@ STORE_ALIASES = {
     "오늘의집": "오늘의집", "abcmart": "ABC마트", "abc마트": "ABC마트", "ABC마트": "ABC마트",
     "토스쇼핑": "토스쇼핑", "인터파크": "인터파크", "교보문고": "교보문고", "예스24": "예스24",
     "쿠팡플레이": "쿠팡플레이", "지그재그": "지그재그", "에이블리": "에이블리",
+    "카카오톡 톡딜": "톡딜", "톡딜": "톡딜", "카카오쇼핑": "카카오쇼핑", "CJ온스타일": "CJ온스타일",
+    "네이버 스토어": "네이버", "공홈": "자사몰", "공식몰": "자사몰", "토스": "토스쇼핑", "iherb": "iHerb", "하프클럽": "하프클럽",
+    "하프클럽닷컴": "하프클럽", "kt쇼핑라운지": "KT쇼핑라운지", "29cm": "29CM", "cjmall": "CJ온스타일",
 }
 
 STORE_INFER = [
@@ -415,6 +841,8 @@ STORE_INFER = [
     ("11번가", ("11번가",)), ("위메프", ("위메프",)), ("티몬", ("티몬",)), ("무신사", ("무신사",)),
     ("올리브영", ("올리브영",)), ("다이소", ("다이소",)), ("이마트", ("이마트",)), ("컬리", ("컬리",)),
     ("스팀", ("스팀", "steam")), ("SSG", ("SSG", "쓱")), ("롯데온", ("롯데온",)), ("하이마트", ("하이마트",)),
+    ("톡딜", ("톡딜",)), ("CJ온스타일", ("CJ온스타일",)), ("iHerb", ("iherb", "아이허브")), ("하프클럽", ("하프클럽",)),
+    ("빠삭", ("빠삭",)), ("개드립", ("개드립",)),
 ]
 
 
@@ -541,6 +969,10 @@ CAT_RAW_HINT = {
     "의류/잡화": "fashion", "의류": "fashion", "화장품": "fashion", "뷰티/미용": "fashion",
     "패션/잡화": "fashion", "잡화": "fashion", "명품": "fashion",
     "상품권/쿠폰": "", "서적": "", "도서": "", "임박": "", "무료": "",
+    # 개드립·빠삭·인벤 등 추가 소스 카테고리
+    "음식": "food", "식품": "food", "생활용품": "living", "전자제품": "digital", "전자": "digital",
+    "pc/hw": "digital", "pc": "digital", "가전": "digital", "게임": "digital", "sw/게임": "digital",
+    "화장품": "fashion", "상품권": "", "기타": "",
 }
 CAT_KEYS = ("won100", "food", "living", "digital", "fashion", "overseas")
 
@@ -549,7 +981,7 @@ def classify_deal(store, title, url, raw_cat, feed, price, original_url=None):
     """7개 카테고리 중 하나로 분류 — 해외직구·알리 > 100원·무료체감 > 키워드 점수(+원문 카테고리 힌트)."""
     text = f"{store or ''} {title or ''}"
     low = text.lower()
-    if feed == "deal_oversea" or OVERSEAS_RE.search(store or "") or (store or "") in ("알리익스프레스", "테무", "아마존", "큐텐", "쉬인"):
+    if feed in ("deal_oversea", "bbasak2") or OVERSEAS_RE.search(store or "") or (store or "") in ("알리익스프레스", "테무", "아마존", "큐텐", "쉬인"):
         return "overseas"
     if original_url and OVERSEAS_HOST_RE.search(original_url):
         return "overseas"
@@ -679,6 +1111,84 @@ def save_thumbnail(d, img_dir):
     return "data/img/" + p.name
 
 
+# ── 링크프라이스 오픈 API 자동 제휴 링크 변환 ─────────────────────────
+
+def linkprice_allowed(url):
+    try:
+        host = (urlparse.urlparse(url).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        return False
+    if not host:
+        return False
+    return any(host == dom or host.endswith("." + dom) for dom in LINKPRICE_DOMAINS)
+
+
+def linkprice_convert(url, timeout=20):
+    """custom_link_xml 호출 — result=='S'로 정상 제휴 URL이 내려오면 그 URL, 아니면 None."""
+    api = f"{LINKPRICE_URL}?a_id={LINKPRICE_AID}&url={urlparse.quote(url, safe='')}&mode=json"
+    try:
+        r = http_get(api, timeout=timeout, accept="application/json")
+        if r["status"] != 200:
+            return None
+        obj = json.loads(r["text"])
+    except Exception:  # noqa: BLE001
+        return None
+    if isinstance(obj, dict) and obj.get("result") == "S":
+        out = (obj.get("url") or "").strip()
+        if out.startswith("https://click.linkprice.com/"):
+            return out
+    return None
+
+
+def update_affiliate_links(deals, path, delay=0.2, log=None, limit=150):
+    """승인 몰의 original_url을 링크프라이스 제휴 링크로 변환해 affiliate_links.json에 병합한다.
+
+    - 기존 매핑(사용자가 직접 변환한 쿠팡 링크 등)은 절대 덮어쓰지 않는다.
+    - result=='S'로 정상 URL이 내려온 경우만 추가하고, 실패/미승인 몰은 조용히 건너뜀다.
+    """
+    path = Path(path)
+    exist = {}
+    if path.is_file():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                exist = {str(k): str(v) for k, v in loaded.items() if k and v}
+        except Exception:  # noqa: BLE001
+            exist = {}
+    before = dict(exist)
+    targets = []
+    seen = set()
+    for d in deals:
+        u = d.get("original_url") or ""
+        if not u or u in exist or u in seen:
+            continue
+        if not linkprice_allowed(u):
+            continue
+        seen.add(u)
+        targets.append((d, u))
+    targets.sort(key=lambda t: -float(t[0].get("score") or 0))
+    converted = failed = 0
+    for d, u in targets[:limit]:
+        out = linkprice_convert(u)
+        if out:
+            exist[u] = out
+            converted += 1
+            if log:
+                log(f"[affiliate] {d.get('source')} {u[:64]} -> {out[:64]}")
+        else:
+            failed += 1
+        if delay:
+            time.sleep(delay)
+    if exist != before:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(exist, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    if log:
+        log(f"[affiliate] candidates={len(targets)} converted={converted} failed={failed} total={len(exist)}")
+    return exist, converted, failed
+
+
 # ── 메인 수집 ──────────────────────────────────────────────────────────
 
 def deal_id(url):
@@ -700,6 +1210,14 @@ def build_feeds(args):
     for p in range(1, args.oversea_pages + 1):
         feeds.append(("dealbada", "deal_oversea",
                       "https://www.dealbada.com/bbs/board.php?bo_table=deal_oversea" + (f"&page={p}" if p > 1 else ""), p))
+    # 개드립 핫딜 — 접근 가능·파싱 깔끔한 추가 소스 (최신 + 인기글)
+    for p in range(1, args.dogdrip_pages + 1):
+        feeds.append(("dogdrip", "deal", "https://www.dogdrip.net/hotdeal" + (f"?page={p}" if p > 1 else ""), p))
+    feeds.append(("dogdrip", "best", "https://www.dogdrip.net/hotdeal?sort_index=popular", 1))
+    # 빠삭 국내빠삭(bbasak1) · 해외빠삭(bbasak2)
+    for board in ("bbasak1", "bbasak2"):
+        for p in range(1, (args.bbasak_pages if board == "bbasak1" else args.bbasak_oversea_pages) + 1):
+            feeds.append(("bbasak", board, "https://bbasak.com/bbs/board.php?bo_table=" + board + (f"&page={p}" if p > 1 else ""), p))
     return feeds
 
 
@@ -713,8 +1231,14 @@ def main(argv=None):
     ap.add_argument("--clien-pages", type=int, default=1)
     ap.add_argument("--dealbada-pages", type=int, default=5)
     ap.add_argument("--oversea-pages", type=int, default=2)
+    ap.add_argument("--dogdrip-pages", type=int, default=2)
+    ap.add_argument("--bbasak-pages", type=int, default=2)
+    ap.add_argument("--bbasak-oversea-pages", type=int, default=1)
     ap.add_argument("--detail-limit", type=int, default=150)
     ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--affiliate-out", default=str(ROOT / "data" / "affiliate_links.json"))
+    ap.add_argument("--affiliate-delay", type=float, default=0.2)
+    ap.add_argument("--no-affiliate", action="store_true")
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-detail", action="store_true")
     ap.add_argument("--quiet", action="store_true")
@@ -742,6 +1266,8 @@ def main(argv=None):
         "arca": lambda text, kind: parse_arca(text, kind),
         "clien": lambda text, kind: parse_clien(text),
         "dealbada": lambda text, kind: parse_dealbada(text, kind),
+        "dogdrip": lambda text, kind: parse_dogdrip(text, kind),
+        "bbasak": lambda text, kind: parse_bbasak(text, kind),
     }
     first_req = True
     skipped = set()
@@ -814,6 +1340,10 @@ def main(argv=None):
             continue
         if d.get("sold_out") or d.get("is_ended") or END_PAT.search(d.get("title") or ""):
             continue
+        if is_niche_deal(d.get("title"), d.get("category_raw")):
+            continue  # 이전에 모인 니치/서브컬처 수집품도 제외
+        if AD_PAT.search(d.get("title") or ""):
+            continue
         try:
             posted = datetime.fromisoformat(d["posted_at"])
         except Exception:
@@ -834,14 +1364,14 @@ def main(argv=None):
         price_text = (f"{price:,}원" if price else (clean(d.get("price_text") or "") or None))
         url = d["url"]
         did = deal_id(url)
-        cat = classify_deal(store, title, url, d.get("category"), feed, price, None)
         ex = ex_by_id.get(did) or {}
+        cat = classify_deal(store, title, url, d.get("category"), feed, price, ex.get("original_url"))
         rec = {
             "id": did,
             "source": d["source"],
             "feed": feed,
             "url": url,
-            "source_label": {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다"}.get(d["source"], d["source"]),
+            "source_label": SOURCE_LABELS.get(d["source"], d["source"]),
             "title": title or d.get("raw_title") or "",
             "store": store,
             "price": price,
@@ -857,6 +1387,7 @@ def main(argv=None):
             "first_seen": ex.get("first_seen") or now.isoformat(timespec="seconds"),
             "last_seen": now.isoformat(timespec="seconds"),
             "score": d.get("score", 0),
+            "discount_rate": d.get("discount_rate"),
             "upvotes": d.get("upvotes") or 0,
             "comments": d.get("comments") or 0,
             "views": d.get("views") or 0,
@@ -871,14 +1402,16 @@ def main(argv=None):
     temp = {k: v for k, v in final.items()}
     fresh_ids = {deal_id(x["url"]) for x in fresh}
 
-    # 4) 원본 구매 링크(original_url) — arca 상세 페이지 (기존에 성공한 링크는 재사용)
+    # 4) 원본 구매 링크(original_url) — arca·개드립·빠삭 상세 페이지 (기존에 성공한 링크는 재사용)
     def sort_key(x):
         return (-float(x.get("score") or 0), x.get("posted_at") or "")
 
+    detail_fetchers = {"arca": arca_detail, "dogdrip": dogdrip_detail, "bbasak": bbasak_detail}
     detail_n = 0
     if not args.no_detail:
         for did, d in sorted(temp.items(), key=lambda kv: sort_key(kv[1])):
-            if d.get("source") != "arca":
+            dfn = detail_fetchers.get(d.get("source"))
+            if not dfn:
                 continue
             fresh_item = did in fresh_ids
             need = False
@@ -888,7 +1421,11 @@ def main(argv=None):
                     need = True
                 else:
                     try:
-                        if (now - datetime.fromisoformat(have_try)).total_seconds() / 3600 > DETAIL_MAX_AGE_HOURS:
+                        tried_at = datetime.fromisoformat(have_try)
+                        # 새 소스(개드립·빠삭)는 링크를 못 얻었으면 다음 실행에서 재시도, 기존 소스는 72시간 이후 재시도
+                        if d.get("source") in ("dogdrip", "bbasak") and tried_at < now:
+                            need = True
+                        elif (now - tried_at).total_seconds() / 3600 > DETAIL_MAX_AGE_HOURS:
                             need = True
                     except Exception:
                         need = True
@@ -901,7 +1438,7 @@ def main(argv=None):
             time.sleep(args.delay)
             detail_n += 1
             try:
-                det = arca_detail(d["url"])
+                det = dfn(d["url"])
             except Exception as e:  # noqa: BLE001
                 log(f"[detail] {d['url']} ERROR {e!r}")
                 continue
@@ -921,11 +1458,25 @@ def main(argv=None):
                     d["price"] = won(det["detail_price"])
                     if d["price"]:
                         d["price_text"] = f"{d['price']:,}원"
+                # 제목에서 확인 못한 할인율은 상세 본문에서 근거가 확인될 때만 보완
+                if det.get("body") and not d.get("discount_rate"):
+                    body_rate = extract_discount_rate(None, det["body"])
+                    if body_rate:
+                        d["discount_rate"] = body_rate
             log(f"[detail] {detail_n:3d} {d['url']} -> {d.get('original_url')}")
             # 해외 호스트가 original_url로 확인되면 카테고리 재분류
             d["cat"] = classify_deal(d.get("store"), d.get("title"), d.get("url"), d.get("category_raw"),
                                      d.get("feed"), d.get("price"), d.get("original_url"))
     log(f"[detail] fetched={detail_n}")
+
+    # 4.5) 링크프라이스 오픈 API — 승인 몰 original_url을 제휴 링크로 자동 변환·병합
+    aff_map, aff_converted, aff_failed = {}, 0, 0
+    if not args.no_affiliate:
+        try:
+            aff_map, aff_converted, aff_failed = update_affiliate_links(
+                temp.values(), args.affiliate_out, delay=args.affiliate_delay, log=log)
+        except Exception as e:  # noqa: BLE001
+            log(f"[affiliate] ERROR {e!r}")
 
     # 5) 썸네일 로컬 저장 (data/img/<id>.jpg) — 이미지 다운로드는 4개 워커로 병렬 처리
     img_n = img_fail = 0
@@ -964,7 +1515,7 @@ def main(argv=None):
                             log(f"[img] {did} ERROR {err}")
         log(f"[img] saved={img_n} failed={img_fail} (queued={len(jobs)})")
 
-    # 6) 임시 필드 제거 + 정렬 + 카운트
+    # 6) 임시 필드 제거 + 최종 가중치 점수 재계산 + 정렬
     deals = []
     for d in temp.values():
         for k in ("_thumb", "_thumb_large", "_thumb_small"):
@@ -972,6 +1523,19 @@ def main(argv=None):
         # image 경로가 실제 파일과 다르면 제거
         if d.get("image") and not (site_root / d["image"]).is_file():
             d["image"] = None
+        # 기존 누적분도 제목에서 확인되는 할인율로 갱신 (없으면 기존 본문 기반 값 유지)
+        title_rate = extract_discount_rate(d.get("title"))
+        if title_rate:
+            d["discount_rate"] = title_rate
+        elif "discount_rate" not in d:
+            d["discount_rate"] = None
+        try:
+            posted = datetime.fromisoformat(d["posted_at"])
+            d["age_hours"] = round((now - posted).total_seconds() / 3600, 1)
+        except Exception:  # noqa: BLE001
+            d["age_hours"] = None
+        # 최종 랭킹 점수 = 압축 인기도 + 숨은 꿀딜 보너스(할인율·키워드·100원딜) × 최신성·대중 카테고리·제휴 몰 가중치
+        d["score"] = deal_rank_score(d)
         deals.append(d)
     deals.sort(key=lambda x: (-float(x.get("score") or 0), x.get("posted_at") or "", x["id"]))
 
@@ -1001,6 +1565,8 @@ def main(argv=None):
             "by_source": dict(by_src),
             "with_image": sum(1 for d in deals if d.get("image")),
             "with_original_url": sum(1 for d in deals if d.get("original_url")),
+            "with_discount": sum(1 for d in deals if d.get("discount_rate")),
+            "with_affiliate": sum(1 for d in deals if (d.get("original_url") or "") in aff_map),
         },
         "sources": sources,
         "deals": deals,
@@ -1011,6 +1577,8 @@ def main(argv=None):
     tmp_path.replace(out_path)  # 중간에 끊겨도 기존 JSON은 그대로 남도록 원자적 교체
     summary = {"count": out["count"], "by_category": out["counts"]["by_category"], "by_source": out["counts"]["by_source"],
                "with_image": out["counts"]["with_image"], "with_original_url": out["counts"]["with_original_url"],
+               "with_discount": out["counts"]["with_discount"], "with_affiliate": out["counts"]["with_affiliate"],
+               "affiliate_converted": aff_converted, "affiliate_failed": aff_failed,
                "detail_fetched": detail_n, "images_saved": img_n, "images_removed": removed_imgs}
     print(json.dumps(summary, ensure_ascii=False))
     return 0

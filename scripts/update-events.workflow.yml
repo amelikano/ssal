@@ -55,9 +55,15 @@ jobs:
               assert hd['count'] == len(hd['deals']) and hd['count'] >= 1
               missing = [d['id'] for d in hd['deals'] if d.get('image') and not pathlib.Path(d['image']).is_file()]
               assert not missing, f"missing images: {missing[:5]}"
-              print(f"hotdeals.json OK: {hd['count']}건 · images {hd.get('counts', {}).get('with_image')} · generated_at {hd.get('generated_at')}")
+              assert all(d['id'] for d in hd['deals'])
+              print(f"hotdeals.json OK: {hd['count']}건 · images {hd.get('counts', {}).get('with_image')} · discount {hd.get('counts', {}).get('with_discount')} · generated_at {hd.get('generated_at')}")
           else:
               print("hotdeals.json 없음 — 건너뜀")
+          a = pathlib.Path('data/affiliate_links.json')
+          if a.exists():
+              aff = json.loads(a.read_text(encoding='utf-8'))
+              assert isinstance(aff, dict) and all(isinstance(k, str) and isinstance(v, str) and v.startswith('http') for k, v in aff.items())
+              print(f"affiliate_links.json OK: {len(aff)}개")
           PY
 
       - name: Commit and push if changed

@@ -113,14 +113,19 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 
 표준 라이브러리 + **Pillow**(`requirements.txt`)로 동작합니다. Pillow가 없어도 원본 소형 썸네일을 그대로 저장하며 실행됩니다.
 
-- 수집원: `arca.live/b/hotdeal` 초핫딜(`?mode=best`, 최대 6페이지)·최신글(최대 8페이지), `clien.net` 알뜰구매(robots 규칙에 따라 쿼리 없는 1페이지), `dealbada.com` 국내핫딜(최대 5페이지)·해외핫딜(`deal_oversea`, 최대 2페이지)
-- 진짜 핫딜 판별: 가격>0·광고/이벤트 아님·품절/종료 아님·7일(168시간) 이내, 참여도 기준(arca 추천 5·불꽃·댓글 15 + 댓글 3, clien 추천 3·댓글 5, dealbada 조회 500)
-- 점수: `3×min(추천,50) + 0.5×min(댓글,100) + min(조회,20000)/1000 + (불꽃 3)` — 점수 높은 딜이 스포트라이트/앞쪽에 배치됩니다.
-- 누적: 기존 `data/hotdeals.json`과 합쳐 7일 지난 딜·품절/종료 딜을 정리합니다(매일 100건 이상 활성 딜 유지 목표).
-- 원본 구매 링크: arca 상세 페이지의 `링크`(unsafelink 래퍼 제거)를 `original_url`로 저장하고, 상대경로·경고 페이지·비-http 링크는 버립니다.
-- 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트.
+- 수집원: `arca.live/b/hotdeal` 초핫딜(`?mode=best`, 최대 6페이지)·최신글(최대 8페이지), `clien.net` 알뜰구매(robots 규칙에 따라 쿼리 없는 1페이지), `dealbada.com` 국내핫딜(최대 5페이지)·해외핫딜(`deal_oversea`, 최대 2페이지), `dogdrip.net/hotdeal` 개드립 핫딜(최신 2페이지 + 인기글), `bbasak.com` 빠삭 국내빠삭(`bbasak1`)·해외빠삭(`bbasak2`). 뽐뿌·루리웹·퀘이사존·어미새·쿨엔조이·다나와 DPG·에펨코리아 등은 해외 IP 차단(403)·Cloudflare 챌린지·연결 불가로 수집하지 않습니다.
+- 니치 제외: 피규어·넨도로이드·아크릴 스탠드·굿즈·프라모델·건프라·포토카드·TCG·스태츄·블루아카이브·원신·홀로라이브 등 서브컬처/니치 수집품은 목록에서 제외(대중 수요 중심). `포카칩`은 제외 패턴에서 제외.
+- 진짜 핫딜 판별: 가격>0·광고/이벤트 아님·품절/종료 아님·7일(168시간) 이내. 참여도 기준을 낮춰 **숨은 꿀딜**을 함께 수용합니다 — arca (추천 5·불꽃·댓글 15 + 댓글 3) 또는 (추천/댓글 2+ , 36시간 이내 & 할인 30%+·꿀딜 키워드), clien (추천 3·댓글 5) 또는 추천 2+, dealbada 조회 200+, 개드립 (추천 2·댓글 2·12시간 이내 신선한 딜 또는 꿀딜 신호), 빠삭 (조회 30·24시간 이내·꿀딜 신호).
+- 점수: `(√(3×min(추천,50) + 0.5×min(댓글,100) + min(조회,20000)/1000 + 불꽃 3) × 13 + 보너스) × 최신성 × 대중 카테고리 × 제휴몰`.
+  - 보너스: 할인율(40%+ 가산, 20%+ 중간, 10%+ 소폭), 꿀딜 키워드(`100원·무료·역대가·대란·선착순·최저가·1+1·반값·타임세일` 등, 최대 3개×6), `won100` +10, 12시간 이내 +8
+  - 최신성: 6시간 이내 ×1.65 → 12시간 ×1.55 → 24시간 ×1.40 → 36시간 ×1.25 → 48시간 ×1.12 → 72시간 ×0.95 → 96시간 ×0.78 → 120시간 ×0.60 → 그 이상 ×0.45
+  - 대중 카테고리: `food` 1.15 · `living` 1.12 · `won100` 1.20 · `digital` 1.07 · `fashion` 1.0 · `overseas` 0.95 / 제휴 가능 몰(쿠팡·지마켓·옥션·롯데온·SSG·11번가·하이마트·토스쇼핑·톡딜·CJ더마켓·네이버·알리 등) ×1.12
+- 할인율(`discount_rate`): 제목의 `38%`·`38% 할인`·`반값`(=50)·`정가 20,000원 -> 12,000원` 같은 근거, 또는 상세 본문에서 `할인` 문맥이 확인되는 `%`만 추출해 정수로 저장합니다. 적립·캐시백·쿠폰·수수료 등은 제외하며, 근거가 없으면 `null`입니다.
+- 누적: 기존 `data/hotdeals.json`과 합쳐 7일 지난 딜·품절/종료 딜·니치 상품을 정리합니다.
+- 원본 구매 링크: arca·개드립·빠삭 상세 페이지의 구매 링크를 `original_url`로 저장하고, 상대경로·경고 페이지·비-http 링크는 버립니다.
+- 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다/빠삭 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트.
 - 썸네일: 각 소스의 고화질 썸네일을 받아 상단 정사각 크롭 → 300×300 JPEG(품질 82)로 `data/img/<deal_id>.jpg`에 저장하고, 더 이상 쓰지 않는 이미지는 정리합니다.
-- 제휴 링크: `data/affiliate_links.json`에 `{"{original_url}": "{affiliate_url}"}` 형식으로 적어 두면 프론트에서 해당 딜의 링크를 자동으로 교체합니다(원본 URL은 그대로 보존).
+- 제휴 링크: `data/affiliate_links.json`에 `{"{original_url}": "{affiliate_url}"}` 형식으로 적어 두면 프론트에서 해당 딜의 링크를 자동으로 교체합니다(원본 URL은 그대로 보존). 링크프라이스 오픈 API(`a_id=A100712541`)로 승인 몰(gmarket·auction·lotteon·ssg·e-himart·hmall·cjthemarket·yes24·kyobobook·wconcept·toss.shopping·pulmuone·iherb·lotteimall·nsmall·gongyoungshop·wingeat·lenovo·ypbooks·halfclub·clubclio·shokz·marshall·fanatical·klook·agoda·yanolja·kkday·myrealtrip·socar·soomgo·kr.shein 등, 승인 대기 11st·kurly·aliexpress 포함)의 `original_url`을 자동 변환해 병합합니다. `result == 'S'`인 정상 URL만 저장하고, 기존 수동 매핑(쿠팡 파트너스 27건 등)은 덮어쓰지 않습니다.
 
 ```bash
 python3 scripts/collect_hotdeals.py                       # 전체 수집 (기본 delay 1.0s)
@@ -128,7 +133,7 @@ python3 scripts/collect_hotdeals.py --no-images --no-detail --arca-new-pages 2  
 python3 scripts/collect_hotdeals.py --delay 0.7           # 로컬에서 조금 빠르게
 ```
 
-`data/hotdeals.json` 필드: `id`, `source`, `feed`, `url`, `source_label`, `title`, `store`, `price`, `price_text`, `delivery`, `shipping`, `category_raw`, `cat`, `original_url`, `detail_at`, `image`, `posted_at`, `first_seen`, `last_seen`, `score`, `upvotes`, `comments`, `views`, `fire` 및 상단의 `generated_at`, `count`, `counts`(카테고리·소스별·이미지·원본링크 수), `sources`.
+`data/hotdeals.json` 필드: `id`, `source`, `feed`, `url`, `source_label`, `title`, `store`, `price`, `price_text`, `delivery`, `shipping`, `category_raw`, `cat`, `original_url`, `detail_at`, `image`, `posted_at`, `first_seen`, `last_seen`, `score`, `base_score`, `age_hours`, `discount_rate`, `upvotes`, `comments`, `views`, `fire` 및 상단의 `generated_at`, `count`, `counts`(카테고리·소스별·이미지·원본링크·할인율·제휴링크 수), `sources`.
 
 ## GitHub Actions 자동 갱신
 

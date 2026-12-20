@@ -21,7 +21,7 @@
     all: '오늘의 핫딜', won100: '100원·무료체감', food: '식품·음료', living: '생필품·육아',
     digital: '디지털·가전', fashion: '패션·뷰티', overseas: '해외직구·알리'
   };
-  var SOURCE_LABEL = { arca: '아카라이브', clien: '클리앙', dealbada: '딜바다' };
+  var SOURCE_LABEL = { arca: '아카라이브', clien: '클리앙', dealbada: '딜바다', dogdrip: '개드립', bbasak: '빠삭' };
 
   var ARROW_RIGHT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
   var ARROW_NE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
@@ -63,6 +63,7 @@
     });
   }
   function safeUrl(url) {
+    if (!url) return '';
     try {
       var u = new URL(url, location.href);
       if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
@@ -484,9 +485,16 @@
     byId: {},
     meta: null,
     affiliate: {},
+    affIndex: {},
     activeCat: 'all',
     query: ''
   };
+
+  // 쿠팡 상품 URL은 쿼리 파라미터만 달라도 같은 상품이므로 vp/products/<id> 기준 보조 인덱스를 만든다.
+  function coupangProductKey(u) {
+    var m = String(u || '').match(/coupang\.com\/vp\/products\/(\d+)/i);
+    return m ? ('coupang:' + m[1]) : '';
+  }
 
   // 스크래퍼가 cat을 못 넣은 예전 데이터용 간단 폴백 분류
   var JS_OVERSEAS = /(알리익스프레스|알리|테무|아마존|큐텐|쉬인|타오바오|1688|iherb|aliexpress|temu|amazon|qoo10|shein)/i;
@@ -518,6 +526,10 @@
     var affUrl = '';
     if (raw.original_url && dlState.affiliate[raw.original_url]) affUrl = safeUrl(dlState.affiliate[raw.original_url]);
     if (!affUrl && raw.url && dlState.affiliate[raw.url]) affUrl = safeUrl(dlState.affiliate[raw.url]);
+    if (!affUrl && raw.original_url) {
+      var pk = coupangProductKey(raw.original_url);
+      if (pk && dlState.affIndex[pk]) affUrl = safeUrl(dlState.affIndex[pk]);
+    }
     var link = affUrl || originalUrl || sourceUrl || '#';
     var price = (typeof raw.price === 'number' && isFinite(raw.price)) ? raw.price : null;
     var priceText = raw.price_text ? String(raw.price_text) : (price != null ? fmtWon(price) : '');
@@ -528,6 +540,8 @@
       if (!isNaN(t)) ageH = Math.max(0, (Date.now() - t) / 3600000);
     }
     var imgPath = raw.image ? ('./' + String(raw.image).replace(/^\.?\//, '')) : '';
+    var dr = Number(raw.discount_rate);
+    var discountRate = (isFinite(dr) && dr >= 5 && dr <= 90) ? Math.round(dr) : null;
     return {
       id: String(raw.id),
       title: String(raw.title),
@@ -546,6 +560,7 @@
       isAffiliate: !!affUrl,
       postedAt: raw.posted_at || '',
       ageH: ageH,
+      discountRate: discountRate,
       score: Number(raw.score) || 0,
       upvotes: Number(raw.upvotes) || 0,
       comments: Number(raw.comments) || 0,
@@ -578,6 +593,9 @@
   }
   function dealRel(d) { return d.isAffiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'; }
 
+  function discHTML(d) {
+    return d.discountRate ? '<span class="disc-badge" aria-label="할인율 ' + d.discountRate + '퍼센트">' + d.discountRate + '%</span>' : '';
+  }
   function featureHTML(d) {
     var badge = dealBadge(d);
     var img = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" width="640" height="640" decoding="async" onerror="this.parentNode.classList.add(\'img-missing\');this.remove();">' : '';
@@ -595,6 +613,7 @@
       + '</div>'
       + '<div class="feature-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
+      + discHTML(d)
       + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
       + '</div>'
       + '</a>';
@@ -606,6 +625,7 @@
     return '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
       + '<div class="card-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
+      + discHTML(d)
       + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
       + '</div>'
       + '<div class="card-body">'
@@ -779,6 +799,11 @@
       .catch(function () { return {}; })
       .then(function (map) {
         dlState.affiliate = (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+        dlState.affIndex = {};
+        Object.keys(dlState.affiliate).forEach(function (k) {
+          var pk = coupangProductKey(k);
+          if (pk && !dlState.affIndex[pk]) dlState.affIndex[pk] = dlState.affiliate[k];
+        });
         return fetch('./data/hotdeals.json', { cache: 'no-cache' });
       })
       .then(function (res) {
