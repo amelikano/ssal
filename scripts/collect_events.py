@@ -36,6 +36,7 @@ import gzip
 import hashlib
 import html as htmllib
 import json
+import os
 import re
 import sys
 import time
@@ -1229,7 +1230,39 @@ def main(argv: list[str] | None = None) -> int:
     if result["count"] < args.min_count:
         print(f"[error] 수집 건수 {result['count']} < 최소 {args.min_count}", file=sys.stderr)
         return 1
+    _maybe_collect_hotdeals(verbose)
     return 0
+
+
+def _maybe_collect_hotdeals(verbose: bool = True) -> None:
+    """GitHub Actions 안전장치: 워크플로에 핫딜 수집 단계가 아직 없으면 여기서 이어 실행한다.
+
+    `.github/workflows/update-events.yml`이 `collect_hotdeals.py` 단계를 포함하도록
+    바뀌면(템플릿: scripts/update-events.workflow.yml) 이 함수는 아무 것도 하지 않는다.
+    로컬 실행(`GITHUB_ACTIONS` 아님)에서는 동작하지 않는다.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    workflow = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "update-events.yml"
+    try:
+        if workflow.is_file() and "collect_hotdeals" in workflow.read_text(encoding="utf-8"):
+            return
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import collect_hotdeals  # 같은 scripts/ 폴더
+    except Exception as e:  # noqa: BLE001
+        print(f"[hotdeals] 건너뜀(모듈 로드 실패): {e!r}", file=sys.stderr)
+        return
+    try:
+        if verbose:
+            print("[hotdeals] 워크플로에 핫딜 단계가 없어 collect_events.py에서 이어서 수집합니다.")
+        collect_hotdeals.main([])  # 기존 data/hotdeals.json과 합쳐 갱신 · 실패 시 예외는 아래에서 흡수
+    except SystemExit as e:
+        if e.code not in (0, None):
+            print(f"[hotdeals] 비정상 종료({e.code}) — 기존 data/hotdeals.json 유지", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"[hotdeals] 실패 — 기존 data/hotdeals.json 유지: {e!r}", file=sys.stderr)
 
 
 if __name__ == "__main__":

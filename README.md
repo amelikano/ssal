@@ -149,6 +149,8 @@ gh run list --workflow update-events.yml -R amelikano/ssal
 
 > 저장소 Settings → Actions → General → Workflow permissions 가 “Read repository contents and packages permissions”여도 워크플로 파일에 선언한 `permissions: contents: write`가 우선 적용됩니다. 만약 push가 403으로 실패하면 “Read and write permissions”로 바꿔 주세요.
 
+> **핫딜 단계 안전장치**: 저장소의 `.github/workflows/update-events.yml`이 아직 `scripts/update-events.workflow.yml` 템플릿(핫딜 수집 단계 포함)으로 교체되기 전에는, GitHub Actions에서 `scripts/collect_events.py`가 끝난 뒤 워크플로에 `collect_hotdeals` 단계가 없는지 확인하고 `scripts/collect_hotdeals.py`를 이어서 실행합니다(로컬 실행에서는 동작하지 않음). 워크플로를 템플릿으로 바꾸면 이 안전장치는 자동으로 꺼집니다.
+
 ## 배포 방법
 
 ### 1) Cloudflare Pages (현재 배포 방식)
