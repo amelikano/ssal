@@ -24,6 +24,8 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
   (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
 - original_url은 검증된 주요 쇼핑몰/공식 브랜드/플랫폼 화이트리스트(`ORIGINAL_URL_WHITELIST`) 호스트만 허용한다.
   단축 URL(bit.ly·me2.do 등)이나 낯선 개인 도메인은 `original_url = ""`로 비워 원문 커뮤니티 글에서 확인하게 한다.
+  화이트리스트 도메인의 하위라도 포인트 적립·앱테크 정보 페이지(`ORIGINAL_URL_BLACKLIST` — point.pay.naver.com 등)는
+  상품 구매 링크가 아니므로 original_url로 허용하지 않는다.
 - 각 딜에 original_price(정가, 원)·discount_rate(할인율, %)를 보강한다. 근거 없는 숫자는 지어내지 않으며
   ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 차단 없이 열리는 쇼핑몰
   상품 페이지의 정가/소비자가/할인전가격(JSON-LD·OpenGraph·가격 DOM)
@@ -115,6 +117,7 @@ SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "�
 JUNK_DEAL_PAT = re.compile(
     r"(꽁으로|꽁돈|적금|예금|계좌|개설|체크카드|신용\s*카드\s*발급|카드\s*발급|가입\s*이벤트|"
     r"응모|무료\s*나눔|추천인|초대\s*코드|설문|앱테크|리워드|출석\s*체크|출첵|포인트\s*적립|"
+    r"페이\s*적립|쇼핑\s*라이브|종합\s*차트|적립\s*차트|"
     r"페이백|캐시백|대출|청약|당첨자\s*발표)",
     re.I,
 )
@@ -1314,6 +1317,11 @@ ORIGINAL_URL_WHITELIST = (
     # 이미 제휴 변환된 링크
     "link.coupang.com", "click.linkprice.com",
 )
+# 화이트리스트 도메인(naver.com 등)의 하위라도 상품 구매 링크가 아닌 포인트 적립·앱테크 정보 페이지는
+# original_url로 허용하지 않는다. (예: 퀘이사존 '네이버페이 적립 …/쇼핑라이브/… 종합 차트' → point.pay.naver.com)
+ORIGINAL_URL_BLACKLIST = (
+    "point.pay.naver.com",
+)
 # 정체불명 단축 URL — 화이트리스트에 없어도 명시적으로 차단한다.
 SHORT_URL_HOSTS = {
     "bit.ly", "www.bit.ly", "me2.do", "tinyurl.com", "www.tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly",
@@ -1322,7 +1330,7 @@ SHORT_URL_HOSTS = {
 
 
 def original_url_allowed(url):
-    """original_url로 써도 되는 검증된 호스트인가(화이트리스트 + 단축 URL 차단)."""
+    """original_url로 써도 되는 검증된 호스트인가(화이트리스트 + 블랙리스트·단축 URL 차단)."""
     try:
         p = urlparse.urlparse(str(url or "").strip())
     except Exception:  # noqa: BLE001
@@ -1331,6 +1339,8 @@ def original_url_allowed(url):
         return False
     host = (p.hostname or "").lower().rstrip(".")
     if not host or host in SHORT_URL_HOSTS or host in ("localhost",):
+        return False
+    if _host_in(host, ORIGINAL_URL_BLACKLIST):
         return False
     try:
         if p.port not in (None, 80, 443):
