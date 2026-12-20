@@ -1,47 +1,50 @@
 {
- "generated_at": "2026-12-20T16:53:39+09:00",
+ "generated_at": "2026-12-20T17:05:50+09:00",
  "window_hours": 336,
- "count": 340,
- "genuine_count": 340,
+ "count": 371,
+ "genuine_count": 371,
  "counts": {
   "by_category": {
-   "won100": 6,
-   "food": 186,
-   "living": 40,
-   "digital": 87,
-   "fashion": 15,
+   "won100": 12,
+   "food": 198,
+   "living": 44,
+   "digital": 94,
+   "fashion": 17,
    "overseas": 6
   },
   "by_source": {
-   "arca": 260,
+   "quasarzone": 16,
+   "arca": 257,
+   "ruliweb": 13,
+   "ppomppu": 5,
    "dealbada": 70,
    "bbasak": 9,
    "clien": 1
   },
-  "with_image": 339,
-  "with_original_url": 340,
-  "with_discount": 35,
-  "with_original_price": 34,
-  "with_affiliate": 181,
-  "with_affiliate_url": 181,
-  "affiliate_deals": 221,
-  "non_affiliate_deals": 119
+  "with_image": 370,
+  "with_original_url": 371,
+  "with_discount": 43,
+  "with_original_price": 42,
+  "with_affiliate": 217,
+  "with_affiliate_url": 217,
+  "affiliate_deals": 239,
+  "non_affiliate_deals": 132
  },
  "filters": {
-  "kept": 340,
-  "affiliate": 221,
-  "non_affiliate": 119,
-  "affiliate_ratio": 0.65,
+  "kept": 371,
+  "affiliate": 239,
+  "non_affiliate": 132,
+  "affiliate_ratio": 0.6442,
   "non_affiliate_passed_by": {
-   "upvotes": 52,
-   "comments": 107,
-   "discount": 22
+   "upvotes": 62,
+   "comments": 113,
+   "discount": 28
   },
   "excluded": {
    "dogdrip_source": 0,
-   "junk_title": 4,
-   "no_original_url": 127,
-   "non_affiliate_strict_cut": 104
+   "junk_title": 0,
+   "no_original_url": 30,
+   "non_affiliate_strict_cut": 9
   },
   "rules": {
    "requires_original_url_whitelist": true,
@@ -744,7 +747,304 @@
    "parsed": 30
   }
  ],
+ "kr_update": {
+  "generated_at": "2026-12-20T17:05:50+09:00",
+  "rules": "repo",
+  "collect": {
+   "parsed": 332,
+   "prefilter_rejected": 79,
+   "gate_rejected": 163,
+   "detail_queued": 90,
+   "detail_fetched": 90,
+   "detail_errors": 0,
+   "detail_limited": 0,
+   "evaluated_rejected": 17,
+   "genuine": 73,
+   "by_source": {
+    "ppomppu": {
+     "parsed": 101,
+     "prefilter_rejected": 7,
+     "gate_rejected": 88,
+     "detail": 6,
+     "genuine": 6
+    },
+    "ruliweb": {
+     "parsed": 113,
+     "prefilter_rejected": 58,
+     "gate_rejected": 8,
+     "detail": 47,
+     "genuine": 36
+    },
+    "quasarzone": {
+     "parsed": 118,
+     "prefilter_rejected": 14,
+     "gate_rejected": 67,
+     "detail": 37,
+     "genuine": 31
+    }
+   }
+  },
+  "list_pages": [
+   {
+    "source": "ppomppu",
+    "page": 1,
+    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu",
+    "status": 200,
+    "bytes": 79799,
+    "sec": 0.13,
+    "parsed": 21
+   },
+   {
+    "source": "ppomppu",
+    "page": 2,
+    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu&page=2",
+    "status": 200,
+    "bytes": 64489,
+    "sec": 0.2,
+    "parsed": 20
+   },
+   {
+    "source": "ppomppu",
+    "page": 3,
+    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu&page=3",
+    "status": 200,
+    "bytes": 65037,
+    "sec": 0.17,
+    "parsed": 20
+   },
+   {
+    "source": "ppomppu",
+    "page": 4,
+    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu&page=4",
+    "status": 200,
+    "bytes": 64852,
+    "sec": 0.19,
+    "parsed": 20
+   },
+   {
+    "source": "ppomppu",
+    "page": 5,
+    "url": "https://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu&page=5",
+    "status": 200,
+    "bytes": 65139,
+    "sec": 0.11,
+    "parsed": 20
+   },
+   {
+    "source": "ruliweb",
+    "page": 1,
+    "url": "https://bbs.ruliweb.com/market/board/1020",
+    "status": 200,
+    "bytes": 194883,
+    "sec": 0.13,
+    "parsed": 29
+   },
+   {
+    "source": "ruliweb",
+    "page": 2,
+    "url": "https://bbs.ruliweb.com/market/board/1020?page=2",
+    "status": 200,
+    "bytes": 195940,
+    "sec": 0.11,
+    "parsed": 29
+   },
+   {
+    "source": "ruliweb",
+    "page": 3,
+    "url": "https://bbs.ruliweb.com/market/board/1020?page=3",
+    "status": 200,
+    "bytes": 195575,
+    "sec": 0.1,
+    "parsed": 29
+   },
+   {
+    "source": "ruliweb",
+    "page": 4,
+    "url": "https://bbs.ruliweb.com/market/board/1020?page=4",
+    "status": 200,
+    "bytes": 196247,
+    "sec": 0.1,
+    "parsed": 29
+   },
+   {
+    "source": "quasarzone",
+    "page": 1,
+    "url": "https://quasarzone.com/bbs/qb_saleinfo",
+    "status": 200,
+    "bytes": 575770,
+    "sec": 0.14,
+    "parsed": 28
+   },
+   {
+    "source": "quasarzone",
+    "page": 2,
+    "url": "https://quasarzone.com/bbs/qb_saleinfo?page=2",
+    "status": 200,
+    "bytes": 574314,
+    "sec": 0.13,
+    "parsed": 30
+   },
+   {
+    "source": "quasarzone",
+    "page": 3,
+    "url": "https://quasarzone.com/bbs/qb_saleinfo?page=3",
+    "status": 200,
+    "bytes": 574093,
+    "sec": 0.12,
+    "parsed": 30
+   },
+   {
+    "source": "quasarzone",
+    "page": 4,
+    "url": "https://quasarzone.com/bbs/qb_saleinfo?page=4",
+    "status": 200,
+    "bytes": 573790,
+    "sec": 0.21,
+    "parsed": 30
+   }
+  ],
+  "removed_ended_markers": 0,
+  "cleanup_dropped": [
+   {
+    "id": "hd-e2e290d239",
+    "title": "한성컴퓨터 라이젠7 9800X3D RTX5080 16GB+32GB+1TB조립PC 게이밍 데스크탑/B850M",
+    "source": "arca",
+    "url": "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0069966222",
+    "reason": "품절·종료 문구(품절된 상품) (original_url)"
+   },
+   {
+    "id": "hd-0a2309d4b9",
+    "title": "[한성컴퓨터]7800X3D + 5060TI 16GB 완본체",
+    "source": "arca",
+    "url": "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0070298311&stonType=Android",
+    "reason": "품절·종료 문구(품절된 상품) (original_url)"
+   },
+   {
+    "id": "hd-9f98ffdb18",
+    "title": "가전수리올케어",
+    "source": "arca",
+    "url": "https://www.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0071367468",
+    "reason": "품절·종료 문구(품절된 상품) (original_url)"
+   }
+  ],
+  "price_filled": {
+   "mall_kr": 0,
+   "naver_api": 0,
+   "naver_html": 0
+  },
+  "linkprice": {
+   "converted": 12,
+   "failed": 19
+  },
+  "coupang": {
+   "ran": true,
+   "targets": 36,
+   "ok": 23,
+   "skip": 10,
+   "fail": 3,
+   "merged_added": 23,
+   "exit_code": 0
+  },
+  "images_saved": 34,
+  "images_removed": 3
+ },
  "deals": [
+  {
+   "id": "hd-16606bef16",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009966",
+   "source_label": "퀘이사존",
+   "title": "🔥인기 [네이버] 네이버페이 적립 24원/쇼핑라이브/12원 종합 차트 (26.12.20)",
+   "store": "네이버",
+   "price": 24,
+   "price_text": "24원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "기타",
+   "cat": "won100",
+   "original_url": "https://point.pay.naver.com/pc/main?from=menu_benefit",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-16606bef16.webp",
+   "posted_at": "2026-12-20T00:05:50+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 312.1,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 43,
+   "comments": 16,
+   "views": 3800,
+   "fire": true,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 17.0,
+   "base_score": 143.8
+  },
+  {
+   "id": "hd-0aad3cde17",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009822",
+   "source_label": "퀘이사존",
+   "title": "🔥인기 [네이버] 네이버페이 적립 49원/쇼핑라이브/12원 종합 차트 (26.12.19)",
+   "store": "네이버",
+   "price": 49,
+   "price_text": "49원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "포인트/래플",
+   "cat": "won100",
+   "original_url": "https://point.pay.naver.com/pc/main?from=menu_benefit",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-0aad3cde17.webp",
+   "posted_at": "2026-12-19T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 295.6,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 48,
+   "comments": 21,
+   "views": 5500,
+   "fire": true,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 29.1,
+   "base_score": 163.0
+  },
+  {
+   "id": "hd-800016bbd3",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009547",
+   "source_label": "퀘이사존",
+   "title": "🔥인기 [네이버] 네이버페이 적립 65원/쇼핑라이브/12원 종합 차트 (26.12.18)",
+   "store": "네이버",
+   "price": 65,
+   "price_text": "65원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "포인트/래플",
+   "cat": "won100",
+   "original_url": "https://point.pay.naver.com/pc/main?from=menu_benefit",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-800016bbd3.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 228.8,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 56,
+   "comments": 22,
+   "views": 5400,
+   "fire": true,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 53.1,
+   "base_score": 169.4
+  },
   {
    "id": "hd-2d6de28cd2",
    "source": "arca",
@@ -775,41 +1075,8 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5syouTeu",
-   "age_hours": 21.2,
+   "age_hours": 21.4,
    "base_score": 73.8
-  },
-  {
-   "id": "hd-e254e44c24",
-   "source": "arca",
-   "feed": "new",
-   "url": "https://arca.live/b/hotdeal/192781257",
-   "source_label": "아카라이브",
-   "title": "My Daughter Is The Cutest! 번들",
-   "store": "스팀",
-   "price": 20880,
-   "price_text": "20,880원",
-   "delivery": "무료",
-   "shipping": "무료배송",
-   "category_raw": "SW/게임",
-   "cat": "digital",
-   "original_url": "https://store.steampowered.com/bundle/103718/",
-   "detail_at": "2026-12-20T14:34:07+09:00",
-   "image": null,
-   "posted_at": "2026-12-20T10:57:44+09:00",
-   "first_seen": "2026-12-20T14:34:07+09:00",
-   "last_seen": "2026-12-20T16:53:39+09:00",
-   "score": 202.4,
-   "original_price": 30000,
-   "discount_rate": 30,
-   "upvotes": 11,
-   "comments": 21,
-   "views": 6192,
-   "fire": false,
-   "price_source": "mall",
-   "is_affiliate": false,
-   "filter_tier": "non_affiliate",
-   "age_hours": 5.9,
-   "base_score": 49.7
   },
   {
    "id": "hd-dbc7ed428c",
@@ -841,7 +1108,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5vXTHMHc",
-   "age_hours": 4.0,
+   "age_hours": 4.2,
    "base_score": 37.9
   },
   {
@@ -873,8 +1140,105 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 6.2,
+   "age_hours": 6.4,
    "base_score": 50.9
+  },
+  {
+   "id": "hd-e254e44c24",
+   "source": "arca",
+   "feed": "new",
+   "url": "https://arca.live/b/hotdeal/192781257",
+   "source_label": "아카라이브",
+   "title": "My Daughter Is The Cutest! 번들",
+   "store": "스팀",
+   "price": 20880,
+   "price_text": "20,880원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "SW/게임",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/bundle/103718/",
+   "detail_at": "2026-12-20T14:34:07+09:00",
+   "image": null,
+   "posted_at": "2026-12-20T10:57:44+09:00",
+   "first_seen": "2026-12-20T14:34:07+09:00",
+   "last_seen": "2026-12-20T16:53:39+09:00",
+   "score": 190.1,
+   "original_price": 30000,
+   "discount_rate": 30,
+   "upvotes": 11,
+   "comments": 21,
+   "views": 6192,
+   "fire": false,
+   "price_source": "mall",
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 6.1,
+   "base_score": 49.7
+  },
+  {
+   "id": "hd-fc1f8843b9",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009273",
+   "source_label": "퀘이사존",
+   "title": "🔥인기 [네이버] 네이버페이 적립 29원/쇼핑라이브/12원 종합 차트 (26.12.17)",
+   "store": "네이버",
+   "price": 29,
+   "price_text": "29원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "포인트/래플",
+   "cat": "won100",
+   "original_url": "https://point.pay.naver.com/pc/main?from=menu_benefit",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-fc1f8843b9.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 188.2,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 56,
+   "comments": 24,
+   "views": 5000,
+   "fire": true,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 77.1,
+   "base_score": 170.0
+  },
+  {
+   "id": "hd-78f3c45929",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110052",
+   "source_label": "루리웹",
+   "title": "용과 같이 극1/2",
+   "store": "스팀",
+   "price": 2140,
+   "price_text": "2,140원",
+   "delivery": null,
+   "shipping": null,
+   "category_raw": "게임S/W",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/app/3717340/용과_같이_극2/",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-78f3c45929.webp",
+   "posted_at": "2026-12-20T11:19:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 185.8,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 11,
+   "comments": 19,
+   "views": 13451,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 5.8,
+   "base_score": 56.0
   },
   {
    "id": "hd-65d7f15a29",
@@ -906,8 +1270,40 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Frpp.gmarket.co.kr%2F%3Fexhib%3D60931",
-   "age_hours": 20.8,
+   "age_hours": 21.0,
    "base_score": 27.7
+  },
+  {
+   "id": "hd-5c0b867f69",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110034",
+   "source_label": "루리웹",
+   "title": "Baldur's Gate 3",
+   "store": "스팀",
+   "price": 42900,
+   "price_text": "42,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "게임S/W",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/app/1086940/Baldurs_Gate_3",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-5c0b867f69.webp",
+   "posted_at": "2026-12-19T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 176.3,
+   "original_price": 66000,
+   "discount_rate": 35,
+   "upvotes": 18,
+   "comments": 4,
+   "views": 27101,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 29.1,
+   "base_score": 76.0
   },
   {
    "id": "hd-24c18ae25e",
@@ -938,7 +1334,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 16.8,
+   "age_hours": 17.0,
    "base_score": 55.0
   },
   {
@@ -970,7 +1366,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 6.2,
+   "age_hours": 6.4,
    "base_score": 31.2
   },
   {
@@ -1003,8 +1399,106 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5sKo0GB2",
-   "age_hours": 41.7,
+   "age_hours": 42.0,
    "base_score": 75.3
+  },
+  {
+   "id": "hd-79811f1a99",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110030",
+   "source_label": "루리웹",
+   "title": "초코파이12P+후레쉬베리12P+브라우니12P",
+   "store": "롯데온",
+   "price": 12200,
+   "price_text": "12,200원",
+   "delivery": null,
+   "shipping": null,
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://www.lotteon.com/p/product/LO2345754207",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-79811f1a99.webp",
+   "posted_at": "2026-12-19T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 165.9,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 10,
+   "comments": 5,
+   "views": 19494,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2345754207",
+   "age_hours": 29.1,
+   "base_score": 52.0
+  },
+  {
+   "id": "hd-b234a12a94",
+   "source": "ppomppu",
+   "feed": "ppomppu",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=ppomppu&no=757674",
+   "source_label": "뽐뿌",
+   "title": "메가커피 아이스아메리카노 20% 할인 외",
+   "store": "옥션",
+   "price": 1600,
+   "price_text": "1,600원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "식품/건강",
+   "cat": "won100",
+   "original_url": "https://mitem.auction.co.kr/vip?itemNo=F734694488",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-b234a12a94.webp",
+   "posted_at": "2026-12-20T01:08:22+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 161.3,
+   "original_price": 2000,
+   "discount_rate": 20,
+   "upvotes": 5,
+   "comments": 3,
+   "views": 4610,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fmitem.auction.co.kr%2Fvip%3FitemNo%3DF734694488",
+   "age_hours": 16.0,
+   "base_score": 21.1
+  },
+  {
+   "id": "hd-606d6eb6f1",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110048",
+   "source_label": "루리웹",
+   "title": "사무라이 쇼다운 [8,570원]",
+   "store": "스팀",
+   "price": 8570,
+   "price_text": "8,570원",
+   "delivery": null,
+   "shipping": null,
+   "category_raw": "게임S/W",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/app/1342260/SAMURAI_SHODOWN/",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-606d6eb6f1.webp",
+   "posted_at": "2026-12-20T07:41:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 161.2,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 9,
+   "comments": 10,
+   "views": 15107,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 9.4,
+   "base_score": 47.1
   },
   {
    "id": "hd-11d9a6fd69",
@@ -1036,7 +1530,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 28.3,
+   "age_hours": 28.5,
    "base_score": 60.9
   },
   {
@@ -1069,7 +1563,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F1315696129",
-   "age_hours": 53.5,
+   "age_hours": 53.7,
    "base_score": 80.5
   },
   {
@@ -1101,7 +1595,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 19.1,
+   "age_hours": 19.3,
    "base_score": 65.8
   },
   {
@@ -1134,7 +1628,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbOVKeEtU",
-   "age_hours": 6.5,
+   "age_hours": 6.7,
    "base_score": 22.8
   },
   {
@@ -1166,8 +1660,41 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 16.0,
+   "age_hours": 16.2,
    "base_score": 43.3
+  },
+  {
+   "id": "hd-8deadafd0f",
+   "source": "ppomppu",
+   "feed": "ppomppu",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=ppomppu&no=757662",
+   "source_label": "뽐뿌",
+   "title": "독거미 AULA F87Pro V2 8K 저소음 솜사탕축 기계식키보드 12000mah",
+   "store": "지마켓",
+   "price": 49900,
+   "price_text": "49,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "기타",
+   "cat": "food",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=4901141511",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-8deadafd0f.webp",
+   "posted_at": "2026-12-19T22:37:11+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 151.6,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 3,
+   "comments": 14,
+   "views": 17936,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4901141511",
+   "age_hours": 18.5,
+   "base_score": 33.9
   },
   {
    "id": "hd-07db6a7579",
@@ -1199,7 +1726,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5tGZK3hI",
-   "age_hours": 41.4,
+   "age_hours": 41.6,
    "base_score": 45.2
   },
   {
@@ -1232,7 +1759,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5viTsug8",
-   "age_hours": 15.6,
+   "age_hours": 15.8,
    "base_score": 32.6
   },
   {
@@ -1265,7 +1792,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 43.4,
+   "age_hours": 43.6,
    "base_score": 43.4
   },
   {
@@ -1298,7 +1825,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F77583161",
-   "age_hours": 64.5,
+   "age_hours": 64.7,
    "base_score": 68.8
   },
   {
@@ -1330,7 +1857,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 25.1,
+   "age_hours": 25.3,
    "base_score": 48.3
   },
   {
@@ -1363,7 +1890,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 66.8,
+   "age_hours": 67.0,
    "base_score": 55.8
   },
   {
@@ -1396,8 +1923,40 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 48.6,
+   "age_hours": 48.8,
    "base_score": 30.4
+  },
+  {
+   "id": "hd-2e86fb8af0",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009872",
+   "source_label": "퀘이사존",
+   "title": "[카카오 톡딜] 메가커피 아이스카페라떼",
+   "store": "톡딜",
+   "price": 1900,
+   "price_text": "1,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "상품권/쿠폰",
+   "cat": "won100",
+   "original_url": "https://gift.kakao.com/product/14738000",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-2e86fb8af0.webp",
+   "posted_at": "2026-12-19T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 141.4,
+   "original_price": 2900,
+   "discount_rate": 34,
+   "upvotes": 4,
+   "comments": 6,
+   "views": 3800,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 29.1,
+   "base_score": 18.8
   },
   {
    "id": "hd-373a5d5869",
@@ -1429,7 +1988,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4890428331",
-   "age_hours": 64.3,
+   "age_hours": 64.5,
    "base_score": 71.0
   },
   {
@@ -1461,7 +2020,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 44.2,
+   "age_hours": 44.4,
    "base_score": 80.1
   },
   {
@@ -1494,8 +2053,105 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 61.1,
+   "age_hours": 61.3,
    "base_score": 50.7
+  },
+  {
+   "id": "hd-9f0b9b1002",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009988",
+   "source_label": "퀘이사존",
+   "title": "TEKKEN 7 (철권 7) 85% 할인",
+   "store": "스팀",
+   "price": 6570,
+   "price_text": "6,570원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "게임/SW",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/app/389730/TEKKEN_7/",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-9f0b9b1002.jpg",
+   "posted_at": "2026-12-20T04:05:50+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 134.2,
+   "original_price": 43800,
+   "discount_rate": 85,
+   "upvotes": 2,
+   "comments": 6,
+   "views": 3300,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 13.0,
+   "base_score": 12.3
+  },
+  {
+   "id": "hd-757ec9506d",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110018",
+   "source_label": "루리웹",
+   "title": "구글플레이기프트코드 10만원권",
+   "store": "네이버",
+   "price": 93000,
+   "price_text": "93,000원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "상품권",
+   "cat": "living",
+   "original_url": "https://m.brand.naver.com/googlegiftcode/products/13954102671",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-757ec9506d.webp",
+   "posted_at": "2026-12-19T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 132.4,
+   "original_price": 100000,
+   "discount_rate": 7,
+   "upvotes": 9,
+   "comments": 2,
+   "views": 14200,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 29.1,
+   "base_score": 42.2
+  },
+  {
+   "id": "hd-6c122e32c1",
+   "source": "ppomppu",
+   "feed": "ppomppu",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=ppomppu&no=757663",
+   "source_label": "뽐뿌",
+   "title": "1+1 아이스마트 T1 커널형 블투 이어폰",
+   "store": "지마켓",
+   "price": 14750,
+   "price_text": "14,750원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "디지털",
+   "cat": "digital",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=4530871084",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-6c122e32c1.webp",
+   "posted_at": "2026-12-19T23:44:06+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 130.8,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 1,
+   "comments": 13,
+   "views": 13993,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4530871084",
+   "age_hours": 17.4,
+   "base_score": 23.5
   },
   {
    "id": "hd-fdae1f9a25",
@@ -1526,7 +2182,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 25.8,
+   "age_hours": 26.0,
    "base_score": 37.5
   },
   {
@@ -1559,7 +2215,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4902274464",
-   "age_hours": 116.1,
+   "age_hours": 116.3,
    "base_score": 126.4
   },
   {
@@ -1591,7 +2247,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 76.8,
+   "age_hours": 77.0,
    "base_score": 99.5
   },
   {
@@ -1623,7 +2279,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 22.5,
+   "age_hours": 22.7,
    "base_score": 29.0
   },
   {
@@ -1655,7 +2311,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 6.5,
+   "age_hours": 6.7,
    "base_score": 23.7
   },
   {
@@ -1688,7 +2344,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 45.6,
+   "age_hours": 45.8,
    "base_score": 45.0
   },
   {
@@ -1721,8 +2377,40 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5vNJ1DUa",
-   "age_hours": 39.6,
+   "age_hours": 39.8,
    "base_score": 27.6
+  },
+  {
+   "id": "hd-5a488b0df7",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109957",
+   "source_label": "루리웹",
+   "title": "디스 워 오브 마인: 컴플리트에디션",
+   "store": "스팀",
+   "price": 3780,
+   "price_text": "3,780원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "게임S/W",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/bundle/9717/This_War_of_Mine_Complete_Edition/",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-5a488b0df7.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 121.4,
+   "original_price": 34400,
+   "discount_rate": 89,
+   "upvotes": 16,
+   "comments": 0,
+   "views": 12859,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 77.1,
+   "base_score": 60.9
   },
   {
    "id": "hd-3ed20fa760",
@@ -1754,7 +2442,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbO8OaPKK",
-   "age_hours": 308.8,
+   "age_hours": 309.0,
    "base_score": 179.0
   },
   {
@@ -1786,7 +2474,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 29.8,
+   "age_hours": 30.0,
    "base_score": 36.7
   },
   {
@@ -1819,7 +2507,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 49.2,
+   "age_hours": 49.4,
    "base_score": 33.3
   },
   {
@@ -1851,7 +2539,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 166.6,
+   "age_hours": 166.8,
    "base_score": 173.9
   },
   {
@@ -1884,7 +2572,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4921451526",
-   "age_hours": 25.6,
+   "age_hours": 25.8,
    "base_score": 22.5
   },
   {
@@ -1916,7 +2604,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 22.1,
+   "age_hours": 22.3,
    "base_score": 25.0
   },
   {
@@ -1949,7 +2637,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5tlOWgHk",
-   "age_hours": 91.0,
+   "age_hours": 91.2,
    "base_score": 56.9
   },
   {
@@ -1982,7 +2670,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5sXMqAGy",
-   "age_hours": 75.3,
+   "age_hours": 75.5,
    "base_score": 64.1
   },
   {
@@ -2015,8 +2703,41 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 51.2,
+   "age_hours": 51.4,
    "base_score": 51.5
+  },
+  {
+   "id": "hd-f033205db2",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109979",
+   "source_label": "루리웹",
+   "title": "삼양 사또밥 67g 20개",
+   "store": "지마켓",
+   "price": 12900,
+   "price_text": "12,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://link.gmarket.co.kr/9GqYQsLT4",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-f033205db2.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 111.8,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 8,
+   "comments": 8,
+   "views": 9023,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Flink.gmarket.co.kr%2F9GqYQsLT4",
+   "age_hours": 53.1,
+   "base_score": 37.0
   },
   {
    "id": "hd-5f227c008e",
@@ -2047,7 +2768,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 33.0,
+   "age_hours": 33.2,
    "base_score": 21.4
   },
   {
@@ -2080,7 +2801,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5r972O2S",
-   "age_hours": 110.6,
+   "age_hours": 110.8,
    "base_score": 106.6
   },
   {
@@ -2112,7 +2833,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 47.8,
+   "age_hours": 48.0,
    "base_score": 43.9
   },
   {
@@ -2145,7 +2866,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 53.0,
+   "age_hours": 53.2,
    "base_score": 65.7
   },
   {
@@ -2178,7 +2899,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5uYgHziu",
-   "age_hours": 54.1,
+   "age_hours": 54.3,
    "base_score": 34.7
   },
   {
@@ -2211,7 +2932,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4322871297",
-   "age_hours": 48.9,
+   "age_hours": 49.1,
    "base_score": 39.6
   },
   {
@@ -2244,7 +2965,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F2260672637",
-   "age_hours": 27.1,
+   "age_hours": 27.3,
    "base_score": 19.6
   },
   {
@@ -2276,7 +2997,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 46.1,
+   "age_hours": 46.3,
    "base_score": 36.9
   },
   {
@@ -2309,7 +3030,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5v8KUsWi",
-   "age_hours": 45.1,
+   "age_hours": 45.3,
    "base_score": 23.5
   },
   {
@@ -2342,8 +3063,41 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5u8f2gjA",
-   "age_hours": 70.6,
+   "age_hours": 70.8,
    "base_score": 34.1
+  },
+  {
+   "id": "hd-a88238db29",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009552",
+   "source_label": "퀘이사존",
+   "title": "타켓_농심 올리브 짜파게티 x 20개 / 사천짜파게티 x 16개",
+   "store": "토스쇼핑",
+   "price": 9900,
+   "price_text": "9,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "생활/식품",
+   "cat": "food",
+   "original_url": "https://toss.shopping/t/77583161",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-a88238db29.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 105.4,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 7,
+   "comments": 13,
+   "views": 4800,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F77583161",
+   "age_hours": 53.1,
+   "base_score": 32.3
   },
   {
    "id": "hd-687bf50e47",
@@ -2375,7 +3129,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5wkdcGFE",
-   "age_hours": 45.1,
+   "age_hours": 45.3,
    "base_score": 23.1
   },
   {
@@ -2408,7 +3162,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4686012279",
-   "age_hours": 28.5,
+   "age_hours": 28.7,
    "base_score": 21.3
   },
   {
@@ -2440,7 +3194,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 24.9,
+   "age_hours": 25.1,
    "base_score": 25.0
   },
   {
@@ -2472,7 +3226,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 234.9,
+   "age_hours": 235.1,
    "base_score": 221.0
   },
   {
@@ -2505,7 +3259,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5wuhtLmS",
-   "age_hours": 45.1,
+   "age_hours": 45.3,
    "base_score": 22.6
   },
   {
@@ -2538,7 +3292,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4902849991",
-   "age_hours": 49.6,
+   "age_hours": 49.8,
    "base_score": 31.3
   },
   {
@@ -2570,8 +3324,41 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 81.4,
+   "age_hours": 81.6,
    "base_score": 46.2
+  },
+  {
+   "id": "hd-01d48c2f5a",
+   "source": "ppomppu",
+   "feed": "ppomppu",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=ppomppu&no=757623",
+   "source_label": "뽐뿌",
+   "title": "르꼬끄 겨울 가방/목도리",
+   "store": "지마켓",
+   "price": 29810,
+   "price_text": "29,810원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "의류/잡화",
+   "cat": "fashion",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=4852589137",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-01d48c2f5a.webp",
+   "posted_at": "2026-12-19T17:46:02+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 102.7,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 0,
+   "comments": 8,
+   "views": 14528,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4852589137",
+   "age_hours": 23.3,
+   "base_score": 18.5
   },
   {
    "id": "hd-e820839ebb",
@@ -2603,7 +3390,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5wFVjG8W",
-   "age_hours": 43.5,
+   "age_hours": 43.7,
    "base_score": 21.5
   },
   {
@@ -2636,8 +3423,40 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbPi6yHhQ",
-   "age_hours": 170.9,
+   "age_hours": 171.1,
    "base_score": 129.1
+  },
+  {
+   "id": "hd-b4710e7274",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109995",
+   "source_label": "루리웹",
+   "title": "유어 블라이트",
+   "store": "스팀",
+   "price": 15050,
+   "price_text": "15,050원",
+   "delivery": null,
+   "shipping": null,
+   "category_raw": "게임S/W",
+   "cat": "digital",
+   "original_url": "https://store.steampowered.com/app/1600500/%EC%9C%A0%EC%96%B4_%EB%B8%94%EB%9D%BC%EC%9D%B4%ED%8A%B8/",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-b4710e7274.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 100.3,
+   "original_price": 21500,
+   "discount_rate": 30,
+   "upvotes": 10,
+   "comments": 3,
+   "views": 9968,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 53.1,
+   "base_score": 41.5
   },
   {
    "id": "hd-19b15ad319",
@@ -2669,7 +3488,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4729652749",
-   "age_hours": 119.4,
+   "age_hours": 119.6,
    "base_score": 79.4
   },
   {
@@ -2701,7 +3520,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 79.3,
+   "age_hours": 79.5,
    "base_score": 45.6
   },
   {
@@ -2734,8 +3553,73 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4566600754",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 40.5
+  },
+  {
+   "id": "hd-54708c4fd2",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109953",
+   "source_label": "루리웹",
+   "title": "고래밥 핫 매콤양념맛, 56g, 10개",
+   "store": "쿠팡",
+   "price": 8470,
+   "price_text": "8,470원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://www.coupang.com/vp/products/9151761505?vendorItemId=96156658088&sourceType=MyCoupang_my_orders_list_product_title",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-54708c4fd2.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 97.6,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 8,
+   "comments": 7,
+   "views": 12486,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://link.coupang.com/a/jDeWxXy3xI",
+   "age_hours": 77.1,
+   "base_score": 40.0
+  },
+  {
+   "id": "hd-69f2ef409a",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009383",
+   "source_label": "퀘이사존",
+   "title": "퀘이사존 x 아토케어 청소기 특별 기획전",
+   "store": "아토케어",
+   "price": 121000,
+   "price_text": "121,000원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "가전/TV",
+   "cat": "food",
+   "original_url": "https://brand.naver.com/atocare/products/13932011488",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-69f2ef409a.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 97.5,
+   "original_price": 237300,
+   "discount_rate": 49,
+   "upvotes": 5,
+   "comments": 16,
+   "views": 14000,
+   "fire": false,
+   "is_affiliate": false,
+   "filter_tier": "non_affiliate",
+   "age_hours": 77.1,
+   "base_score": 37.0
   },
   {
    "id": "hd-f0d783d414",
@@ -2767,7 +3651,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fm%2Fproduct%2FLO2799045626%3Fmall_no%3D1%26ch_no%3D100995%26ch_dtl_no%3D1025316%26ch_mem_no%3D299570133fcb926b22771815",
-   "age_hours": 92.3,
+   "age_hours": 92.5,
    "base_score": 39.1
   },
   {
@@ -2799,8 +3683,74 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 78.4,
+   "age_hours": 78.6,
    "base_score": 61.9
+  },
+  {
+   "id": "hd-05220d3c7d",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/110004",
+   "source_label": "루리웹",
+   "title": "삼양 불닭볶음면 140g 20개",
+   "store": "쿠팡",
+   "price": 14900,
+   "price_text": "14,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://www.coupang.com/vp/products/7460681274?itemId=15899188096&vendorItemId=85068703542",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-05220d3c7d.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 94.9,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 5,
+   "comments": 4,
+   "views": 8202,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://link.coupang.com/a/jDeWk7mdGK",
+   "age_hours": 53.1,
+   "base_score": 25.2
+  },
+  {
+   "id": "hd-96e42350a2",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009790",
+   "source_label": "퀘이사존",
+   "title": "믈레코비타 3.5% 멸균우유, 1L, 12개",
+   "store": "토스쇼핑",
+   "price": 15696,
+   "price_text": "15,696원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "생활/식품",
+   "cat": "food",
+   "original_url": "https://toss.shopping/t/744674395",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-96e42350a2.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 94.9,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 4,
+   "comments": 20,
+   "views": 3200,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F744674395",
+   "age_hours": 53.1,
+   "base_score": 25.2
   },
   {
    "id": "hd-edf85bfc25",
@@ -2831,7 +3781,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 173.4,
+   "age_hours": 173.6,
    "base_score": 158.3
   },
   {
@@ -2864,7 +3814,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F1989911701",
-   "age_hours": 22.3,
+   "age_hours": 22.5,
    "base_score": 8.0
   },
   {
@@ -2897,7 +3847,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2Fbundle%2FLO2840405011%3FentryPoint%3Dbo",
-   "age_hours": 40.6,
+   "age_hours": 40.8,
    "base_score": 17.5
   },
   {
@@ -2929,7 +3879,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 40.7,
+   "age_hours": 40.9,
    "base_score": 25.0
   },
   {
@@ -2962,8 +3912,74 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4890430362",
-   "age_hours": 316.4,
+   "age_hours": 316.6,
    "base_score": 117.9
+  },
+  {
+   "id": "hd-c90fb0c5b3",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109984",
+   "source_label": "루리웹",
+   "title": "오징어땅콩+포카칩 오리지널 각10봉 총20봉/삼농롯20,140원",
+   "store": "지마켓",
+   "price": 20140,
+   "price_text": "20,140원",
+   "delivery": null,
+   "shipping": null,
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=4702887948",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-c90fb0c5b3.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 91.1,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 5,
+   "comments": 3,
+   "views": 6382,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4702887948",
+   "age_hours": 53.1,
+   "base_score": 22.9
+  },
+  {
+   "id": "hd-a685ccc9ce",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109943",
+   "source_label": "루리웹",
+   "title": "롯데웰푸드 명가 찰떡파이, 350g, 4개",
+   "store": "쿠팡",
+   "price": 15330,
+   "price_text": "15,330원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://www.coupang.com/vp/products/6175597730?itemId=23908951859",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-a685ccc9ce.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 90.9,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 6,
+   "comments": 9,
+   "views": 11256,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://link.coupang.com/a/jDeWKx36Xc",
+   "age_hours": 77.1,
+   "base_score": 33.8
   },
   {
    "id": "hd-17e18d3d4b",
@@ -2995,7 +4011,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=cjbrand&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.cjthemarket.com%2Fthe%2Fproduct%2Fproduct-main%3FprdCd%3D40213293",
-   "age_hours": 112.3,
+   "age_hours": 112.5,
    "base_score": 57.0
   },
   {
@@ -3028,7 +4044,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4865575131",
-   "age_hours": 77.0,
+   "age_hours": 77.2,
    "base_score": 38.7
   },
   {
@@ -3060,7 +4076,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 46.6,
+   "age_hours": 46.8,
    "base_score": 23.3
   },
   {
@@ -3093,8 +4109,41 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2834064744",
-   "age_hours": 112.4,
+   "age_hours": 112.6,
    "base_score": 54.5
+  },
+  {
+   "id": "hd-6c68f53369",
+   "source": "ruliweb",
+   "feed": "hotdeal",
+   "url": "https://bbs.ruliweb.com/market/board/1020/read/109947",
+   "source_label": "루리웹",
+   "title": "펩시제로슈거 라임향 210ml 60캔",
+   "store": "토스쇼핑",
+   "price": 20880,
+   "price_text": "20,880원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "음식",
+   "cat": "food",
+   "original_url": "https://toss.shopping/t/2178708885",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-6c68f53369.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 88.4,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 6,
+   "comments": 11,
+   "views": 8074,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F2178708885",
+   "age_hours": 77.1,
+   "base_score": 31.6
   },
   {
    "id": "hd-e799877b13",
@@ -3126,7 +4175,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4720866123",
-   "age_hours": 74.6,
+   "age_hours": 74.8,
    "base_score": 31.6
   },
   {
@@ -3158,7 +4207,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 48.6,
+   "age_hours": 48.8,
    "base_score": 35.3
   },
   {
@@ -3191,41 +4240,107 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 49.0,
+   "age_hours": 49.2,
    "base_score": 18.7
   },
   {
-   "id": "hd-e2e290d239",
-   "source": "arca",
-   "feed": "best",
-   "url": "https://arca.live/b/hotdeal/192153753",
-   "source_label": "아카라이브",
-   "title": "한성컴퓨터 라이젠7 9800X3D RTX5080 16GB+32GB+1TB조립PC 게이밍 데스크탑/B850M",
-   "store": "하이마트",
-   "price": 4249010,
-   "price_text": "4,249,010원",
+   "id": "hd-de314f8c3a",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009410",
+   "source_label": "퀘이사존",
+   "title": "삼양 나가사끼 짬뽕 115g, 20개",
+   "store": "쿠팡",
+   "price": 12900,
+   "price_text": "12,900원",
    "delivery": "무료",
    "shipping": "무료배송",
-   "category_raw": "PC/하드웨어",
-   "cat": "digital",
-   "original_url": "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0069966222",
-   "detail_at": "2026-12-20T14:34:07+09:00",
-   "image": "data/img/hd-e2e290d239.jpg",
-   "posted_at": "2026-12-14T14:12:34+09:00",
-   "first_seen": "2026-12-20T14:34:07+09:00",
-   "last_seen": "2026-12-20T16:53:39+09:00",
-   "score": 85.6,
+   "category_raw": "생활/식품",
+   "cat": "living",
+   "original_url": "https://www.coupang.com/vp/products/14345?itemId=1050544&vendorItemId=84994379658",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-de314f8c3a.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 87.2,
    "original_price": null,
    "discount_rate": null,
-   "upvotes": 18,
-   "comments": 66,
-   "views": 11425,
-   "fire": true,
+   "upvotes": 8,
+   "comments": 11,
+   "views": 2700,
+   "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "affiliate_url": "https://click.linkprice.com/click.php?m=himart&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.e-himart.co.kr%2Fapp%2Fgoods%2FgoodsDetail%3FgoodsNo%3D0069966222",
-   "age_hours": 146.7,
-   "base_score": 101.4
+   "affiliate_url": "https://link.coupang.com/a/jDeStZwGwm",
+   "age_hours": 77.1,
+   "base_score": 32.2
+  },
+  {
+   "id": "hd-5dbae2013f",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009287",
+   "source_label": "퀘이사존",
+   "title": "타겟 아닙니다_제주삼다수 그린 무라벨, 2L, 18병",
+   "store": "토스쇼핑",
+   "price": 13608,
+   "price_text": "13,608원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "생활/식품",
+   "cat": "living",
+   "original_url": "https://toss.shopping/t/1237232869",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-5dbae2013f.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 87.0,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 8,
+   "comments": 8,
+   "views": 4000,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F1237232869",
+   "age_hours": 77.1,
+   "base_score": 32.0
+  },
+  {
+   "id": "hd-161199cf75",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009278",
+   "source_label": "퀘이사존",
+   "title": "농심 튀김우동 큰사발면 111g, 32개",
+   "store": "쿠팡",
+   "price": 26260,
+   "price_text": "26,260원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "생활/식품",
+   "cat": "food",
+   "original_url": "https://www.coupang.com/vp/products/8190963644?itemId=18794518235&vendorItemId=85320457233",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-161199cf75.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 85.1,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 7,
+   "comments": 11,
+   "views": 2300,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://link.coupang.com/a/jC5tlOWgHk",
+   "age_hours": 77.1,
+   "base_score": 28.8
   },
   {
    "id": "hd-9785cbdecb",
@@ -3256,7 +4371,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 286.2,
+   "age_hours": 286.4,
    "base_score": 134.3
   },
   {
@@ -3288,7 +4403,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 97.2,
+   "age_hours": 97.4,
    "base_score": 100.3
   },
   {
@@ -3321,7 +4436,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3075536766",
-   "age_hours": 160.5,
+   "age_hours": 160.7,
    "base_score": 81.4
   },
   {
@@ -3353,7 +4468,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 54.8,
+   "age_hours": 55.0,
    "base_score": 31.0
   },
   {
@@ -3385,7 +4500,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 281.9,
+   "age_hours": 282.1,
    "base_score": 172.3
   },
   {
@@ -3418,7 +4533,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5s8vMlzM",
-   "age_hours": 140.4,
+   "age_hours": 140.6,
    "base_score": 59.3
   },
   {
@@ -3451,7 +4566,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4641573204",
-   "age_hours": 69.5,
+   "age_hours": 69.7,
    "base_score": 17.0
   },
   {
@@ -3483,8 +4598,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 70.2,
-   "base_score": 16.8
+   "age_hours": 70.4,
+   "base_score": 16.8,
+   "affiliate_url": "https://link.coupang.com/a/jDeQslBSMe"
   },
   {
    "id": "hd-79c71af3a2",
@@ -3516,7 +4632,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fspm%3Dgmktpc.searchlist_stardelivery.0.0.5ade2b975jdpk1%26goodscode%3D4785030625",
-   "age_hours": 327.5,
+   "age_hours": 327.7,
    "base_score": 74.5
   },
   {
@@ -3549,7 +4665,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F3272124970",
-   "age_hours": 289.0,
+   "age_hours": 289.2,
    "base_score": 86.1
   },
   {
@@ -3581,7 +4697,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 97.6,
+   "age_hours": 97.8,
    "base_score": 66.8
   },
   {
@@ -3613,7 +4729,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 91.3,
+   "age_hours": 91.5,
    "base_score": 32.0
   },
   {
@@ -3646,7 +4762,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F4568774118",
-   "age_hours": 288.8,
+   "age_hours": 289.0,
    "base_score": 84.8
   },
   {
@@ -3678,7 +4794,7 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 184.8,
+   "age_hours": 185.0,
    "base_score": 77.4
   },
   {
@@ -3711,7 +4827,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4803614726",
-   "age_hours": 141.9,
+   "age_hours": 142.1,
    "base_score": 72.8
   },
   {
@@ -3744,7 +4860,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5wPSyhTF",
-   "age_hours": 64.2,
+   "age_hours": 64.4,
    "base_score": 16.3
   },
   {
@@ -3776,7 +4892,7 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 172.3,
+   "age_hours": 172.5,
    "base_score": 82.7
   },
   {
@@ -3808,8 +4924,41 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 246.7,
+   "age_hours": 246.9,
    "base_score": 109.0
+  },
+  {
+   "id": "hd-ffc3ec8059",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009735",
+   "source_label": "퀘이사존",
+   "title": "라이젠 7800X3D RX9070XT 32G 1TB 게이밍 완본체",
+   "store": "지마켓",
+   "price": 2495100,
+   "price_text": "2,495,100원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "PC/하드웨어",
+   "cat": "digital",
+   "original_url": "https://link.gmarket.co.kr/7cM4yTCo2",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-ffc3ec8059.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 78.5,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 3,
+   "comments": 8,
+   "views": 5400,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Flink.gmarket.co.kr%2F7cM4yTCo2",
+   "age_hours": 53.1,
+   "base_score": 18.4
   },
   {
    "id": "hd-95a4ef8a55",
@@ -3840,7 +4989,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 120.8,
+   "age_hours": 121.0,
    "base_score": 157.0
   },
   {
@@ -3873,7 +5022,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbPD9TjjM",
-   "age_hours": 79.5,
+   "age_hours": 79.7,
    "base_score": 23.4
   },
   {
@@ -3906,7 +5055,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F4628815005",
-   "age_hours": 79.3,
+   "age_hours": 79.5,
    "base_score": 23.4
   },
   {
@@ -3939,7 +5088,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4918594645",
-   "age_hours": 313.1,
+   "age_hours": 313.3,
    "base_score": 73.5
   },
   {
@@ -3971,41 +5120,41 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 152.6,
+   "age_hours": 152.9,
    "base_score": 79.9
   },
   {
-   "id": "hd-0a2309d4b9",
-   "source": "arca",
-   "feed": "best",
-   "url": "https://arca.live/b/hotdeal/191527724",
-   "source_label": "아카라이브",
-   "title": "[한성컴퓨터]7800X3D + 5060TI 16GB 완본체",
-   "store": "하이마트",
-   "price": 2299000,
-   "price_text": "2,299,000원",
+   "id": "hd-08de07a040",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009719",
+   "source_label": "퀘이사존",
+   "title": "오리코 5Bay 3.5인치 SATA HDD 데이터스토리지 DS500U3",
+   "store": "쿠팡",
+   "price": 83000,
+   "price_text": "83,000원",
    "delivery": "무료",
    "shipping": "무료배송",
    "category_raw": "PC/하드웨어",
    "cat": "digital",
-   "original_url": "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0070298311&stonType=Android",
-   "detail_at": "2026-12-20T16:19:18+09:00",
-   "image": "data/img/hd-0a2309d4b9.jpg",
-   "posted_at": "2026-12-08T01:57:31+09:00",
-   "first_seen": "2026-12-20T16:19:18+09:00",
-   "last_seen": "2026-12-20T16:53:39+09:00",
-   "score": 76.4,
+   "original_url": "https://www.coupang.com/vp/products/6657103734",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-08de07a040.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 77.4,
    "original_price": null,
    "discount_rate": null,
-   "upvotes": 9,
-   "comments": 69,
-   "views": 12090,
-   "fire": true,
+   "upvotes": 4,
+   "comments": 3,
+   "views": 4300,
+   "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "affiliate_url": "https://click.linkprice.com/click.php?m=himart&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.e-himart.co.kr%2Fapp%2Fgoods%2FgoodsDetail%3FgoodsNo%3D0070298311%26stonType%3DAndroid",
-   "age_hours": 302.9,
-   "base_score": 76.6
+   "affiliate_url": "https://link.coupang.com/a/jDeW9EBI6e",
+   "age_hours": 53.1,
+   "base_score": 17.8
   },
   {
    "id": "hd-3ff3134be1",
@@ -4036,7 +5185,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 88.3,
+   "age_hours": 88.5,
    "base_score": 21.7
   },
   {
@@ -4069,7 +5218,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2826179713%3FsitmNo%3D%26entryPoint%3Dbo",
-   "age_hours": 316.6,
+   "age_hours": 316.9,
    "base_score": 65.1
   },
   {
@@ -4102,7 +5251,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2089550207",
-   "age_hours": 333.1,
+   "age_hours": 333.3,
    "base_score": 64.7
   },
   {
@@ -4135,7 +5284,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F2667582917",
-   "age_hours": 253.2,
+   "age_hours": 253.4,
    "base_score": 64.0
   },
   {
@@ -4168,7 +5317,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4322871297",
-   "age_hours": 206.1,
+   "age_hours": 206.3,
    "base_score": 73.0
   },
   {
@@ -4201,7 +5350,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fspm%3Dgmktpc.besthome.bestitem.ditem8.23424fc7i7hsW6%26goodscode%3D4823233229",
-   "age_hours": 199.0,
+   "age_hours": 199.2,
    "base_score": 63.1
   },
   {
@@ -4234,7 +5383,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbP5JxjKm",
-   "age_hours": 200.5,
+   "age_hours": 200.7,
    "base_score": 72.7
   },
   {
@@ -4266,8 +5415,41 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 118.3,
+   "age_hours": 118.5,
    "base_score": 57.7
+  },
+  {
+   "id": "hd-11099d2fbf",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009373",
+   "source_label": "퀘이사존",
+   "title": "인텔 코어 울트라 7 270K Plus",
+   "store": "지마켓",
+   "price": 397510,
+   "price_text": "397,510원",
+   "delivery": "2,500",
+   "shipping": "2,500",
+   "category_raw": "PC/하드웨어",
+   "cat": "digital",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=4865575131",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-11099d2fbf.webp",
+   "posted_at": "2026-12-17T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 73.8,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 3,
+   "comments": 21,
+   "views": 3900,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4865575131",
+   "age_hours": 77.1,
+   "base_score": 23.4
   },
   {
    "id": "hd-a1df4ca765",
@@ -4299,7 +5481,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4922366989",
-   "age_hours": 102.2,
+   "age_hours": 102.4,
    "base_score": 34.1
   },
   {
@@ -4331,7 +5513,7 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 272.7,
+   "age_hours": 272.9,
    "base_score": 59.9
   },
   {
@@ -4364,7 +5546,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4895036223",
-   "age_hours": 221.2,
+   "age_hours": 221.5,
    "base_score": 68.8
   },
   {
@@ -4397,7 +5579,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3243850903",
-   "age_hours": 72.4,
+   "age_hours": 72.6,
    "base_score": 19.9
   },
   {
@@ -4430,7 +5612,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5vt18lem",
-   "age_hours": 118.9,
+   "age_hours": 119.1,
    "base_score": 32.1
   },
   {
@@ -4462,7 +5644,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 54.6,
+   "age_hours": 54.8,
    "base_score": 20.4
   },
   {
@@ -4494,7 +5676,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 302.1,
+   "age_hours": 302.3,
    "base_score": 94.9
   },
   {
@@ -4527,7 +5709,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQtw0fRI",
-   "age_hours": 230.7,
+   "age_hours": 230.9,
    "base_score": 64.4
   },
   {
@@ -4560,7 +5742,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4920726046",
-   "age_hours": 242.0,
+   "age_hours": 242.3,
    "base_score": 55.6
   },
   {
@@ -4593,7 +5775,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQE3sCf6",
-   "age_hours": 232.1,
+   "age_hours": 232.3,
    "base_score": 55.4
   },
   {
@@ -4625,7 +5807,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 112.6,
+   "age_hours": 112.8,
    "base_score": 50.3
   },
   {
@@ -4658,7 +5840,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQOgqAOi",
-   "age_hours": 236.2,
+   "age_hours": 236.4,
    "base_score": 51.3
   },
   {
@@ -4690,8 +5872,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 79.2,
-   "base_score": 16.7
+   "age_hours": 79.4,
+   "base_score": 16.7,
+   "affiliate_url": "https://link.coupang.com/a/jDeRewQmRw"
   },
   {
    "id": "hd-6db826790b",
@@ -4723,7 +5906,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4884444098",
-   "age_hours": 237.6,
+   "age_hours": 237.8,
    "base_score": 43.6
   },
   {
@@ -4756,7 +5939,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F3912444095",
-   "age_hours": 150.1,
+   "age_hours": 150.3,
    "base_score": 48.9
   },
   {
@@ -4789,7 +5972,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5tvanpsW",
-   "age_hours": 141.7,
+   "age_hours": 141.9,
    "base_score": 48.7
   },
   {
@@ -4822,7 +6005,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQYbOWOa",
-   "age_hours": 256.7,
+   "age_hours": 256.9,
    "base_score": 42.0
   },
   {
@@ -4855,7 +6038,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4076233103",
-   "age_hours": 117.2,
+   "age_hours": 117.4,
    "base_score": 27.0
   },
   {
@@ -4887,8 +6070,9 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 318.8,
-   "base_score": 47.4
+   "age_hours": 319.0,
+   "base_score": 47.4,
+   "affiliate_url": "https://link.coupang.com/a/jDeRrnTZ6G"
   },
   {
    "id": "hd-d4eadba3de",
@@ -4920,7 +6104,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4889334027",
-   "age_hours": 119.7,
+   "age_hours": 119.9,
    "base_score": 30.6
   },
   {
@@ -4953,8 +6137,41 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=emart&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.ssg.com%2Fitem%2FitemView.ssg%3FitemId%3D1000860771278%26siteNo%3D6001%26salestrNo%3D2037",
-   "age_hours": 172.7,
+   "age_hours": 172.9,
    "base_score": 40.2
+  },
+  {
+   "id": "hd-fbf4f5e070",
+   "source": "ppomppu",
+   "feed": "ppomppu",
+   "url": "https://www.ppomppu.co.kr/zboard/view.php?id=ppomppu&no=757669",
+   "source_label": "뽐뿌",
+   "title": "도루코 페이스6 스타일 면도기세트",
+   "store": "지마켓",
+   "price": 23100,
+   "price_text": "23,100원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "기타",
+   "cat": "living",
+   "original_url": "https://item.gmarket.co.kr/Item?goodscode=2180191116",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-fbf4f5e070.webp",
+   "posted_at": "2026-12-20T00:13:07+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 66.2,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 1,
+   "comments": 0,
+   "views": 2026,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2180191116",
+   "age_hours": 16.9,
+   "base_score": 5.0
   },
   {
    "id": "hd-056b1e7a1b",
@@ -4985,7 +6202,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 138.7,
+   "age_hours": 138.9,
    "base_score": 80.7
   },
   {
@@ -5017,7 +6234,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 52.3,
+   "age_hours": 52.5,
    "base_score": 19.9
   },
   {
@@ -5050,7 +6267,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5w2tXWbA",
-   "age_hours": 49.8,
+   "age_hours": 50.0,
    "base_score": 11.8
   },
   {
@@ -5082,7 +6299,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 222.8,
+   "age_hours": 223.0,
    "base_score": 88.1
   },
   {
@@ -5115,7 +6332,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQ8v9Xr2",
-   "age_hours": 172.8,
+   "age_hours": 173.0,
    "base_score": 47.9
   },
   {
@@ -5147,7 +6364,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 111.4,
+   "age_hours": 111.6,
    "base_score": 40.4
   },
   {
@@ -5179,7 +6396,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 48.9,
+   "age_hours": 49.1,
    "base_score": 18.5
   },
   {
@@ -5212,7 +6429,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5t0tiHpQ",
-   "age_hours": 164.0,
+   "age_hours": 164.2,
    "base_score": 41.5
   },
   {
@@ -5244,7 +6461,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 160.1,
+   "age_hours": 160.3,
    "base_score": 74.2
   },
   {
@@ -5276,7 +6493,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 101.4,
+   "age_hours": 101.6,
    "base_score": 45.4
   },
   {
@@ -5309,7 +6526,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=emart&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.ssg.com%2Fitem%2FitemView.ssg%3FitemId%3D1000889837734",
-   "age_hours": 115.6,
+   "age_hours": 115.8,
    "base_score": 22.7
   },
   {
@@ -5342,7 +6559,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbRikslci",
-   "age_hours": 315.6,
+   "age_hours": 315.8,
    "base_score": 40.3
   },
   {
@@ -5375,7 +6592,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF241939407",
-   "age_hours": 259.3,
+   "age_hours": 259.5,
    "base_score": 39.6
   },
   {
@@ -5408,7 +6625,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2460748460",
-   "age_hours": 212.4,
+   "age_hours": 212.7,
    "base_score": 39.6
   },
   {
@@ -5441,7 +6658,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4532879579",
-   "age_hours": 187.7,
+   "age_hours": 187.9,
    "base_score": 44.9
   },
   {
@@ -5474,7 +6691,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 189.1,
+   "age_hours": 189.3,
    "base_score": 41.7
   },
   {
@@ -5507,7 +6724,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5tQHg6H6",
-   "age_hours": 126.8,
+   "age_hours": 127.0,
    "base_score": 44.1
   },
   {
@@ -5539,7 +6756,7 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 215.4,
+   "age_hours": 215.6,
    "base_score": 37.9
   },
   {
@@ -5572,41 +6789,8 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4875080451",
-   "age_hours": 210.4,
+   "age_hours": 210.6,
    "base_score": 43.5
-  },
-  {
-   "id": "hd-9f98ffdb18",
-   "source": "arca",
-   "feed": "best",
-   "url": "https://arca.live/b/hotdeal/191669026",
-   "source_label": "아카라이브",
-   "title": "가전수리올케어",
-   "store": "하이마트",
-   "price": 29000,
-   "price_text": "29,000원",
-   "delivery": "무료",
-   "shipping": "무료배송",
-   "category_raw": "기타",
-   "cat": "digital",
-   "original_url": "https://www.e-himart.co.kr/app/goods/goodsDetail?goodsNo=0071367468",
-   "detail_at": "2026-12-20T16:19:18+09:00",
-   "image": "data/img/hd-9f98ffdb18.jpg",
-   "posted_at": "2026-12-09T16:50:41+09:00",
-   "first_seen": "2026-12-20T16:19:18+09:00",
-   "last_seen": "2026-12-20T16:53:39+09:00",
-   "score": 61.1,
-   "original_price": null,
-   "discount_rate": null,
-   "upvotes": 5,
-   "comments": 36,
-   "views": 7159,
-   "fire": true,
-   "is_affiliate": true,
-   "filter_tier": "affiliate",
-   "affiliate_url": "https://click.linkprice.com/click.php?m=himart&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.e-himart.co.kr%2Fapp%2Fgoods%2FgoodsDetail%3FgoodsNo%3D0071367468",
-   "age_hours": 264.0,
-   "base_score": 43.2
   },
   {
    "id": "hd-fa02f3faea",
@@ -5637,7 +6821,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 265.0,
+   "age_hours": 265.2,
    "base_score": 75.5
   },
   {
@@ -5670,7 +6854,7 @@
    "price_source": "mall",
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 194.2,
+   "age_hours": 194.4,
    "base_score": 40.2
   },
   {
@@ -5702,7 +6886,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 261.4,
+   "age_hours": 261.6,
    "base_score": 93.9
   },
   {
@@ -5735,7 +6919,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbRvTTe1s",
-   "age_hours": 232.1,
+   "age_hours": 232.3,
    "base_score": 36.7
   },
   {
@@ -5768,7 +6952,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DE831745116",
-   "age_hours": 1.7,
+   "age_hours": 1.9,
    "base_score": 1.1
   },
   {
@@ -5801,7 +6985,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fon.lotteon.com%2Fqlrutj0",
-   "age_hours": 143.5,
+   "age_hours": 143.7,
    "base_score": 36.4
   },
   {
@@ -5834,7 +7018,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5udmC7Hw",
-   "age_hours": 128.2,
+   "age_hours": 128.4,
    "base_score": 41.4
   },
   {
@@ -5867,7 +7051,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbRGhzDJQ",
-   "age_hours": 101.3,
+   "age_hours": 101.5,
    "base_score": 20.2
   },
   {
@@ -5900,7 +7084,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3674910582",
-   "age_hours": 258.0,
+   "age_hours": 258.2,
    "base_score": 37.5
   },
   {
@@ -5932,7 +7116,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 310.7,
+   "age_hours": 310.9,
    "base_score": 63.2
   },
   {
@@ -5965,7 +7149,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5undlfDU",
-   "age_hours": 142.2,
+   "age_hours": 142.4,
    "base_score": 41.1
   },
   {
@@ -5998,7 +7182,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbRUjRMxE",
-   "age_hours": 186.1,
+   "age_hours": 186.3,
    "base_score": 35.4
   },
   {
@@ -6030,8 +7214,41 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 184.1,
+   "age_hours": 184.4,
    "base_score": 40.3
+  },
+  {
+   "id": "hd-12863a23d6",
+   "source": "quasarzone",
+   "feed": "hotdeal",
+   "url": "https://quasarzone.com/bbs/qb_saleinfo/views/2009794",
+   "source_label": "퀘이사존",
+   "title": "1+1 오토바이 장갑 겨울용 방한 기모",
+   "store": "쿠팡",
+   "price": 5900,
+   "price_text": "5,900원",
+   "delivery": "무료",
+   "shipping": "무료배송",
+   "category_raw": "생활/식품",
+   "cat": "fashion",
+   "original_url": "https://www.coupang.com/vp/products/9798232762?vendorItemId=96252623151",
+   "detail_at": "2026-12-20T17:05:50+09:00",
+   "image": "data/img/hd-12863a23d6.webp",
+   "posted_at": "2026-12-18T12:00:00+09:00",
+   "first_seen": "2026-12-20T17:05:50+09:00",
+   "last_seen": "2026-12-20T17:05:50+09:00",
+   "score": 59.3,
+   "original_price": null,
+   "discount_rate": null,
+   "upvotes": 1,
+   "comments": 2,
+   "views": 3500,
+   "fire": false,
+   "is_affiliate": true,
+   "filter_tier": "affiliate",
+   "affiliate_url": "https://link.coupang.com/a/jDeWWvcLzE",
+   "age_hours": 53.1,
+   "base_score": 7.5
   },
   {
    "id": "hd-6347898c01",
@@ -6063,7 +7280,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbR4qB5J6",
-   "age_hours": 308.0,
+   "age_hours": 308.2,
    "base_score": 34.3
   },
   {
@@ -6095,7 +7312,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 124.8,
+   "age_hours": 125.0,
    "base_score": 22.6
   },
   {
@@ -6128,7 +7345,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbQgAEQj6",
-   "age_hours": 96.3,
+   "age_hours": 96.5,
    "base_score": 19.1
   },
   {
@@ -6160,7 +7377,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 294.3,
+   "age_hours": 294.5,
    "base_score": 60.7
   },
   {
@@ -6193,7 +7410,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5uy3W8gS",
-   "age_hours": 123.0,
+   "age_hours": 123.2,
    "base_score": 38.7
   },
   {
@@ -6226,7 +7443,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbSe8852O",
-   "age_hours": 261.5,
+   "age_hours": 261.7,
    "base_score": 32.6
   },
   {
@@ -6258,7 +7475,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 221.2,
+   "age_hours": 221.4,
    "base_score": 62.4
   },
   {
@@ -6290,7 +7507,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 216.3,
+   "age_hours": 216.5,
    "base_score": 68.6
   },
   {
@@ -6323,7 +7540,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2214017847",
-   "age_hours": 101.8,
+   "age_hours": 102.0,
    "base_score": 18.3
   },
   {
@@ -6356,7 +7573,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4463680822",
-   "age_hours": 187.4,
+   "age_hours": 187.6,
    "base_score": 37.5
   },
   {
@@ -6389,7 +7606,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2320960728",
-   "age_hours": 121.1,
+   "age_hours": 121.3,
    "base_score": 32.0
   },
   {
@@ -6421,8 +7638,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 208.3,
-   "base_score": 31.6
+   "age_hours": 208.5,
+   "base_score": 31.6,
+   "affiliate_url": "https://link.coupang.com/a/jDeRMjH5Bk"
   },
   {
    "id": "hd-8751127eaa",
@@ -6453,7 +7671,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 149.7,
+   "age_hours": 149.9,
    "base_score": 58.0
   },
   {
@@ -6485,7 +7703,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 54.8,
+   "age_hours": 55.0,
    "base_score": 15.0
   },
   {
@@ -6518,7 +7736,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbRvTTe1s",
-   "age_hours": 214.4,
+   "age_hours": 214.6,
    "base_score": 31.5
   },
   {
@@ -6551,7 +7769,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5uK7xpds",
-   "age_hours": 150.5,
+   "age_hours": 150.7,
    "base_score": 36.0
   },
   {
@@ -6584,7 +7802,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbSqohVvh",
-   "age_hours": 271.8,
+   "age_hours": 272.0,
    "base_score": 30.5
   },
   {
@@ -6617,7 +7835,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fdisplay%2Fshop%2FseltDpShop%2F58459",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 1.0
   },
   {
@@ -6650,7 +7868,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fdisplay%2Fshop%2FseltDpShop%2F58459",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 1.0
   },
   {
@@ -6683,7 +7901,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4111425784",
-   "age_hours": 311.9,
+   "age_hours": 312.1,
    "base_score": 29.8
   },
   {
@@ -6716,7 +7934,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4895709296",
-   "age_hours": 265.9,
+   "age_hours": 266.1,
    "base_score": 29.8
   },
   {
@@ -6749,7 +7967,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbSCl3zR6",
-   "age_hours": 187.8,
+   "age_hours": 188.0,
    "base_score": 29.6
   },
   {
@@ -6782,7 +8000,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3658371503",
-   "age_hours": 333.7,
+   "age_hours": 333.9,
    "base_score": 29.5
   },
   {
@@ -6815,7 +8033,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2242561796",
-   "age_hours": 170.7,
+   "age_hours": 170.9,
    "base_score": 29.3
   },
   {
@@ -6848,7 +8066,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2424954007",
-   "age_hours": 197.5,
+   "age_hours": 197.7,
    "base_score": 29.0
   },
   {
@@ -6881,7 +8099,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4875810163",
-   "age_hours": 96.5,
+   "age_hours": 96.7,
    "base_score": 16.2
   },
   {
@@ -6913,7 +8131,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 96.1,
+   "age_hours": 96.3,
    "base_score": 44.5
   },
   {
@@ -6946,7 +8164,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2830358189",
-   "age_hours": 331.0,
+   "age_hours": 331.2,
    "base_score": 30.1
   },
   {
@@ -6978,7 +8196,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 92.4,
+   "age_hours": 92.6,
    "base_score": 22.5
   },
   {
@@ -7010,8 +8228,9 @@
    "fire": true,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 315.6,
-   "base_score": 28.5
+   "age_hours": 315.8,
+   "base_score": 28.5,
+   "affiliate_url": "https://link.coupang.com/a/jDeRVXtgJw"
   },
   {
    "id": "hd-b1892be508",
@@ -7042,7 +8261,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 185.5,
+   "age_hours": 185.7,
    "base_score": 56.4
   },
   {
@@ -7075,7 +8294,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4868537353",
-   "age_hours": 304.7,
+   "age_hours": 304.9,
    "base_score": 28.2
   },
   {
@@ -7107,7 +8326,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 184.6,
+   "age_hours": 184.8,
    "base_score": 56.0
   },
   {
@@ -7140,7 +8359,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4886121941",
-   "age_hours": 282.9,
+   "age_hours": 283.1,
    "base_score": 29.3
   },
   {
@@ -7172,7 +8391,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 193.9,
+   "age_hours": 194.1,
    "base_score": 27.6
   },
   {
@@ -7204,7 +8423,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 136.6,
+   "age_hours": 136.8,
    "base_score": 51.9
   },
   {
@@ -7236,7 +8455,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 125.4,
+   "age_hours": 125.6,
    "base_score": 27.0
   },
   {
@@ -7268,8 +8487,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 187.9,
-   "base_score": 26.9
+   "age_hours": 188.1,
+   "base_score": 26.9,
+   "affiliate_url": "https://link.coupang.com/a/jDeSiO12jI"
   },
   {
    "id": "hd-ee638836c4",
@@ -7301,7 +8521,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4916318275",
-   "age_hours": 213.2,
+   "age_hours": 213.4,
    "base_score": 31.0
   },
   {
@@ -7334,7 +8554,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4822040447",
-   "age_hours": 142.5,
+   "age_hours": 142.7,
    "base_score": 31.0
   },
   {
@@ -7366,7 +8586,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 197.4,
+   "age_hours": 197.6,
    "base_score": 74.2
   },
   {
@@ -7399,7 +8619,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbSNh7t7Z",
-   "age_hours": 190.8,
+   "age_hours": 191.0,
    "base_score": 26.5
   },
   {
@@ -7432,7 +8652,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jC5vEqW8s0",
-   "age_hours": 169.0,
+   "age_hours": 169.2,
    "base_score": 30.3
   },
   {
@@ -7465,7 +8685,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://link.coupang.com/a/jDbSX4jejQ",
-   "age_hours": 311.1,
+   "age_hours": 311.3,
    "base_score": 26.0
   },
   {
@@ -7497,7 +8717,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 284.6,
+   "age_hours": 284.8,
    "base_score": 31.9
   },
   {
@@ -7529,7 +8749,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 262.7,
+   "age_hours": 262.9,
    "base_score": 57.0
   },
   {
@@ -7561,7 +8781,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 215.8,
+   "age_hours": 216.0,
    "base_score": 56.6
   },
   {
@@ -7593,8 +8813,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 98.5,
-   "base_score": 13.9
+   "age_hours": 98.7,
+   "base_score": 13.9,
+   "affiliate_url": "https://link.coupang.com/a/jDeStZwGwm"
   },
   {
    "id": "hd-bdb2a8d334",
@@ -7625,8 +8846,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 164.6,
-   "base_score": 24.4
+   "age_hours": 164.9,
+   "base_score": 24.4,
+   "affiliate_url": "https://link.coupang.com/a/jDeSFb67Oe"
   },
   {
    "id": "hd-85e98eae13",
@@ -7657,7 +8879,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 99.0,
+   "age_hours": 99.2,
    "base_score": 31.2
   },
   {
@@ -7690,7 +8912,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4927921010",
-   "age_hours": 190.1,
+   "age_hours": 190.3,
    "base_score": 24.3
   },
   {
@@ -7723,7 +8945,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F2176628787",
-   "age_hours": 130.8,
+   "age_hours": 131.0,
    "base_score": 24.2
   },
   {
@@ -7755,7 +8977,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 144.3,
+   "age_hours": 144.5,
    "base_score": 47.6
   },
   {
@@ -7788,7 +9010,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F79166055",
-   "age_hours": 28.9,
+   "age_hours": 29.1,
    "base_score": 3.1
   },
   {
@@ -7820,7 +9042,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 135.1,
+   "age_hours": 135.3,
    "base_score": 47.2
   },
   {
@@ -7853,7 +9075,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF748720569",
-   "age_hours": 7.1,
+   "age_hours": 7.3,
    "base_score": 0.6
   },
   {
@@ -7886,7 +9108,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4921451526",
-   "age_hours": 160.3,
+   "age_hours": 160.5,
    "base_score": 22.7
   },
   {
@@ -7918,8 +9140,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 150.1,
-   "base_score": 22.6
+   "age_hours": 150.3,
+   "base_score": 22.6,
+   "affiliate_url": "https://link.coupang.com/a/jDeSRBKgBU"
   },
   {
    "id": "hd-fe5b23a5ea",
@@ -7950,8 +9173,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 150.1,
-   "base_score": 22.4
+   "age_hours": 150.3,
+   "base_score": 22.4,
+   "affiliate_url": "https://link.coupang.com/a/jDeS10ET8u"
   },
   {
    "id": "hd-9a2e8f9863",
@@ -7983,7 +9207,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4599882035",
-   "age_hours": 132.7,
+   "age_hours": 132.9,
    "base_score": 22.4
   },
   {
@@ -8015,7 +9239,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 216.0,
+   "age_hours": 216.2,
    "base_score": 44.1
   },
   {
@@ -8047,7 +9271,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 87.7,
+   "age_hours": 87.9,
    "base_score": 14.6
   },
   {
@@ -8079,7 +9303,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 219.7,
+   "age_hours": 219.9,
    "base_score": 49.4
   },
   {
@@ -8112,7 +9336,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D3267983596",
-   "age_hours": 145.0,
+   "age_hours": 145.2,
    "base_score": 20.4
   },
   {
@@ -8144,8 +9368,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 167.1,
-   "base_score": 23.2
+   "age_hours": 167.4,
+   "base_score": 23.2,
+   "affiliate_url": "https://link.coupang.com/a/jDeTejPFJc"
   },
   {
    "id": "hd-73a6343ba7",
@@ -8177,7 +9402,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4599351239",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 4.4
   },
   {
@@ -8210,7 +9435,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D1928105558",
-   "age_hours": 144.9,
+   "age_hours": 145.1,
    "base_score": 19.5
   },
   {
@@ -8242,7 +9467,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 262.6,
+   "age_hours": 262.8,
    "base_score": 40.9
   },
   {
@@ -8274,7 +9499,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 166.3,
+   "age_hours": 166.5,
    "base_score": 19.3
   },
   {
@@ -8306,7 +9531,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 220.6,
+   "age_hours": 220.8,
    "base_score": 46.8
   },
   {
@@ -8338,7 +9563,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 142.5,
+   "age_hours": 142.7,
    "base_score": 42.6
   },
   {
@@ -8370,7 +9595,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 263.2,
+   "age_hours": 263.4,
    "base_score": 45.4
   },
   {
@@ -8402,8 +9627,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 121.4,
-   "base_score": 21.1
+   "age_hours": 121.6,
+   "base_score": 21.1,
+   "affiliate_url": "https://link.coupang.com/a/jDeTD6ULo4"
   },
   {
    "id": "hd-d22bd02750",
@@ -8434,7 +9660,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 256.0,
+   "age_hours": 256.2,
    "base_score": 41.2
   },
   {
@@ -8466,7 +9692,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 174.4,
+   "age_hours": 174.6,
    "base_score": 39.0
   },
   {
@@ -8498,7 +9724,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 153.7,
+   "age_hours": 153.9,
    "base_score": 18.9
   },
   {
@@ -8531,7 +9757,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=http%3A%2F%2Fmitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3717877195",
-   "age_hours": 28.9,
+   "age_hours": 29.1,
    "base_score": 2.5
   },
   {
@@ -8563,7 +9789,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 279.1,
+   "age_hours": 279.3,
    "base_score": 40.7
   },
   {
@@ -8596,7 +9822,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=http%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DA622273673",
-   "age_hours": 0.4,
+   "age_hours": 0.6,
    "base_score": 0.3
   },
   {
@@ -8628,7 +9854,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 333.5,
+   "age_hours": 333.7,
    "base_score": 69.2
   },
   {
@@ -8660,7 +9886,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 207.7,
+   "age_hours": 207.9,
    "base_score": 39.6
   },
   {
@@ -8692,7 +9918,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 126.8,
+   "age_hours": 127.0,
    "base_score": 16.9
   },
   {
@@ -8724,7 +9950,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 102.3,
+   "age_hours": 102.5,
    "base_score": 20.7
   },
   {
@@ -8756,7 +9982,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 312.5,
+   "age_hours": 312.7,
    "base_score": 36.4
   },
   {
@@ -8788,7 +10014,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 304.6,
+   "age_hours": 304.8,
    "base_score": 36.2
   },
   {
@@ -8820,7 +10046,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 260.1,
+   "age_hours": 260.3,
    "base_score": 34.0
   },
   {
@@ -8852,7 +10078,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 191.5,
+   "age_hours": 191.7,
    "base_score": 38.2
   },
   {
@@ -8884,7 +10110,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 118.9,
+   "age_hours": 119.1,
    "base_score": 27.1
   },
   {
@@ -8917,7 +10143,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4400570450",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.1
   },
   {
@@ -8949,7 +10175,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 99.5,
+   "age_hours": 99.7,
    "base_score": 24.2
   },
   {
@@ -8982,7 +10208,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DF650410761",
-   "age_hours": 3.0,
+   "age_hours": 3.2,
    "base_score": 0.3
   },
   {
@@ -9014,7 +10240,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 230.4,
+   "age_hours": 230.6,
    "base_score": 36.1
   },
   {
@@ -9046,7 +10272,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 100.8,
+   "age_hours": 101.0,
    "base_score": 23.5
   },
   {
@@ -9078,7 +10304,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 208.3,
+   "age_hours": 208.5,
    "base_score": 40.4
   },
   {
@@ -9111,7 +10337,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fspm%3Dgmktpc.superdealhome.0.0.3b877ecfy%E2%80%A6",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.2
   },
   {
@@ -9143,7 +10369,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 4.1
   },
   {
@@ -9175,7 +10401,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 184.7,
+   "age_hours": 184.9,
    "base_score": 27.3
   },
   {
@@ -9208,7 +10434,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF698324904",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 2.8
   },
   {
@@ -9241,7 +10467,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3647910338",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 3.0
   },
   {
@@ -9273,7 +10499,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 184.1,
+   "age_hours": 184.3,
    "base_score": 25.0
   },
   {
@@ -9305,8 +10531,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 52.9,
-   "base_score": 2.1
+   "age_hours": 53.1,
+   "base_score": 2.1,
+   "affiliate_url": "https://link.coupang.com/a/jDeT42MSOW"
   },
   {
    "id": "hd-cb64009a19",
@@ -9337,7 +10564,7 @@
    "fire": true,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 280.0,
+   "age_hours": 280.2,
    "base_score": 31.1
   },
   {
@@ -9369,7 +10596,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 158.6,
+   "age_hours": 158.8,
    "base_score": 24.3
   },
   {
@@ -9401,7 +10628,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 1.9
   },
   {
@@ -9433,7 +10660,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 150.5,
+   "age_hours": 150.7,
    "base_score": 27.3
   },
   {
@@ -9465,7 +10692,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 166.6,
+   "age_hours": 166.8,
    "base_score": 22.6
   },
   {
@@ -9497,8 +10724,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 52.9,
-   "base_score": 2.0
+   "age_hours": 53.1,
+   "base_score": 2.0,
+   "affiliate_url": "https://link.coupang.com/a/jDeUq82tYi"
   },
   {
    "id": "hd-8b61276d57",
@@ -9529,7 +10757,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 162.7,
+   "age_hours": 162.9,
    "base_score": 22.2
   },
   {
@@ -9561,7 +10789,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 126.8,
+   "age_hours": 127.0,
    "base_score": 25.4
   },
   {
@@ -9593,7 +10821,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 198.0,
+   "age_hours": 198.2,
    "base_score": 25.2
   },
   {
@@ -9626,7 +10854,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4479499271",
-   "age_hours": 52.9,
+   "age_hours": 53.1,
    "base_score": 1.4
   },
   {
@@ -9658,7 +10886,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 188.0,
+   "age_hours": 188.2,
    "base_score": 19.7
   },
   {
@@ -9691,7 +10919,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4580267746",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 3.7
   },
   {
@@ -9724,7 +10952,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=http%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DA622273673",
-   "age_hours": 16.3,
+   "age_hours": 16.6,
    "base_score": 0.6
   },
   {
@@ -9756,7 +10984,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 199.0,
+   "age_hours": 199.2,
    "base_score": 20.3
   },
   {
@@ -9788,7 +11016,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 143.5,
+   "age_hours": 143.7,
    "base_score": 21.9
   },
   {
@@ -9821,7 +11049,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=http%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DA621445680",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 1.7
   },
   {
@@ -9854,7 +11082,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4612975299",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 1.5
   },
   {
@@ -9886,7 +11114,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 3.4
   },
   {
@@ -9919,7 +11147,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4640894546",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 4.4
   },
   {
@@ -9952,7 +11180,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2304662940",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 4.6
   },
   {
@@ -9985,7 +11213,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF704899747",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 4.2
   },
   {
@@ -10018,7 +11246,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4191388669",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 1.8
   },
   {
@@ -10050,7 +11278,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 127.4,
+   "age_hours": 127.6,
    "base_score": 23.0
   },
   {
@@ -10083,7 +11311,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4387346991",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 4.0
   },
   {
@@ -10115,7 +11343,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 123.7,
+   "age_hours": 123.9,
    "base_score": 17.9
   },
   {
@@ -10148,7 +11376,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4599063952",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 1.2
   },
   {
@@ -10181,7 +11409,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF667843933",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 3.6
   },
   {
@@ -10214,7 +11442,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4566600754",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 1.2
   },
   {
@@ -10247,7 +11475,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4760856252",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 3.5
   },
   {
@@ -10280,7 +11508,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2567204490",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 3.4
   },
   {
@@ -10313,7 +11541,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4253735416",
-   "age_hours": 196.9,
+   "age_hours": 197.1,
    "base_score": 3.0
   },
   {
@@ -10346,7 +11574,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4471169227",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.5
   },
   {
@@ -10378,7 +11606,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 2.8
   },
   {
@@ -10411,7 +11639,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2208075213",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.5
   },
   {
@@ -10444,7 +11672,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4589482831",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.5
   },
   {
@@ -10476,7 +11704,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.4
   },
   {
@@ -10509,7 +11737,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4563772721",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.3
   },
   {
@@ -10541,7 +11769,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.3
   },
   {
@@ -10574,7 +11802,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D1164625471",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 2.1
   },
   {
@@ -10607,7 +11835,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fspm%3Dgmktpc.searchlist.toporganictier.d%E2%80%A6",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.2
   },
   {
@@ -10640,7 +11868,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4726383372",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 2.1
   },
   {
@@ -10672,7 +11900,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 76.9,
+   "age_hours": 77.1,
    "base_score": 0.1
   },
   {
@@ -10705,7 +11933,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F441850371",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 1.9
   },
   {
@@ -10738,7 +11966,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4716054816",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 1.1
   },
   {
@@ -10770,8 +11998,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 124.9,
-   "base_score": 1.8
+   "age_hours": 125.1,
+   "base_score": 1.8,
+   "affiliate_url": "https://link.coupang.com/a/jDeU9hnBSe"
   },
   {
    "id": "hd-d065cec4cf",
@@ -10802,7 +12031,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.8
   },
   {
@@ -10834,8 +12063,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 244.9,
-   "base_score": 1.9
+   "age_hours": 245.1,
+   "base_score": 1.9,
+   "affiliate_url": "https://link.coupang.com/a/jDeVwXm8jY"
   },
   {
    "id": "hd-30731a2900",
@@ -10867,7 +12097,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F2463369123",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 1.8
   },
   {
@@ -10900,7 +12130,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D272792818",
-   "age_hours": 172.9,
+   "age_hours": 173.1,
    "base_score": 1.8
   },
   {
@@ -10933,7 +12163,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=http%3A%2F%2Fmitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4037784316",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.8
   },
   {
@@ -10966,7 +12196,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3FItemNo%3DF621681689",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 2.1
   },
   {
@@ -10999,7 +12229,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fm.gmarket.co.kr%2Fvi%2Fproduct%2F1487749206",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 0.9
   },
   {
@@ -11031,7 +12261,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.7
   },
   {
@@ -11064,7 +12294,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D3719110085",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.7
   },
   {
@@ -11096,8 +12326,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 148.9,
-   "base_score": 1.7
+   "age_hours": 149.1,
+   "base_score": 1.7,
+   "affiliate_url": "https://link.coupang.com/a/jDeVXUpG3M"
   },
   {
    "id": "hd-6e00992dbb",
@@ -11129,7 +12360,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4879009951",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.4
   },
   {
@@ -11161,8 +12392,9 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 268.9,
-   "base_score": 1.7
+   "age_hours": 269.1,
+   "base_score": 1.7,
+   "affiliate_url": "https://link.coupang.com/a/jDeWaSa6fI"
   },
   {
    "id": "hd-5ee0574b95",
@@ -11194,7 +12426,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D1852126428",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 1.3
   },
   {
@@ -11227,7 +12459,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fspm%3Dgmktpc.searchlist_stardelivery.0.0%E2%80%A6",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 1.3
   },
   {
@@ -11260,7 +12492,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4502326993",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 1.3
   },
   {
@@ -11293,7 +12525,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4095339131",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.3
   },
   {
@@ -11326,7 +12558,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4253735416",
-   "age_hours": 268.9,
+   "age_hours": 269.1,
    "base_score": 1.2
   },
   {
@@ -11359,7 +12591,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4658079772",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 1.2
   },
   {
@@ -11392,7 +12624,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=lotteon&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fwww.lotteon.com%2Fm%2Fmember%2Fgate%2Fforwarding%2Fmain%3FrtnUrl%3Dhttps%3A%2F%2Fw%E2%80%A6",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.6
   },
   {
@@ -11425,7 +12657,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2Fdetailview.aspx%3FItemNo%3DB585569240",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 1.2
   },
   {
@@ -11458,7 +12690,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4928630034",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 1.1
   },
   {
@@ -11491,7 +12723,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4695695417",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.1
   },
   {
@@ -11523,7 +12755,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 142.2,
+   "age_hours": 142.4,
    "base_score": 11.3
   },
   {
@@ -11556,7 +12788,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4846509298",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 1.2
   },
   {
@@ -11589,7 +12821,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=tossshop&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Ftoss.shopping%2Ft%2F2744895869",
-   "age_hours": 244.9,
+   "age_hours": 245.1,
    "base_score": 0.8
   },
   {
@@ -11622,7 +12854,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=auction&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF621681689",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 1.0
   },
   {
@@ -11655,7 +12887,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4938163318",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 0.2
   },
   {
@@ -11688,7 +12920,7 @@
    "is_affiliate": true,
    "filter_tier": "affiliate",
    "affiliate_url": "https://click.linkprice.com/click.php?m=gmarket&a=A100712541&l=9999&l_cd1=3&l_cd2=q&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4932267717",
-   "age_hours": 148.9,
+   "age_hours": 149.1,
    "base_score": 0.3
   },
   {
@@ -11720,7 +12952,7 @@
    "fire": false,
    "is_affiliate": true,
    "filter_tier": "affiliate",
-   "age_hours": 124.9,
+   "age_hours": 125.1,
    "base_score": 0.1
   },
   {
@@ -11752,7 +12984,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 172.9,
+   "age_hours": 173.1,
    "base_score": 1.4
   },
   {
@@ -11784,7 +13016,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 220.9,
+   "age_hours": 221.1,
    "base_score": 1.9
   },
   {
@@ -11816,7 +13048,7 @@
    "fire": false,
    "is_affiliate": false,
    "filter_tier": "non_affiliate",
-   "age_hours": 100.9,
+   "age_hours": 101.1,
    "base_score": 0.1
   }
  ]
