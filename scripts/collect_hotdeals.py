@@ -131,7 +131,15 @@ JUNK_DEAL_PAT = re.compile(
     r"타[겟켓]\s*(?:쿠폰|[)_\]])|개인화\s*(?:쿠폰|할인|딜)|"
     r"항공권|항공\s*운임|숙박|"
     r"체험단|모집|"
-    r"사전\s*예약)",
+    r"사전\s*예약|"
+    # 2026-12-21 보강 — 미완성·임시 제목, 아직 출시되지 않은 차세대 기종 허구/노이즈 게시물,
+    # 출석체크형 상시 이벤트·리퍼럴/추천인 유도·민감 개인정보 요구 글
+    r"업데이트\s*예정|"
+    r"(?:가격|상품명?|제목|내용)\s*미정|"
+    r"(?:아이폰|iphone)\s*1[89](?:\s*(?:pro|max|plus|미니|e))?(?![\d.])|"
+    r"출석\s*체크|출첵|매일\s*출석|연속\s*출석|"
+    r"레퍼럴|referral|친구\s*초대|추천\s*코드|가입\s*코드|내\s*코드|"
+    r"주민등록번호|주민번호|계좌번호|비밀번호|\bOTP\b|신분증)",
     re.I,
 )
 
@@ -1546,6 +1554,23 @@ CAT_RAW_HINT = {
 }
 CAT_KEYS = ("won100", "food", "living", "digital", "fashion", "overseas")
 
+# 기계식 키보드 스위치 이름(솜사탕축·딸기축 등)은 식품 키워드('사탕' 등)로 매칭하지 않는다.
+KEY_SWITCH_RE = re.compile(
+    r"(?:솜사탕|사탕|초코|초콜릿|딸기|바나나|우유|레몬|체리|복숭아|블루베리|포도|망고|사과|메론|수박|"
+    r"아이스크림|밀크|카라멜|바닐라|요거트|커스터드|치즈|허니|꿀|민트|복분자|블랙베리|라즈베리|"
+    r"코코넛|아몬드|피치|자몽|오렌지|청포도|샤인머스캣)\s*축(?![가-힣])",
+    re.I,
+)
+# 컴퓨터·전자기기 대표 명사가 제목에 있으면 다른 카테고리 키워드(예: 커피머신의 '커피')보다 우선한다.
+DIGITAL_STRONG_RE = re.compile(
+    r"(키보드|키캡|마우스|모니터|노트북|컴퓨터|본체|그래픽카드|메인보드|\bcpu\b|\bram\b|\bssd\b|\bhdd\b|"
+    r"공유기|라우터|스피커|사운드바|이어폰|헤드폰|헤드셋|충전기|보조배터리|태블릿|스마트폰|핸드폰|"
+    r"스마트워치|스마트\s*워치|웹캠|마이크|프린터|스캐너|프로젝터|빔프로젝터|\btv\b|텔레비전|"
+    r"냉장고|세탁기|건조기|에어컨|청소기|공기청정기|전자레인지|전자렌지|밥솥|커피머신|에어프라이어|"
+    r"인덕션|제습기|가습기|선풍기|플레이스테이션|플스|닌텐도|스팀\s*덱)",
+    re.I,
+)
+
 
 def classify_deal(store, title, url, raw_cat, feed, price, original_url=None):
     """7개 카테고리 중 하나로 분류 — 해외직구·알리 > 100원·무료체감 > 키워드 점수(+원문 카테고리 힌트)."""
@@ -1565,14 +1590,19 @@ def classify_deal(store, title, url, raw_cat, feed, price, original_url=None):
     if raw_cat:
         hint = CAT_RAW_HINT.get(raw_cat.strip().lower(), "") or CAT_RAW_HINT.get(raw_cat.strip(), "")
     scores = {"food": 0, "living": 0, "digital": 0, "fashion": 0}
+    # '솜사탕축' 같은 키보드 스위치 명칭은 식품 키워드('사탕')로 오분류되지 않게 먼저 지운다.
+    kw_low = KEY_SWITCH_RE.sub(" ", low)
     for cat, words in KW.items():
         s = 0
         for w in words:
-            if w.lower() in low:
+            if w.lower() in kw_low:
                 s += 1
         scores[cat] = s
     if hint:
         scores[hint] += 2
+    # 컴퓨터·전자기기 명사가 분명한 제목은 식품 키워드 1개와 동점이어도 디지털·가전으로 우선 분류한다.
+    if DIGITAL_STRONG_RE.search(title or ""):
+        scores["digital"] += 1
     best = max(scores.values())
     if best == 0:
         return hint or "living"
@@ -1611,7 +1641,10 @@ def make_thumb_jpeg(raw):
     if w <= 0 or h <= 0:
         raise ValueError("empty image")
     if h > w:
-        im = im.crop((0, 0, w, w))
+        # 모바일 캡처 상단 상태바가 썸네일에 남지 않도록 긴 스크린샷은 상단을 조금 덜어낸다.
+        top = int(w * 0.04) if h > w * 1.15 else 0
+        top = min(top, h - w)
+        im = im.crop((0, top, w, top + w))
     elif w > h:
         left = (w - h) // 2
         im = im.crop((left, 0, left + h, h))

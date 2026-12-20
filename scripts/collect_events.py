@@ -233,9 +233,86 @@ def normalize_org(org: str) -> str:
     return text
 
 
+# 맞춤법 정규화 — 퀴즈 정답을 맞히는 문맥의 '맞추고' → '맞히고' ('퍼즐 맞추고' 같은 물건 맞추기는 유지)
+SPELLING_FIXES = (
+    (re.compile(r"(?<!퍼즐 )(?<!퍼즐)맞추고"), "맞히고"),
+)
+
+
+def fix_spelling(text: str) -> str:
+    out = str(text or "")
+    for pat, repl in SPELLING_FIXES:
+        out = pat.sub(repl, out)
+    return out
+
+
+PRIZE_PAREN_COUNT_RE = re.compile(r"\(\s*추첨\s*(\d{1,4})\s*명\s*\)")
+PRIZE_DASH_COUNT_RE = re.compile(r"\s*[-–—]\s*(\d{1,4})\s*명")
+PRIZE_UNKNOWN_DASH_RE = re.compile(r"\s*[-–—]\s*00\s*명")
+PRIZE_UNKNOWN_RE = re.compile(r"(?<!\d)00\s*명")
+PRIZE_PAREN_COUNT_DONE_RE = re.compile(r"명\s*추첨\s*\)\s*추첨")
+PRIZE_BARE_COUNT_RE = re.compile(r"(?<!추첨 )(?<!추첨)(\d{1,4})\s*명(?!\s*(?:추첨|추가))")
+PRIZE_DASH_ALL_RE = re.compile(r"\s*[-–—]\s*(전원)")
+
+
+def normalize_prize_display(prize: str) -> str:
+    """경품 인원 표기 통일 — `-30명`, `(추첨 200명)`, `200명` → `30명 추첨` / `(200명 추첨)` / `200명 추첨`.
+
+    `-00명`·`00명` 처럼 인원이 비어 있는 출처 표기는 `(인원 미정)`으로 정리한다.
+    이미 `N명 추첨`으로 적힌 값은 그대로 두어 여러 번 적용해도 결과가 같다(멱등).
+    """
+    out = clean_text(prize)
+    if not out:
+        return ""
+    out = PRIZE_UNKNOWN_DASH_RE.sub(" (인원 미정)", out)
+    out = PRIZE_UNKNOWN_RE.sub("(인원 미정)", out)
+    out = PRIZE_PAREN_COUNT_RE.sub(r"(\1명 추첨)", out)
+    out = PRIZE_DASH_COUNT_RE.sub(lambda m: f" {m.group(1)}명 추첨", out)
+    out = PRIZE_DASH_ALL_RE.sub(lambda m: f" {m.group(1)}", out)
+    out = PRIZE_BARE_COUNT_RE.sub(lambda m: f"{m.group(1)}명 추첨", out)
+    out = PRIZE_PAREN_COUNT_DONE_RE.sub("명 추첨)", out)
+    out = re.sub(r"명\s*추첨\s+추첨", "명 추첨", out)
+    out = WS_RE.sub(" ", out).strip()
+    return out
+
+
+PRIZE_AMOUNT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(만|천)?\s*원")
+PRIZE_COUNT_RE = re.compile(r"(\d{1,4})\s*명")
+
+
+def prize_dedupe_signature(prize: str) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """중복 이벤트 비교용 경품 서명 — 금액(원 환산)·추첨 인원 숫자 조합만 뽑는다.
+
+    `네이버페이 1만원권-70명` / `네이버페이 1만원 (70명 추첨)` / `네이버페이 포인트 5,000원권 200명` /
+    `네이버페이 포인트 5천원-200명` 처럼 표기만 다른 같은 경품을 같게 묶는다.
+    """
+    text = unicodedata.normalize("NFKC", prize or "").lower()
+    amounts: set[int] = set()
+    for m in PRIZE_AMOUNT_RE.finditer(text):
+        value = float(m.group(1))
+        unit = m.group(2)
+        if unit == "만":
+            value *= 10000
+        elif unit == "천":
+            value *= 1000
+        amounts.add(int(round(value)))
+    counts = sorted(int(m.group(1)) for m in PRIZE_COUNT_RE.finditer(text))
+    return tuple(sorted(amounts)), tuple(counts)
+
+
+def dedupe_signature(rec: dict) -> tuple | None:
+    """(기관, 마감일, 경품 금액·인원) 정규화 키. 제목만 다른 중복 이벤트를 잡는다."""
+    org = normalize_org(rec.get("org") or "")
+    deadline = extract_date(rec.get("deadline") or "")
+    amounts, counts = prize_dedupe_signature(rec.get("prize") or "")
+    if not org or not deadline or (not amounts and not counts):
+        return None
+    return (org, deadline, amounts, counts)
+
+
 def clean_display_title(title: str) -> str:
     """화면 표시용 제목. '— 경품 100명' 같은 부제는 떼어낸다."""
-    title = clean_text(title)
+    title = fix_spelling(clean_text(title))
     if not title:
         return ""
     parts = re.split(r"\s+[—–]\s+", title, maxsplit=1)
@@ -311,6 +388,31 @@ HIGH_VALUE_KW_RE = re.compile(
 
 AMOUNT_WON_RE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+)\s*원")
 AMOUNT_MAN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*만\s*(?:원|포인트|p\b|캐시)", re.I)
+
+# 출석체크형 상시 이벤트 · 리퍼럴/추천인 유도 · 민감 개인정보 과다 요구 문구 제외
+LOW_QUALITY_EVENT_RE = re.compile(
+    r"(출석\s*체크|출첵|매일\s*출석|연속\s*출석|주간\s*출석|개근\s*출석|"
+    r"추천인|초대\s*코드|초대코드|레퍼럴|referral|친구\s*초대|추천\s*코드|가입\s*코드|"
+    r"주민등록번호|주민번호|계좌번호|카드\s*번호|비밀번호|\bOTP\b|신분증|여권번호|운전면허)",
+    re.I,
+)
+# 안전하지 않은 http 링크·단축 URL·익명 초대 링크 등 개인정보 수집 우려가 있는 응모 링크
+SUSPICIOUS_EVENT_URL_RE = re.compile(
+    r"(^http://|bit\.ly|tinyurl\.com|t\.co/|me2\.do|url\.kr|vo\.la|linktr\.ee|beacons\.ai|"
+    r"open\.kakao\.com|t\.me/|discord\.gg)",
+    re.I,
+)
+
+
+def is_low_quality_event(rec: dict) -> bool:
+    """출석체크 상시 이벤트·리퍼럴 유도·민감 정보 요구·불분명한 링크를 걸러낸다."""
+    blob = " ".join(str(rec.get(k) or "") for k in ("title", "prize", "note", "answer"))
+    if LOW_QUALITY_EVENT_RE.search(blob):
+        return True
+    url = str(rec.get("url") or "").strip()
+    if url and SUSPICIOUS_EVENT_URL_RE.search(url):
+        return True
+    return False
 
 
 def detect_sns(title: str, prize: str, url: str, extra: str = "") -> bool:
@@ -775,7 +877,9 @@ def finalize_record(rec: dict) -> dict:
     title = clean_display_title(r["title"])
     r["title"] = title
     r["org"] = clean_text(r.get("org"))
-    r["prize"] = clean_text(r.get("prize")) or "경품 정보는 공식 페이지 참고"
+    r["prize"] = normalize_prize_display(fix_spelling(clean_text(r.get("prize")))) or "경품 정보는 공식 페이지 참고"
+    if r.get("answer"):
+        r["answer"] = fix_spelling(clean_text(r["answer"]))
     r["url"] = clean_text(r.get("url"))
     r["deadline"] = extract_date(r.get("deadline") or "")
     r["announce"] = extract_date(r.get("announce") or "")
@@ -834,7 +938,7 @@ def _is_root_url(norm_url: str) -> bool:
 
 
 class Cluster:
-    __slots__ = ("records", "titles", "orgs", "urls", "raw_titles")
+    __slots__ = ("records", "titles", "orgs", "urls", "raw_titles", "sigs")
 
     def __init__(self, rec: dict):
         self.records: list[dict] = []
@@ -842,6 +946,7 @@ class Cluster:
         self.orgs: list[str] = []
         self.urls: set[str] = set()
         self.raw_titles: list[str] = []
+        self.sigs: set[tuple] = set()
         self.add(rec)
 
     def add(self, rec: dict) -> None:
@@ -855,6 +960,9 @@ class Cluster:
         nu = normalize_url(rec["url"])
         if nu and not _is_root_url(nu):
             self.urls.add(nu)
+        sig = dedupe_signature(rec)
+        if sig:
+            self.sigs.add(sig)
         self.raw_titles.append(rec["title"])
 
 
@@ -907,6 +1015,13 @@ def same_event(cluster: Cluster, rec: dict) -> float:
         jac = len(toks_a & toks_b) / len(toks_a | toks_b)
         if jac >= 0.62 and best_sim >= 0.55 and best_org >= 0.45:
             return 0.55 + jac * 0.2
+
+    # 6) 제목만 다르고 (주최 기관, 마감일, 경품 금액·인원) 조합이 같은 중복
+    #    예: '국가유산돌봄 SNS 만족도조사 EVENT' ↔ 'SNS 만족도 설문하고 교촌치킨 챙기자'
+    #        (둘 다 국가유산돌봄 · 2026-12-22 · 교촌치킨 반마리 15명)
+    rsig = dedupe_signature(rec)
+    if rsig and rsig in cluster.sigs:
+        return 0.75
 
     return 0.0
 
@@ -1112,18 +1227,30 @@ def collect_all(today: str, verbose: bool = True) -> dict:
     if verbose:
         print(f"[source] {'seed':10s} {len(seed_records):4d}건  ok")
 
-    # 날짜 필터 (마감일 >= 오늘, KST 기준)
-    def keep(rec: dict) -> bool:
-        d = rec.get("deadline") or ""
-        return bool(d) and d >= today
+    # 날짜 필터 (마감일 >= 오늘, KST 기준) + 저품질·홍보성 이벤트 제외
+    dated = [r for r in raw if (r.get("deadline") or "") >= today]
+    alive = [r for r in dated if not is_low_quality_event(r)]
+    if verbose and len(dated) - len(alive):
+        print(f"[filter] 저품질·홍보성·의심 링크 이벤트 {len(dated) - len(alive)}건 제외")
 
-    alive = [r for r in raw if keep(r)]
+    # 직전 data/events.json — 실패 소스 대체 + 신규 이벤트 첫 수집일(first_seen) 추적에 함께 쓴다.
+    prev_events = load_previous_events(OUTPUT_OVERRIDE or DEFAULT_OUTPUT)
+    prev_generated_date = ""
+    try:
+        _prev_raw = json.loads((OUTPUT_OVERRIDE or DEFAULT_OUTPUT).read_text(encoding="utf-8"))
+        if isinstance(_prev_raw, dict):
+            prev_generated_date = str(_prev_raw.get("generated_at") or "")[:10]
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", prev_generated_date):
+                prev_generated_date = ""
+            if not prev_generated_date and str(_prev_raw.get("today") or ""):
+                prev_generated_date = str(_prev_raw.get("today"))[:10]
+    except Exception:  # noqa: BLE001
+        prev_generated_date = ""
 
     # 실패한 소스가 있으면 직전 data/events.json 의 해당 소스 이벤트를 임시 유지한다.
     stale_events: list[dict] = []
     if failed:
-        prev = load_previous_events(OUTPUT_OVERRIDE or DEFAULT_OUTPUT)
-        for ev in prev:
+        for ev in prev_events:
             if ev.get("source") in failed and (ev.get("deadline") or "") >= today:
                 stale_events.append(ev)
         if verbose and stale_events:
@@ -1157,6 +1284,19 @@ def collect_all(today: str, verbose: bool = True) -> dict:
             ev["categoryLabel"] = CATEGORY_LABELS["event"]
         cleaned.append(ev)
 
+    # first_seen: 직전 데이터에 있던 이벤트는 그 값을 유지하고, 없으면 직전 수집일(없으면 오늘)로 채운다.
+    # → 오늘 새로 들어온 이벤트만 first_seen == today 가 되어 프론트의 NEW 배지가 정확해진다.
+    prev_by_id = {str(ev.get("id")): ev for ev in prev_events if isinstance(ev, dict) and ev.get("id")}
+    for ev in cleaned:
+        pe = prev_by_id.get(str(ev.get("id")))
+        fs = str((pe or {}).get("first_seen") or "")[:10]
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", fs):
+            ev["first_seen"] = fs
+        elif pe:
+            ev["first_seen"] = prev_generated_date or today
+        else:
+            ev["first_seen"] = today
+
     cleaned.sort(
         key=lambda e: (
             e["deadline"],
@@ -1172,6 +1312,7 @@ def collect_all(today: str, verbose: bool = True) -> dict:
         "quick": sum(1 for e in cleaned if e.get("quick")),
         "highValue": sum(1 for e in cleaned if e.get("highValue")),
         "withAnswer": sum(1 for e in cleaned if e.get("answer")),
+        "newToday": sum(1 for e in cleaned if e.get("first_seen") == today),
     }
 
     final_sources = [

@@ -35,7 +35,7 @@ DEFAULT_PROJECT = "todayssal"
 ROOT = Path(__file__).resolve().parent.parent
 
 # 사이트로 공개할 파일만 배포한다(README·scripts·요구사항 등 저장소 파일은 제외).
-PUBLIC_FILES = ("index.html", "guide.html", "privacy.html", "robots.txt", "sitemap.xml",
+PUBLIC_FILES = ("index.html", "guide.html", "privacy.html", "manifest.json", "robots.txt", "sitemap.xml",
                 "data/events.json", "data/hotdeals.json")
 # 있으면 함께 배포하고 없어도 괜찮은 파일/폴더
 OPTIONAL_FILES = ("data/affiliate_links.json",)

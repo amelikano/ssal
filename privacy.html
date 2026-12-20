@@ -8,7 +8,22 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="쌀먹 캘린더">
+<meta property="og:title" content="개인정보처리방침 — 쌀먹 캘린더">
+<meta property="og:description" content="쌀먹 캘린더의 개인정보처리방침입니다. 사이트는 회원가입·로그인이 없고 개인정보를 서버에 저장하지 않으며, 완료 체크는 브라우저에만 저장됩니다.">
+<meta property="og:url" content="https://todayssal.pages.dev/privacy">
+<meta property="og:image" content="https://todayssal.pages.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="개인정보처리방침 — 쌀먹 캘린더">
+<meta name="twitter:description" content="쌀먹 캘린더의 개인정보처리방침입니다. 사이트는 회원가입·로그인이 없고 개인정보를 서버에 저장하지 않으며, 완료 체크는 브라우저에만 저장됩니다.">
+<meta name="twitter:image" content="https://todayssal.pages.dev/assets/og-image.png">
+<link rel="canonical" href="https://todayssal.pages.dev/privacy">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="./assets/style.css">
@@ -80,6 +95,16 @@
           <td>체크한 이벤트가 마감 후에도 <code>내 응모·발표일</code>에 보이도록 제목·기관·경품·마감일·발표일·응모 링크·정답을 임시로 담아 둔 사본 (<code>ssalmeok:checked-meta:v1</code>)</td>
           <td>이용자의 브라우저에만 저장. 체크를 해제하거나 발표일(발표일이 없으면 마감일)부터 3일이 지나면 자동 삭제</td>
         </tr>
+        <tr>
+          <th>최근 방문 · 확인한 이벤트 ID</th>
+          <td>새로 추가된 이벤트를 <code>NEW</code>로 표시하기 위해 마지막 방문 시각(<code>ssalmeok:last-visit:v1</code>)과 직전까지 보던 이벤트 ID 목록(<code>ssalmeok:seen-ids:v1</code>, 최대 1,500개)을 저장합니다.</td>
+          <td>이용자의 브라우저에만 저장. 서버로 전송되지 않음. 브라우저 저장 공간을 지우면 즉시 삭제</td>
+        </tr>
+        <tr>
+          <th>방문 통계 제외 설정</th>
+          <td>운영자가 내부 방문을 통계에서 빼기 위해 쓰는 표시값(<code>ssal_ga_notrack=1</code>). 일반 이용자에게는 저장되지 않습니다.</td>
+          <td>이용자의 브라우저에만 저장. 서버로 전송되지 않음</td>
+        </tr>
       </tbody>
     </table>
     <p>이 정보는 이벤트 식별자와 공개 이벤트 정보의 사본일 뿐 개인을 식별할 수 있는 정보가 아니며, 사이트 운영자나 제3자는 이 값을 볼 수 없습니다.</p>
@@ -88,6 +113,7 @@
     <p>카드의 “응모하기” 또는 제목을 누르면 주최 기관 또는 공개 이벤트 목록의 외부 페이지가 새 창에서 열립니다. 외부 페이지에서 이름·휴대전화번호 등을 입력하는 경우, 해당 정보는 그 페이지의 운영 주체(주최 기관 등)가 직접 수집·이용하며, 그 기관의 개인정보처리방침이 적용됩니다. 사이트는 외부 페이지로 입력한 정보를 받지 않습니다.</p>
     <p><strong>오늘의 핫딜</strong> 탭의 상품을 누르면 판매처(쇼핑몰) 또는 원문 핫딜 글로 이동합니다. 일부 링크는 쿠팡 파트너스 등 제휴 마케팅 프로그램의 링크로, 사이트는 링크를 거쳐 구매가 이루어질 때 일정액의 수수료를 제공받을 수 있습니다(화면에 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”라고 고지). 제휴 링크 이용 여부는 사이트의 로컬 저장 정보나 응모 체크에 영향을 주지 않으며, 구매·결제는 해당 쇼핑몰에서 이루어집니다.</p>
     <p>응모는 반드시 공식 페이지에서 직접 해 주시고, 주민등록번호·계좌 비밀번호·카드 정보를 요구하는 페이지는 입력하지 마세요.</p>
+    <p>이벤트 카드의 <strong>공유</strong> 버튼을 누르면 브라우저 공유 창(지원 기기) 또는 클립보드 복사가 동작하며, 이 과정에서 일정 제목·링크가 기기의 공유 대상 앱으로 전달될 수 있습니다. <strong>캘린더 등록</strong>을 누르면 발표일 일정 정보가 Google 캘린더로 열리거나 기기에 <code>.ics</code> 파일로 저장됩니다. 이 기능들은 이용자가 직접 누를 때만 동작합니다.</p>
 
     <h2>4. 방문 통계 · 쿠키 및 광고</h2>
     <p>사이트는 어떤 이벤트가 많이 조회되는지 등 방문 통계를 파악하기 위해 <strong>Google Analytics 4</strong>를 사용합니다. Google Analytics는 쿠키(<code>_ga</code>, <code>_ga_*</code> 등)로 브라우저를 구분하여 페이지 조회수·방문 경로·기기 종류 같은 이용 정보를 Google로 전송합니다. 전송되는 정보에 IP 주소가 포함될 수 있으나, 사이트 운영자는 이를 개별 이용자를 식별하는 데 사용하지 않고 광고·마케팅에도 활용하지 않습니다. Google의 데이터 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google 파트너 사이트 정책</a>을 따릅니다.</p>
@@ -112,13 +138,13 @@
     <p>사이트가 보여 주는 이벤트 정보(주최 기관, 경품, 마감일, 응모 링크, 정답)와 핫딜 정보(가격, 배송비, 쇼핑몰, 링크)는 공개된 목록과 공식 공지를 기반으로 자동 수집·정리한 참고 정보입니다. 마감일·경품·당첨 인원·참여 자격은 주최 기관 사정으로, 가격·재고·품절 여부는 쇼핑몰 사정으로 변경될 수 있으며, 주최 기관·쇼핑몰의 공지가 항상 우선합니다. 사이트는 응모 대행·당첨 보장·판매를 하지 않습니다.</p>
 
     <h2>8. 이용자의 권리 및 문의</h2>
-    <p>이용자는 브라우저 설정에서 저장된 완료 체크를 언제든 지울 수 있습니다(브라우저의 “인터넷 사용 기록 삭제” 또는 사이트 데이터 삭제). 정보 수정·삭제 요청, 권리 행사, 기타 문의는 운영팀 문의 창구가 준비되는 대로 안내하겠습니다. 주최 기관의 요청이 확인되면 해당 이벤트 정보를 지체 없이 수정하거나 목록에서 내리겠습니다.</p>
+    <p>이용자는 브라우저 설정에서 저장된 완료 체크를 언제든 지울 수 있습니다(브라우저의 “인터넷 사용 기록 삭제” 또는 사이트 데이터 삭제). 정보 수정·삭제 요청, 권리 행사, 기타 문의는 <a href="https://docs.google.com/forms/d/e/1FAIpQLSfgrCl5oPvIpPmFSH-s8DZ_oqiDcJWVuxCvGHwgdPKRCZ_aLQ/viewform" target="_blank" rel="noopener noreferrer">수정·삭제 요청 창구(Google 설문)</a>로 보내 주세요. 해당 설문은 요청 처리를 위해서만 사용하며, 회신이 필요할 때만 연락처를 남겨 주세요. 주최 기관의 요청이 확인되면 해당 이벤트 정보를 지체 없이 수정하거나 목록에서 내리겠습니다.</p>
 
     <h2>9. 방침의 변경 및 시행일</h2>
     <p>이 방침은 법령, 서비스 내용, 광고 게재 방식의 변경에 따라 개정될 수 있습니다. 개정 시 이 페이지에 게시하며, 중대한 변경이 있는 경우 사이트 상단에 안내합니다.</p>
     <ul>
       <li>시행일: 2026년 12월 19일</li>
-      <li>최종 갱신일: 2026년 12월 20일</li>
+      <li>최종 갱신일: 2026년 12월 21일</li>
     </ul>
 
     <p class="doc-foot"><a href="./index.html">← 쌀먹 캘린더로 돌아가기</a> · <a href="./guide.html">참여 가이드 · 당첨 팁</a></p>

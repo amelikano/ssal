@@ -5,19 +5,24 @@ Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시�
 
 - 공개 주소: <https://todayssal.pages.dev/>
 - 저장소: <https://github.com/amelikano/ssal>
-- 문의·수정 요청: 운영팀 문의 창구 준비 중
+- 문의·수정 요청: [수정·삭제 요청 창구(Google 설문)](https://docs.google.com/forms/d/e/1FAIpQLSfgrCl5oPvIpPmFSH-s8DZ_oqiDcJWVuxCvGHwgdPKRCZ_aLQ/viewform)
 
 ## 주요 기능
 
 - **두 개의 탭**: `무료 이벤트`(기본 진입) · `오늘의 핫딜`. 핫딜 탭은 `https://todayssal.pages.dev/#deals` 해시 라우팅으로 바로 열 수 있습니다.
 - **상단 요약 카드(무료 이벤트)**: 남은 이벤트 수, 참여 완료 진행률 바, 오늘 마감 건수.
 - **마감일 빠른 선택**: 이벤트가 있는 마감일을 가로 칩(`오늘`·`내일` 등)으로 보여 주고, 누르면 그날 마감 이벤트만 모아 봅니다.
-- **필터**: `전체` · `내 응모·발표일` · `로그인X` · `10초 컷` · `인스타·SNS` · `고액 경품` · `완료 숨기기`
+- **필터**: `전체` · `내 응모·발표일` · `새 이벤트` · `로그인X` · `10초 컷` · `인스타·SNS` · `고액 경품` · `완료 숨기기`
+- **새 이벤트(NEW)**: `events.json`의 `first_seen`이 오늘인 이벤트 또는 재방문 시 지난 방문 스냅숏에 없던 이벤트에 `NEW` 배지를 붙이고 `새 이벤트` 필터로 모아 봅니다. 첫 방문자에게 전체가 NEW로 도배되지 않도록 `localStorage`의 직전 방문 스냅숏(`ssalmeok:seen-ids:v1`)이 있을 때만 방문 비교를 씁니다.
+- **날짜·시각 판정**: 기기 타임존과 무관하게 Asia/Seoul(KST, UTC+9) 고정. 당일 마감 시각(`time`)이 지난 이벤트는 `오늘 마감됨` 배지로 구분해 같은 날 안에서 뒤로 내리고 `완료 숨기기`로 숨길 수 있습니다.
+- **공유 · 캘린더 등록**: 이벤트·핫딜 카드의 공유 아이콘(모바일 `navigator.share`, PC 클립보드 복사 + `복사됨` 토스트). `내 응모·발표일`에서 발표일을 Google 캘린더 링크로 열거나 `.ics` 파일로 저정하고, 발표일이 지난 응모는 `발표 확인` 섹션으로 분리합니다.
+- **검색**: 띄어쓰기 무시 + 한글 초성 검색(`ㅅㅌㅂㅅ` → `스타벅스`), 입력 120ms 디바운스, 결과 0건 시 `필터 초기화` 버튼.
+- **성능**: 첫 진입에는 `events.json`만 먼저 불러오고 `hotdeals.json`은 `#deals` 탭 진입 또는 유휴 시간(`requestIdleCallback`)에 지연 로딩. 썸네일은 `aspect-ratio` 고정으로 CLS를 방지합니다.
 - **내 응모·발표일**: 체크한 이벤트를 당첨자 발표일 오름차순으로 모아 보여 줍니다. 마감이 지나 `events.json`에서 빠진 이벤트도 `localStorage` 스냅샷 캐시(`ssalmeok:checked-meta:v1`)로 **발표일+3일**(발표일이 없으면 마감일+3일)까지 남아 있습니다.
 - **이벤트 검색**: 기관, 경품, 제목, 정답 키워드 검색. `60건 더 보기` 방식으로 300건 이상도 빠르게 렌더링.
 - **응모 완료 체크**: 기존 저장 키 `ssalmeok:done:v1` 그대로 `localStorage`에 기기에만 저장(서버 전송 없음). ID가 유지되어 기존 사용자의 체크가 보존됩니다.
 - **정답 보기**: 확인된 퀴즈 정답·시크릿 키워드·SNS 참여 방법을 카드에서 펼쳐 봅니다.
-- **오늘의 핫딜**: 7개 카테고리(`전체` · `100원·무료체감` · `식품·음료` · `생필품·육아` · `디지털·가전` · `패션·뷰티` · `해외직구·알리`), 점수 1위 스포트라이트 카드, 2열(모바일)·3~4열(데스크탑) 상품 그리드, 검색, 가격·배송비·추천/댓글/조회·경과 시간 표시. 가격은 쇼핑몰 스타일로 작은 회색 취소선 정가(위) → 빨간 할인율 + 굵은 할인가 + `무배` 뱃지(아래) 순으로 보여줍니다. 썸네일은 `data/img/`에 로컬 저장해 서명 URL 만료를 피합니다. 딜이 400~600건으로 늘어도 부담없도록 `무료 이벤트`처럼 **60건씩 `남은 N건 더 보기`** 방식으로 렌더링합니다.
+- **오늘의 핫딜**: 7개 카테고리(`전체` · `100원·무료체감` · `식품·음료` · `생필품·육아` · `디지털·가전` · `패션·뷰티` · `해외직구·알리`), 점수 1위 스포트라이트 카드, 2열(모바일)·3~4열(데스크탑) 상품 그리드, 검색, `추천순`(기본)·`할인율 높은순`·`가격 낮은순`·`최신순` 정렬과 `무료배송` 필터, 가격·배송비·추천/댓글/조회·경과 시간 표시. 이미지가 없거나 로드에 실패한 카드는 카테고리 아이콘 + 매장명 플레이스홀더를 보여줍니다. 가격은 쇼핑몰 스타일로 작은 회색 취소선 정가(위) → 빨간 할인율 + 굵은 할인가 + `무배` 뱃지(아래) 순으로 보여줍니다. 썸네일은 `data/img/`에 로컬 저장해 서명 URL 만료를 피합니다. 딜이 400~600건으로 늘어도 부담없도록 `무료 이벤트`처럼 **60건씩 `남은 N건 더 보기`** 방식으로 렌더링합니다.
 - **쿠팡 파트너스 배너 · 고지**: 카테고리 레일 아래 `쿠팡 오늘의 골드박스 · 로켓특가` 배너(`rel="sponsored noopener"`)와 필수 고지 문구 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”를 배너 하단·하단 고지에 표시합니다.
 - **GA4 이벤트 추적**: `tab_switch`, `category_click`, `filter_click`, `date_select`, `event_check`, `event_click`, `deal_click`(제휴 링크 포함) 이벤트를 `gtag('event', …)`로 전송합니다.
 - **다크 모드 자동**, Pretendard 타이포그래피, 애드센스 심사 대비 콘텐츠 페이지(`guide.html`, `privacy.html`)
@@ -32,7 +37,8 @@ ssalmeok-web/
 ├── assets/
 │   ├── style.css              공통 스타일 (라이트/다크)
 │   ├── app.js                 이벤트 로딩·달력·필터·검색·체크 저장
-│   └── favicon.svg
+│   ├── favicon.svg · og-image.png · icon-192.png · icon-512.png · apple-touch-icon.png
+├── manifest.json              PWA 매니페스트 (홈 화면 추가용)
 ├── data/
 │   ├── events.json            무료 이벤트 자동 수집 결과 (collect_events.py)
 │   ├── hotdeals.json          오늘의 핫딜 자동 수집 결과 (collect_hotdeals.py)
@@ -96,6 +102,7 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 | `answer` | string | 확인된 정답·시크릿 키워드·참여 방법 (없으면 `""`) |
 | `url` | string | 공식 응모 페이지(가능하면 바로 열리는 폼) |
 | `category` | string | `survey` · `quiz` · `vote` · `event` · `contest` · `apptech` · `coupon` · `trial` |
+| `first_seen` | `YYYY-MM-DD` | 이 이벤트를 처음 수집한 날(직전 `events.json`에서 유지). 오늘 날짜면 카드에 `NEW` 배지. |
 | `source` / `sources` | string / string[] | 대표 수집원과 병합된 수집원 목록 |
 
 `data/events.json` 상단에는 `generated_at`, `today`, `count`, `counts`(로그인X·SNS·10초컷·고액·정답 건수), `sources`(소스별 수집 건수·성공 여부)가 함께 들어갑니다.
@@ -104,7 +111,10 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 
 - 같은 응모 링크(폼 URL) + 제목 유사 → 같은 이벤트로 병합
 - 제목 정규화(연도·괄호 부연·기호 제거) 유사도 + 기관 유사도 → 병합
+- 제목만 다르고 (주최 기관, 마감일, 경품 금액·인원) 정규화 키가 같으면 병합 (예: `국가유산돌봄 SNS 만족도조사 EVENT` ↔ `SNS 만족도 설문하고 교촌치킨 챙기자`)
 - 같은 캠페인의 다른 회차(`이벤트 01/02`, ①·②·③)는 합치지 않음
+- 표기 정규화: 경품 인원은 `N명 추첨`(예: `-30명` → `30명 추첨`, `(추첨 200명)` → `(200명 추첨)`, 비어 있는 `00명` → `(인원 미정)`)으로 통일하고 `맞추고` → `맞히고` 같은 맞춤법을 바로잡음
+- 제외: 출석체크형 상시 이벤트, 리퍼럴/추천인 유도, 민감 개인정보 요구 문구, 비-https·단축/익명 초대 링크
 - 병합 시 필드 우선순위: `seed` > `utilpick` > `nalmada` > `yeokdaega` > `lalatap`
   (제목·응모 링크·정답·발표일은 직접 확인한 시드와 정리된 목록을 우선, 마감일은 다수결)
 - 한 소스가 실패해도 나머지 소스로 계속 진행하며, 직전 `data/events.json`에 있던 그 소스의 이벤트로 빈자리를 메웁니다.
@@ -126,7 +136,8 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 - 네이버 API 키: `NAVER_CLIENT_ID`·`NAVER_CLIENT_SECRET` 환경변수(또는 저장소 루트 `.env` — gitignored)로 읽습니다. 로컬은 `.env`, GitHub Actions는 Repository secret `NAVER_CLIENT_ID`·`NAVER_CLIENT_SECRET`에 넣고 워크플로의 핫딜 수집 단계에 같은 이름의 env로 전달합니다.
 - 누적: 기존 `data/hotdeals.json`과 합쳐 14일 지난 딜·품절/종료 딜·니치 상품·개드립·비할인 잡글을 정리합니다.
 - 원본 구매 링크(`original_url`): arca·딜바다(관련링크)·빠삭·클리앙(구매링크) 상세 페이지의 구매 링크를 저장하되, 화이트리스트에 없는 링크는 `""`로 비우며 **`original_url`이 비면 최종 결과에서 제외**합니다. **검증된 쇼핑몰·공식 브랜드·플랫폼 화이트리스트**(`ORIGINAL_URL_WHITELIST` — coupang·gmarket·auction·11st·lotteon·ssg·emart.ssg·naver·smartstore.naver·brand.naver·shopping.naver·kakao·shopping.toss.im·toss.shopping·aliexpress·amazon·steampowered·cjthemarket·e-himart·hmall·kurly·oliveyoung·musinsa·ohou·yes24·kyobobook·ypbooks·wconcept·pulmuone·iherb·lotteimall·nsmall·gongyoungshop·wingeat·lenovo·samsung·lge·apple·mcdonalds·kfc·fanatical·humblebundle·epicgames·nintendo·playstation·klook·agoda·yanolja·myrealtrip·kkday·shein·qoo10 및 제휴 변환 `link.coupang.com`·`click.linkprice.com` 등) 호스트일 때만 채웁니다. 상대경로·경고 페이지·비-http 링크, 단축 URL(bit.ly·me2.do·tinyurl.com·t.co·naver.me 등), 낯선 개인 도메인, 블랙리스트(`ORIGINAL_URL_BLACKLIST` — point.pay.naver.com, blog/cafe/flight/shoppinglive.naver.com, rpp.gmarket.co.kr, tv.apple.com 등 화이트리스트 도메인 하위의 비상품 페이지), `event.*`·`promotion.*` 이벤트 전용 호스트 라벨(`ORIGINAL_URL_EVENT_LABELS`), 홈 경로(`/`), 기획전·카테고리·로그인 게이트 경로(`/display/shop/`·`/category/`·`/member/gate/`)와 `exhib=` 파라미터는 `original_url = ""`로 비워 사용자가 원문 커뮤니티 글(`url`)과 댓글 검증을 거쳐 판단하게 합니다. 기존 `data/hotdeals.json`도 같은 기준으로 일괄 정리합니다.
-- 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다/빠삭 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트.
+- 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다/빠삭 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트. `솜사탕축`처럼 기계식 키보드 스위치 명칭은 식품 키워드로 보지 않고, 키보드·모니터·컴퓨터 같은 전자기기 명사가 있으면 식품 키워드에 우선합니다.
+- 제목 거르기(`JUNK_DEAL_PAT`) 보강: `업데이트 예정` 같은 미완성/임시 제목, 출시 전 차세대 아이폰(18·19) 허구·노이즈 글, 출석체크·리퍼럴/추천인 유도, 민감 개인정보 요구 글도 제외합니다.
 - 썸네일: 각 소스의 고화질 썸네일을 받아 상단 정사각 크롭 → 300×300 JPEG(품질 82)로 `data/img/<deal_id>.jpg`에 저장하고, 더 이상 쓰지 않는 이미지는 정리합니다.
 - 제휴 링크: `data/affiliate_links.json`에 `{"{original_url}": "{affiliate_url}"}` 형식으로 적어 두면 프론트에서 해당 딜의 링크를 자동으로 교체합니다(원본 URL은 그대로 보존). 링크프라이스 오픈 API(`a_id=A100712541`)로 승인 몰(gmarket·auction·lotteon·ssg·e-himart·hmall·cjthemarket·yes24·kyobobook·wconcept·toss.shopping·pulmuone·iherb·lotteimall·nsmall·gongyoungshop·wingeat·lenovo·ypbooks·halfclub·clubclio·shokz·marshall·fanatical·klook·agoda·yanolja·kkday·myrealtrip·socar·soomgo·kr.shein 등, 승인 대기 11st·kurly·aliexpress 포함)의 `original_url`을 자동 변환해 병합합니다. `result == 'S'`인 정상 URL만 저장하고, 기존 수동 매핑(쿠팡 파트너스 49건 등)은 덮어쓰지 않습니다.
 
@@ -168,7 +179,7 @@ gh run list --workflow update-events.yml -R amelikano/ssal
 ### 1) Cloudflare Pages (현재 배포 방식)
 
 - 프로젝트: `todayssal` → <https://todayssal.pages.dev/> (Direct Upload 프로젝트, `production_branch=main`)
-- 공개 파일(`index.html`, `guide.html`, `privacy.html`, `assets/*`, `data/events.json`, `data/hotdeals.json`, `data/affiliate_links.json`, `data/img/*`, `robots.txt`, `sitemap.xml`)만 골라 Cloudflare Pages API로 배포한다. README·scripts 등 저장소 파일은 배포에서 자동 제외된다.
+- 공개 파일(`index.html`, `guide.html`, `privacy.html`, `manifest.json`, `assets/*`, `data/events.json`, `data/hotdeals.json`, `data/affiliate_links.json`, `data/img/*`, `robots.txt`, `sitemap.xml`)만 골라 Cloudflare Pages API로 배포한다. README·scripts 등 저장소 파일은 배포에서 자동 제외된다.
 
 ```bash
 cd work/ssalmeok-web

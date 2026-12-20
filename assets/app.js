@@ -7,6 +7,9 @@
 
   var STORAGE_DONE = 'ssalmeok:done:v1';
   var STORAGE_SNAP = 'ssalmeok:checked-meta:v1';
+  var STORAGE_SEEN = 'ssalmeok:seen-ids:v1';
+  var STORAGE_VISIT = 'ssalmeok:last-visit:v1';
+  var SITE_URL = 'https://todayssal.pages.dev/';
   var MINE_GRACE_DAYS = 3;
   var PREVIEW_STEP = 60;
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -26,13 +29,49 @@
   var ARROW_RIGHT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
   var ARROW_NE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var SHARE_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7l7.2-4.2M8.4 13.3l7.2 4.2"/></svg>';
+  var CAL_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+  var DL_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+  // 이미지가 없는 핫딜 카드의 카테고리 플레이스홀더 아이콘
+  var CAT_ICON = {
+    digital: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"/><path d="M17 9h2a3 3 0 0 1 0 6h-2"/><path d="M8 3v2M12 3v2"/></svg>',
+    living: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>',
+    fashion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-8-8V4h8l8 8z"/><circle cx="8" cy="8" r="1.4"/></svg>',
+    won100: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+    overseas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg>'
+  };
 
   // ── 날짜 유틸 ──────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
   var params = new URLSearchParams(location.search);
   function pad2(n) { return String(n).padStart(2, '0'); }
-  function localISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  var TODAY = /^\d{4}-\d{2}-\d{2}$/.test(params.get('today') || '') ? params.get('today') : localISO(new Date());
+  // 날짜·시각은 기기 타임존과 무관하게 항상 Asia/Seoul(KST, UTC+9) 기준으로 계산한다.
+  var KST_OFFSET_MS = 9 * 3600000;
+  function kstParts(d) {
+    var t = new Date((d ? d.getTime() : Date.now()) + KST_OFFSET_MS);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hh: t.getUTCHours(), mm: t.getUTCMinutes() };
+  }
+  function kstISO(d) {
+    var p = kstParts(d);
+    return p.y + '-' + pad2(p.m) + '-' + pad2(p.d);
+  }
+  var REAL_TODAY = kstISO(new Date());
+  var TODAY = /^\d{4}-\d{2}-\d{2}$/.test(params.get('today') || '') ? params.get('today') : REAL_TODAY;
+  // 테스트·검증용 시각 고정(?now=HH:MM). 평소에는 KST 기준 현재 시각을 쓴다.
+  var NOW_OVERRIDE = /^([01]\d|2[0-3]):[0-5]\d$/.test(params.get('now') || '') ? params.get('now') : '';
+  function currentHHMM() {
+    if (NOW_OVERRIDE) return NOW_OVERRIDE;
+    var p = kstParts(new Date());
+    return pad2(p.hh) + ':' + pad2(p.mm);
+  }
+  // 당일 이벤트의 마감 시각(ev.time)이 이미 지났는지. 고정 날짜(?today=)로 과거 데이터를 볼 때는 시각 비교를 건너뛴다.
+  function isExpiredToday(ev) {
+    if (!ev || ev.deadline !== TODAY) return false;
+    if (TODAY !== REAL_TODAY && !NOW_OVERRIDE) return false;
+    if (!ev.time) return false;
+    return ev.time < currentHHMM();
+  }
 
   function toUTC(iso) {
     var p = String(iso).split('-').map(Number);
@@ -130,15 +169,25 @@
     events: [],
     byId: {},
     meta: null,
-    ef: 'all',          // all | mine | nologin | quick | sns | big
+    ef: 'all',          // all | mine | new | nologin | quick | sns | big
     hideDone: false,
     date: 'all',
     query: '',
     limit: PREVIEW_STEP,
     done: loadDone(),
     snaps: loadSnaps(),
+    openAnswers: new Set(),
+    newIds: new Set(),
+    prevSeen: null,
     tab: 'events'
   };
+  (function loadVisitMeta() {
+    try {
+      var raw = localStorage.getItem(STORAGE_SEEN);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) state.prevSeen = new Set(parsed.filter(function (x) { return typeof x === 'string'; }));
+    } catch (e) { state.prevSeen = null; }
+  })();
 
   function isDone(id) { return state.done.has(id); }
 
@@ -159,6 +208,7 @@
       answer: raw.answer ? String(raw.answer) : '',
       url: raw.url ? String(raw.url) : '',
       category: raw.category ? String(raw.category) : 'event',
+      firstSeen: raw.firstSeen ? String(raw.firstSeen) : (raw.first_seen ? String(raw.first_seen) : ''),
       categoryLabel: raw.categoryLabel || CATEGORY_LABEL[raw.category] || '이벤트'
     };
   }
@@ -167,10 +217,31 @@
     return {
       id: ev.id, title: ev.title, org: ev.org, prize: ev.prize, deadline: ev.deadline, time: ev.time,
       announce: ev.announce, noLogin: ev.noLogin, sns: ev.sns, quick: ev.quick, highValue: ev.highValue,
-      answer: ev.answer, url: ev.url, category: ev.category, categoryLabel: ev.categoryLabel,
+      answer: ev.answer, url: ev.url, category: ev.category, firstSeen: ev.firstSeen || '',
+      categoryLabel: ev.categoryLabel,
       savedAt: new Date().toISOString()
     };
   }
+
+  // 새 이벤트(NEW): 오늘 수집된 신규분(first_seen === TODAY) 또는 재방문자의 이전 방문 이후 새로 보이는 ID.
+  // 첫 방문자에게 전체 목록이 NEW로 도배되지 않도록 직전 방문 스냅숏이 있을 때만 seen 비교를 쓴다.
+  function computeNewFlags() {
+    var live = activeEvents();
+    var hasPrev = !!(state.prevSeen && state.prevSeen.size);
+    var set = new Set();
+    live.forEach(function (ev) {
+      if (ev.firstSeen && ev.firstSeen === TODAY) set.add(ev.id);
+      else if (hasPrev && !state.prevSeen.has(ev.id)) set.add(ev.id);
+    });
+    state.newIds = set;
+    try {
+      var ids = live.map(function (ev) { return ev.id; });
+      localStorage.setItem(STORAGE_SEEN, JSON.stringify(ids.slice(0, 1500)));
+      localStorage.setItem(STORAGE_VISIT, new Date().toISOString());
+    } catch (e) { /* 저장소를 쓸 수 없으면 다음 방문에도 first_seen 기준으로만 표시 */ }
+  }
+  function isNew(ev) { return state.newIds.has(ev.id); }
+  function isOpenToday(ev) { return ev.deadline > TODAY || (ev.deadline === TODAY && !isExpiredToday(ev)); }
 
   // 마감이 지나 데이터에서 빠진 이벤트도 '발표일 + 3일'(발표일이 없으면 마감일 + 3일)까지는 보관한다.
   function mineAlive(ev) {
@@ -228,6 +299,10 @@
       out.push(ev);
     });
     out.sort(function (a, b) {
+      // 발표일이 지난 응모는 '발표 확인' 섹션으로 묶어 뒤로 보낸다.
+      var pa = (a.announce && dayDiff(a.announce) < 0) ? 1 : 0;
+      var pb = (b.announce && dayDiff(b.announce) < 0) ? 1 : 0;
+      if (pa !== pb) return pa - pb;
       var aa = a.announce || '9999-99-99';
       var bb = b.announce || '9999-99-99';
       if (aa !== bb) return aa < bb ? -1 : 1;
@@ -239,6 +314,10 @@
 
   function compareByDeadline(a, b) {
     if (a.deadline !== b.deadline) return a.deadline < b.deadline ? -1 : 1;
+    // 같은 날 안에서 오늘 마감 시각이 지난 이벤트는 뒤로 내린다.
+    var ea = isExpiredToday(a) ? 1 : 0;
+    var eb = isExpiredToday(b) ? 1 : 0;
+    if (ea !== eb) return ea - eb;
     var ta = a.time || '23:59';
     var tb = b.time || '23:59';
     if (ta !== tb) return ta < tb ? -1 : 1;
@@ -246,25 +325,57 @@
     return a.title.localeCompare(b.title, 'ko');
   }
 
+  // 검색: 띄어쓰기 무시 + 한글 초성(예: ㅅㅌㅂㅅ → 스타벅스)
+  var CHOSUNG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  function compactSearch(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function toChosung(s) {
+    var raw = String(s == null ? '' : s).toLowerCase();
+    var out = '';
+    for (var i = 0; i < raw.length; i++) {
+      var code = raw.charCodeAt(i);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+      else if (!/\s/.test(raw.charAt(i))) out += raw.charAt(i);
+    }
+    return out;
+  }
+  function searchIndex(parts) {
+    var raw = parts.join(' ').toLowerCase();
+    return { norm: raw.replace(/\s+/g, ''), cho: toChosung(raw) };
+  }
+  function searchQueryOf(q) {
+    var qn = compactSearch(q);
+    if (!qn) return null;
+    return { norm: qn, jamoOnly: /^[ㄱ-ㅎㅏ-ㅣ]+$/.test(qn) };
+  }
+  function matchesSearch(idx, q) {
+    if (!q) return true;
+    if (idx.norm.indexOf(q.norm) !== -1) return true;
+    if (q.jamoOnly && idx.cho.indexOf(q.norm) !== -1) return true;
+    return false;
+  }
+  function eventSearchIndex(ev) {
+    return searchIndex([ev.title, ev.org, ev.prize, ev.answer, ev.categoryLabel]);
+  }
   function haystackOf(ev) {
     return [ev.title, ev.org, ev.prize, ev.answer, ev.categoryLabel].join(' ').toLowerCase();
   }
 
   function filteredEvents() {
-    var q = state.query.trim().toLowerCase();
+    var q = searchQueryOf(state.query);
     if (state.ef === 'mine') {
       var mine = mineList();
       if (!q) return mine;
-      return mine.filter(function (ev) { return haystackOf(ev).indexOf(q) !== -1; });
+      return mine.filter(function (ev) { return matchesSearch(eventSearchIndex(ev), q); });
     }
     return activeEvents().filter(function (ev) {
       if (state.date !== 'all' && ev.deadline !== state.date) return false;
+      if (state.ef === 'new' && !isNew(ev)) return false;
       if (state.ef === 'nologin' && !ev.noLogin) return false;
       if (state.ef === 'quick' && !ev.quick) return false;
       if (state.ef === 'sns' && !ev.sns) return false;
       if (state.ef === 'big' && !ev.highValue) return false;
-      if (state.hideDone && isDone(ev.id)) return false;
-      if (q && haystackOf(ev).indexOf(q) === -1) return false;
+      if (state.hideDone && (isDone(ev.id) || isExpiredToday(ev))) return false;
+      if (q && !matchesSearch(eventSearchIndex(ev), q)) return false;
       return true;
     }).sort(compareByDeadline);
   }
@@ -274,8 +385,9 @@
     var active = activeEvents();
     var total = active.length;
     var doneCount = active.filter(function (e) { return isDone(e.id); }).length;
-    var remain = total - doneCount;
-    var todayOpen = active.filter(function (e) { return e.deadline === TODAY && !isDone(e.id); }).length;
+    var remain = active.filter(function (e) { return !isDone(e.id) && !isExpiredToday(e); }).length;
+    var todayOpen = active.filter(function (e) { return e.deadline === TODAY && !isExpiredToday(e) && !isDone(e.id); }).length;
+    var todayNew = active.filter(function (e) { return e.firstSeen === TODAY; }).length;
     var pct = total ? Math.round((doneCount / total) * 100) : 0;
     $('ev-remain').textContent = remain;
     $('ev-stat').textContent = doneCount + ' / ' + total;
@@ -283,6 +395,8 @@
     var bar = $('ev-bar-fill').parentElement;
     if (bar && bar.setAttribute) bar.setAttribute('aria-valuenow', String(pct));
     $('ev-today').textContent = todayOpen;
+    var elNewToday = $('ev-new-today');
+    if (elNewToday) elNewToday.textContent = todayNew;
     $('tab-events-n').textContent = remain;
   }
 
@@ -314,6 +428,21 @@
     });
     strip.innerHTML = html;
     strip.classList.toggle('hidden', state.ef === 'mine');
+    var wrap = $('ev-dates-wrap');
+    if (wrap) wrap.classList.toggle('hidden', state.ef === 'mine');
+    updateDateStripHint();
+  }
+
+  // 날짜 가로 스트립 좌우 스크롤 가능 여부를 그라데이션 페이드 힌트에 반영한다.
+  function updateDateStripHint() {
+    var strip = $('ev-dates');
+    var wrap = $('ev-dates-wrap');
+    if (!strip || !wrap) return;
+    var max = strip.scrollWidth - strip.clientWidth;
+    var left = strip.scrollLeft > 2;
+    var right = max > 2 && strip.scrollLeft < max - 2;
+    wrap.classList.toggle('can-left', left);
+    wrap.classList.toggle('can-right', right);
   }
 
   function showEvEmpty(title, sub, actionHtml) {
@@ -324,13 +453,162 @@
     box.classList.remove('hidden');
   }
 
+  // ── 공유 · 복사 · 캘린더(.ics / Google) ─────────────────────
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('copy failed');
+      return true;
+    } catch (e) {
+      showToast('복사에 실패했어요. 길게 눌러 복사해 주세요.');
+      return false;
+    }
+  }
+  function doShare(payload, copyTextValue, meta) {
+    var finishCopy = function () {
+      copyText(copyTextValue).then(function (ok) {
+        showToast(ok === false ? '복사에 실패했어요' : '복사됨');
+        track('share_click', Object.assign({ method: 'copy' }, meta || {}));
+      });
+    };
+    if (navigator.share) {
+      try {
+        navigator.share(payload).then(function () {
+          track('share_click', Object.assign({ method: 'native' }, meta || {}));
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          finishCopy();
+        });
+        return;
+      } catch (e) { /* 아래 복사로 폴백 */ }
+    }
+    finishCopy();
+  }
+  function eventShareText(ev) {
+    var bits = [];
+    if (ev.org) bits.push(ev.org);
+    if (ev.prize) bits.push(ev.prize);
+    bits.push('마감 ' + ev.deadline + (ev.time ? ' ' + ev.time : ''));
+    var lines = ['[쌀먹 캘린더] ' + ev.title, bits.join(' · ')];
+    var url = safeUrl(ev.url);
+    if (url) lines.push('응모: ' + url);
+    lines.push(SITE_URL);
+    return { title: ev.title, text: lines.join('\n'), url: SITE_URL };
+  }
+  function shareEvent(id) {
+    var ev = state.byId[id] || (state.snaps[id] ? normalizeEvent(state.snaps[id]) : null);
+    if (!ev) return;
+    var payload = eventShareText(ev);
+    doShare(payload, payload.text, { content_type: 'event', item_id: id });
+  }
+  function dealShareText(d) {
+    var bits = [];
+    if (d.store) bits.push(d.store);
+    if (d.priceText) bits.push(d.priceText + (d.discountRate ? ' (' + d.discountRate + '% 할인)' : ''));
+    if (d.shipping) bits.push(d.shipping);
+    var lines = ['[오늘의 핫딜] ' + d.title, bits.join(' · ')];
+    // 대가성 고지 원칙: 공유에는 제휴 링크가 아닌 원문/상품 원본 링크만 담는다.
+    var orig = d.originalUrl || d.url;
+    if (orig) lines.push(orig);
+    lines.push(SITE_URL + '#deals');
+    return { title: d.title, text: lines.join('\n'), url: SITE_URL + '#deals' };
+  }
+  function shareDeal(id) {
+    var d = dlState.byId[id];
+    if (!d) return;
+    var payload = dealShareText(d);
+    doShare(payload, payload.text, { content_type: 'deal', item_id: id });
+  }
+  function compactDate(iso) { return String(iso || '').replace(/-/g, ''); }
+  function calDetails(ev) {
+    var bits = [];
+    if (ev.org) bits.push(ev.org);
+    if (ev.prize) bits.push(ev.prize);
+    var lines = [bits.join(' · ')];
+    var url = safeUrl(ev.url);
+    if (url) lines.push('응모 페이지: ' + url);
+    lines.push('쌀먹 캘린더: ' + SITE_URL);
+    return lines.join('\n');
+  }
+  function gcalUrl(ev) {
+    var start = compactDate(ev.announce);
+    var end = compactDate(addDaysISO(ev.announce, 1));
+    var text = '당첨 발표 — ' + ev.title;
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(text)
+      + '&dates=' + start + '/' + end
+      + '&details=' + encodeURIComponent(calDetails(ev))
+      + (ev.org ? '&location=' + encodeURIComponent(ev.org) : '');
+  }
+  function icsEscape(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function downloadEventIcs(id) {
+    var ev = state.byId[id] || (state.snaps[id] ? normalizeEvent(state.snaps[id]) : null);
+    if (!ev || !ev.announce) return;
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//쌀먹 캘린더//todayssal//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + ev.id + '@todayssal.pages.dev',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + compactDate(ev.announce),
+      'DTEND;VALUE=DATE:' + compactDate(addDaysISO(ev.announce, 1)),
+      'SUMMARY:' + icsEscape('당첨 발표 — ' + ev.title),
+      'DESCRIPTION:' + icsEscape(calDetails(ev)),
+      'URL:' + (safeUrl(ev.url) || SITE_URL),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('쌀먹 캘린더 당첨 발표일'), 'TRIGGER:PT9H', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    try {
+      var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+      var a = document.createElement('a');
+      var objUrl = URL.createObjectURL(blob);
+      a.href = objUrl;
+      a.download = 'ssalmeok-announce-' + ev.id + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1500);
+      track('calendar_add', { type: 'ics', event_id: ev.id });
+      showToast('캘린더 파일(.ics)을 저장했어요');
+    } catch (e) {
+      showToast('캘린더 파일을 만들지 못했어요');
+    }
+  }
+
   function evRowHtml(ev) {
     var done = isDone(ev.id);
     var diff = dayDiff(ev.deadline);
-    var past = diff < 0;
-    var urgent = diff === 0;
+    var expiredToday = ev.deadline === TODAY && isExpiredToday(ev);
+    var past = diff < 0 || expiredToday;
+    var urgent = diff === 0 && !expiredToday;
     var deadlineLabel;
-    if (past) deadlineLabel = fmtShort(ev.deadline) + ' 마감됨';
+    if (diff < 0) deadlineLabel = fmtShort(ev.deadline) + ' 마감됨';
+    else if (expiredToday) deadlineLabel = '오늘 마감됨';
     else if (diff === 0) deadlineLabel = '오늘 마감';
     else if (diff === 1) deadlineLabel = '내일 마감';
     else deadlineLabel = fmtShort(ev.deadline) + ' 마감';
@@ -341,10 +619,10 @@
       var aShort = fmtShort(ev.announce);
       if (state.ef === 'mine') {
         var at;
-        if (ad === 0) at = '발표 오늘';
-        else if (ad > 0) at = '발표 ' + aShort + ' · D-' + ad;
-        else at = '발표 ' + aShort + ' · D+' + (-ad);
-        annHtml = '<span class="ev-tag ev-ann' + (ad === 0 ? ' today' : '') + '">' + esc(at) + '</span>';
+        if (ad < 0) at = '발표 확인 · ' + aShort;
+        else if (ad === 0) at = '발표 오늘';
+        else at = '발표 ' + aShort + ' · D-' + ad;
+        annHtml = '<span class="ev-tag ev-ann' + (ad === 0 ? ' today' : '') + (ad < 0 ? ' past' : '') + '">' + esc(at) + '</span>';
       } else {
         annHtml = '<span class="ev-tag ev-ann' + (ad === 0 ? ' today' : '') + '">발표 ' + esc(aShort) + '</span>';
       }
@@ -353,6 +631,7 @@
     }
 
     var meta = '';
+    if (isNew(ev) && state.ef !== 'mine') meta += '<span class="ev-tag ev-new">NEW</span>';
     var deadlineHtml = '<span class="' + (urgent ? 'urgent' : '') + '">' + esc(deadlineLabel) + '</span>';
     if (state.ef === 'mine') meta += annHtml + '<span class="sep-dot">·</span>' + deadlineHtml;
     else meta += deadlineHtml + '<span class="sep-dot">·</span>';
@@ -369,20 +648,32 @@
 
     var url = safeUrl(ev.url) || '#';
     var idAttr = esc(ev.id);
-    var ansHtml = '';
+    var ansOpen = !!ev.answer && state.openAnswers.has(ev.id);
+    var actions = '';
     if (ev.answer) {
-      ansHtml = '<div class="ev-ans-wrap">'
-        + '<button type="button" class="ev-ans-btn" data-ans="' + idAttr + '" aria-expanded="false">정답 보기</button>'
-        + '<div class="ev-ans" id="ans-' + idAttr + '">' + linkify(ev.answer) + '</div>'
+      actions += '<button type="button" class="ev-ans-btn" data-ans="' + idAttr + '" aria-expanded="' + ansOpen + '" aria-controls="ans-' + idAttr + '">' + (ansOpen ? '정답 닫기' : '정답 보기') + '</button>';
+    }
+    actions += '<button type="button" class="ev-share-btn icon-btn" data-share-event="' + idAttr + '" aria-label="이벤트 공유: ' + esc(ev.title) + '" title="공유">' + SHARE_SVG + '</button>';
+    var calHtml = '';
+    if (state.ef === 'mine' && ev.announce && dayDiff(ev.announce) >= 0) {
+      calHtml = '<div class="ev-cal">'
+        + '<a class="ev-cal-btn" href="' + esc(gcalUrl(ev)) + '" target="_blank" rel="noopener noreferrer" data-cal="gcal" data-id="' + idAttr + '">' + CAL_SVG + '구글 캘린더</a>'
+        + '<button type="button" class="ev-cal-btn" data-ics="' + idAttr + '">' + DL_SVG + '.ics 저장</button>'
         + '</div>';
     }
-    return '<div class="ev-row' + (done ? ' done' : '') + (past ? ' past' : '') + '" data-row="' + idAttr + '">'
+    var ansBox = '';
+    if (ev.answer) {
+      ansBox = '<div class="ev-ans' + (ansOpen ? ' open' : '') + '" id="ans-' + idAttr + '">' + linkify(ev.answer) + '</div>';
+    }
+    return '<div class="ev-row' + (done ? ' done' : '') + (past ? ' past' : '') + (expiredToday ? ' expired-today' : '') + '" data-row="' + idAttr + '">'
       + '<button type="button" class="ev-check" data-check="' + idAttr + '" role="checkbox" aria-checked="' + done + '" aria-label="응모 완료 체크: ' + esc(ev.title) + '">' + CHECK_SVG + '</button>'
       + '<div class="ev-main">'
       + '<div class="ev-meta">' + meta + '</div>'
       + '<a class="ev-title" href="' + url + '" target="_blank" rel="noopener noreferrer" data-out="event" data-id="' + idAttr + '">' + esc(ev.title) + '</a>'
       + '<div class="ev-prize">' + (ev.org ? '<span class="ev-org">' + esc(ev.org) + '</span> · ' : '') + esc(ev.prize) + '</div>'
-      + ansHtml
+      + calHtml
+      + '<div class="ev-actions">' + actions + '</div>'
+      + ansBox
       + '</div>'
       + '<a class="ev-go" href="' + url + '" target="_blank" rel="noopener noreferrer" data-out="event" data-id="' + idAttr + '" aria-label="응모하기: ' + esc(ev.title) + '">' + ARROW_NE + '</a>'
       + '</div>';
@@ -411,6 +702,8 @@
         } else {
           showEvEmpty('아직 응모 체크한 이벤트가 없습니다', '이벤트 왼쪽 동그라미를 눌러 완료 체크하면 발표일 순으로 여기에 모아 보여 드려요.', '');
         }
+      } else if (state.ef === 'new') {
+        showEvEmpty('새로 올라온 이벤트가 없습니다', '새 이벤트가 추가되면 여기에 먼저 표시됩니다.', '<button type="button" class="mini-btn primary" data-ev-reset>전체 보기</button>');
       } else {
         showEvEmpty('조건에 맞는 이벤트가 없습니다', '다른 날짜나 필터로 찾아보세요.', '<button type="button" class="mini-btn primary" data-ev-reset>필터 초기화</button>');
       }
@@ -418,7 +711,15 @@
     }
     emptyBox.classList.add('hidden');
     var shown = list.slice(0, state.limit);
-    var html = shown.map(evRowHtml).join('');
+    var html = '';
+    var sepInserted = false;
+    shown.forEach(function (ev) {
+      if (state.ef === 'mine' && !sepInserted && ev.announce && dayDiff(ev.announce) < 0) {
+        html += '<div class="ev-section-sep"><span class="ess-title">발표 확인</span><span class="ess-sub">발표일이 지난 응모입니다 · 체크를 해제하면 정리됩니다</span></div>';
+        sepInserted = true;
+      }
+      html += evRowHtml(ev);
+    });
     if (list.length > shown.length) {
       html += '<button type="button" class="more-btn" data-more-events>남은 ' + (list.length - shown.length) + '건 더 보기</button>';
     }
@@ -426,11 +727,16 @@
   }
 
   function syncFilterUI() {
+    var isMine = state.ef === 'mine';
     Array.prototype.forEach.call(document.querySelectorAll('#ev-filters .seg-btn'), function (btn) {
       var f = btn.getAttribute('data-ef');
       if (f === 'hideDone') {
-        btn.classList.toggle('active', state.hideDone);
-        btn.setAttribute('aria-pressed', String(state.hideDone));
+        // '내 응모·발표일' 뷰에서는 완료(응모한) 이벤트만 보여 주므로 완료 숨기기를 비활성화한다.
+        btn.disabled = isMine;
+        btn.setAttribute('aria-disabled', String(isMine));
+        btn.classList.toggle('is-disabled', isMine);
+        btn.classList.toggle('active', state.hideDone && !isMine);
+        btn.setAttribute('aria-pressed', String(state.hideDone && !isMine));
         return;
       }
       var on = f === state.ef;
@@ -480,6 +786,7 @@
   // ── 상태 · 렌더링: 오늘의 핫딜 ────────────────────────────
   var dlState = {
     loaded: false,
+    loading: false,
     error: '',
     deals: [],
     byId: {},
@@ -488,6 +795,8 @@
     affIndex: {},
     activeCat: 'all',
     query: '',
+    sort: 'score',      // score | discount | price | recent
+    freeOnly: false,
     limit: PREVIEW_STEP
   };
 
@@ -505,15 +814,19 @@
     living: ['휴지', '화장지', '물티슈', '세제', '샴푸', '치약', '수건', '기저귀', '분유', '유모차', '장난감', '레고', '텀블러', '주방', '냄비', '프라이팬', '수납', '정리함', '마스크', '반려동물', '사료', '캠핑', '텐트', '생활용품'],
     fashion: ['의류', '자켓', '재킷', '후드', '티셔츠', '맨투맨', '셔츠', '니트', '패딩', '다운', '바지', '청바지', '원피스', '신발', '운동화', '스니커즈', '가방', '백팩', '지갑', '시계', '모자', '양말', '무신사', '화장품', '뷰티', '토너', '세럼', '앰플', '크림', '립스틱', '쿠션', '선크림', '향수', '올리브영']
   };
+  var JS_SWITCH_RE = /(?:솜사탕|사탕|초코|초콜릿|딸기|바나나|우유|레몬|체리|복숭아|블루베리|포도|망고|사과|메론|수박|아이스크림|밀크|카라멜|바닐라|요거트|커스터드|치즈|허니|꿀|민트|복분자|라즈베리|코코넛|아몬드|피치|자몽|오렌지|청포도|샤인머스캣)\s*축(?![가-힣])/gi;
+  var JS_DIGITAL_STRONG = /(키보드|키캡|마우스|모니터|노트북|컴퓨터|본체|그래픽카드|메인보드|\bcpu\b|\bram\b|\bssd\b|\bhdd\b|공유기|라우터|스피커|사운드바|이어폰|헤드폰|헤드셋|충전기|보조배터리|태블릿|스마트폰|핸드폰|스마트워치|스마트\s*워치|웹캠|마이크|프린터|스캐너|프로젝터|빔프로젝터|\btv\b|텔레비전|냉장고|세탁기|건조기|에어컨|청소기|공기청정기|전자레인지|전자렌지|밥솥|커피머신|에어프라이어|인덕션|제습기|가습기|선풍기|플레이스테이션|플스|닌텐도|스팀\s*덱)/i;
   function classifyDealJS(d) {
     var text = (d.store || '') + ' ' + (d.title || '');
     var low = text.toLowerCase();
     if (d.feed === 'deal_oversea' || JS_OVERSEAS.test(d.store || '') || JS_OVERSEAS.test(d.title || '')) return 'overseas';
     if (d.price != null && d.price <= 2000) return 'won100';
+    var kwLow = low.replace(JS_SWITCH_RE, ' ');
     var best = '', bestScore = 0;
     Object.keys(JS_KW).forEach(function (cat) {
       var s = 0;
-      JS_KW[cat].forEach(function (w) { if (low.indexOf(w.toLowerCase()) !== -1) s += 1; });
+      JS_KW[cat].forEach(function (w) { if (kwLow.indexOf(w.toLowerCase()) !== -1) s += 1; });
+      if (cat === 'digital' && JS_DIGITAL_STRONG.test(d.title || '')) s += 1;
       if (s > bestScore) { best = cat; bestScore = s; }
     });
     return best || 'living';
@@ -560,6 +873,7 @@
       originalPrice: originalPrice,
       originalPriceText: originalPrice ? fmtWon(originalPrice) : '',
       shipping: raw.shipping ? String(raw.shipping) : '',
+      freeShip: /무료|무배/.test(String(raw.shipping || '')),
       image: imgPath,
       source: raw.source ? String(raw.source) : '',
       sourceLabel: raw.source_label || SOURCE_LABEL[raw.source] || '핫딜',
@@ -622,10 +936,19 @@
     html += '</span>';
     return html;
   }
+  function mediaFallbackHtml(d) {
+    var icon = CAT_ICON[d.cat] || CAT_ICON.living;
+    var label = d.store || CAT_LABEL[d.cat] || '핫딜';
+    return '<span class="media-fallback" aria-hidden="true"><span class="mf-icon">' + icon + '</span><span class="mf-label">' + esc(label) + '</span></span>';
+  }
+  function dealShareBtnHtml(d) {
+    return '<button type="button" class="share-btn deal-share" data-share-deal="' + esc(d.id) + '" aria-label="핫딜 공유: ' + esc(d.title) + '">' + SHARE_SVG + '</button>';
+  }
   function featureHTML(d) {
     var badge = dealBadge(d);
     var img = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" width="640" height="640" decoding="async" onerror="this.parentNode.classList.add(\'img-missing\');this.remove();">' : '';
-    return '<a class="feature-card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
+    return '<div class="feature-shell">'
+      + '<a class="feature-card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
       + '<div class="f-copy">'
       + '<div class="f-kick">오늘의 베스트 딜</div>'
       + '<h2 class="f-title">' + esc(d.title) + '</h2>'
@@ -639,18 +962,21 @@
       + '</div>'
       + '<div class="feature-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
-      + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
+      + mediaFallbackHtml(d)
       + '</div>'
-      + '</a>';
+      + '</a>'
+      + dealShareBtnHtml(d)
+      + '</div>';
   }
 
   function cardHTML(d) {
     var badge = dealBadge(d);
     var img = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" width="300" height="300" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'img-missing\');this.remove();">' : '';
-    return '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
+    return '<div class="card-shell">'
+      + '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
       + '<div class="card-media' + (d.image ? '' : ' img-missing') + '">' + img
       + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
-      + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
+      + mediaFallbackHtml(d)
       + '</div>'
       + '<div class="card-body">'
       + '<div class="card-meta"><span class="store">' + esc(d.store) + '</span>'
@@ -661,7 +987,9 @@
       + '<div class="card-price">' + priceInnerHTML(d, 'now') + '</div>'
       + '<div class="card-sub"><span class="src">' + esc(d.sourceLabel) + '</span><span class="time">' + esc(timeAgo(d.ageH)) + '</span></div>'
       + '</div>'
-      + '</a>';
+      + '</a>'
+      + dealShareBtnHtml(d)
+      + '</div>';
   }
 
   function showDlEmpty(title, sub, actionHtml) {
@@ -690,16 +1018,18 @@
       $('dl-count').textContent = '0';
       return;
     }
-    var q = dlState.query.trim().toLowerCase();
+    var q = searchQueryOf(dlState.query);
     var filtered = dlState.deals.filter(function (d) {
       if (dlState.activeCat !== 'all' && d.cat !== dlState.activeCat) return false;
+      if (dlState.freeOnly && !d.freeShip) return false;
       if (q) {
-        var hay = [d.title, d.store, d.sourceLabel, CAT_LABEL[d.cat] || '', d.priceText].join(' ').toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        var idx = searchIndex([d.title, d.store, d.sourceLabel, CAT_LABEL[d.cat] || '', d.priceText]);
+        if (!matchesSearch(idx, q)) return false;
       }
       return true;
     });
-    var showFeature = dlState.activeCat === 'all' && !q && filtered.length > 0;
+    filtered = sortDeals(filtered);
+    var showFeature = dlState.activeCat === 'all' && !q && !dlState.freeOnly && dlState.sort === 'score' && filtered.length > 0;
     feature.classList.toggle('hidden', !showFeature);
     var gridList = filtered;
     if (showFeature) {
@@ -717,11 +1047,60 @@
     }
     grid.innerHTML = gridHtml;
     if (!filtered.length) {
-      if (q) showDlEmpty('검색 결과가 없습니다', '다른 상품명이나 카테고리로 찾아보세요.', '');
-      else showDlEmpty((CAT_LABEL[dlState.activeCat] || '이 카테고리') + '에 아직 등록된 딜이 없습니다', '잠시 후 다시 확인해 주세요.', '');
+      var hasDealFilter = !!(q || dlState.activeCat !== 'all' || dlState.freeOnly || dlState.sort !== 'score');
+      var resetHtml = hasDealFilter ? '<button type="button" class="mini-btn primary" data-dl-reset>필터 초기화</button>' : '';
+      if (q) showDlEmpty('검색 결과가 없습니다', '다른 상품명이나 카테고리로 찾아보세요.', resetHtml);
+      else if (dlState.freeOnly) showDlEmpty('무료배송 핫딜이 없습니다', '무료배송 필터를 끄고 다시 확인해 주세요.', resetHtml);
+      else showDlEmpty((CAT_LABEL[dlState.activeCat] || '이 카테고리') + '에 아직 등록된 딜이 없습니다', '잠시 후 다시 확인해 주세요.', resetHtml);
     } else {
       $('dl-empty').classList.add('hidden');
     }
+  }
+
+  function resetDealsFilters() {
+    dlState.activeCat = 'all';
+    dlState.query = '';
+    dlState.sort = 'score';
+    dlState.freeOnly = false;
+    dlState.limit = PREVIEW_STEP;
+    var s = $('dl-search');
+    if (s) s.value = '';
+    var sel = $('dl-sort');
+    if (sel) sel.value = 'score';
+    var fb = $('dl-free');
+    if (fb) { fb.classList.remove('active'); fb.setAttribute('aria-pressed', 'false'); }
+    Array.prototype.forEach.call(document.querySelectorAll('#dl-cats .cat'), function (c) {
+      var on = c.getAttribute('data-cat') === 'all';
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-selected', String(on));
+    });
+    renderDeals();
+  }
+
+  // 핫딜 정렬: 기본(추천순=데이터 순서) · 할인율 높은순 · 가격 낮은순 · 최신순
+  function sortDeals(list) {
+    var arr = list.slice();
+    var mode = dlState.sort;
+    if (mode === 'score') return arr;
+    function num(v) { return (v == null || isNaN(v)) ? null : Number(v); }
+    arr.sort(function (a, b) {
+      var c = 0;
+      if (mode === 'discount') {
+        var da = num(a.discountRate), db = num(b.discountRate);
+        if (da !== db) { if (da === null) return 1; if (db === null) return -1; c = db - da; }
+      } else if (mode === 'price') {
+        var pa = num(a.price), pb = num(b.price);
+        if (pa !== pb) { if (pa === null) return 1; if (pb === null) return -1; c = pa - pb; }
+      } else if (mode === 'recent') {
+        var ta = Date.parse(a.postedAt) || 0, tb = Date.parse(b.postedAt) || 0;
+        if (ta !== tb) c = tb - ta;
+      }
+      if (c !== 0) return c;
+      var sa = Number(a.score) || 0, sb = Number(b.score) || 0;
+      if (sa !== sb) return sb - sa;
+      return String(a.id).localeCompare(String(b.id));
+    });
+    return arr;
   }
 
   // ── Masthead · footer 메타 ────────────────────────────────
@@ -737,8 +1116,17 @@
       if (!isNaN(t) && t > bestT) { bestT = t; best = s; }
     });
     var m = best ? best.match(/T(\d{2}:\d{2})/) : null;
+    var dstr = best ? best.slice(0, 10) : '';
     var upd = $('mast-updated');
-    if (upd) upd.textContent = m ? (m[1] + ' 갱신') : '매일 12:00 갱신';
+    if (upd) {
+      if (m) {
+        var when = (dstr && dstr !== TODAY) ? (fmtShort(dstr) + ' ' + m[1] + ' 갱신') : (m[1] + ' 갱신');
+        upd.textContent = when;
+        upd.title = '최근 데이터 갱신 시각 · 매일 12:00 자동 갱신 · 수시 업데이트';
+      } else {
+        upd.textContent = '매일 12:00 자동 갱신 · 수시 업데이트';
+      }
+    }
   }
 
   function renderFoot() {
@@ -747,7 +1135,7 @@
     var parts = [];
     if (state.loaded && !state.error) parts.push('무료 이벤트 ' + activeEvents().length + '건');
     if (dlState.loaded && !dlState.error) parts.push('오늘의 핫딜 ' + dlState.deals.length + '건');
-    parts.push('매일 12:00 자동 갱신');
+    parts.push('매일 12:00 자동 갱신 · 수시 업데이트');
     el.textContent = parts.join(' · ');
   }
 
@@ -776,8 +1164,10 @@
       }
     }
     if (opts.track && prev !== which) track('tab_switch', { tab: which, previous_tab: prev });
-    if (isDeals) renderDeals();
-    else { renderEventSummary(); renderEventList(); }
+    if (isDeals) {
+      if (!dlState.loading && !dlState.loaded) loadDeals();
+      renderDeals();
+    } else { renderEventSummary(); renderEventList(); }
   }
 
   // ── 데이터 로드 ───────────────────────────────────────────
@@ -800,6 +1190,7 @@
         pruneSnaps();
         refreshSnapsFromLive();
         state.loaded = true;
+        computeNewFlags();
         renderEventSummary();
         renderDateStrip();
         renderEventList();
@@ -820,6 +1211,8 @@
   }
 
   function loadDeals() {
+    if (dlState.loading) return;
+    dlState.loading = true;
     dlState.error = '';
     dlState.loaded = false;
     renderDeals();
@@ -846,6 +1239,7 @@
         dlState.deals = list.map(normalizeDeal).filter(Boolean);
         dlState.byId = {};
         dlState.deals.forEach(function (d) { dlState.byId[d.id] = d; });
+        dlState.loading = false;
         dlState.loaded = true;
         $('tab-deals-n').textContent = dlState.deals.length;
         renderDeals();
@@ -853,6 +1247,7 @@
         renderFoot();
       })
       .catch(function (err) {
+        dlState.loading = false;
         dlState.loaded = true;
         dlState.error = (err && err.message) ? err.message : String(err);
         dlState.deals = [];
@@ -870,12 +1265,15 @@
     window.addEventListener('hashchange', function () { setTab(tabFromHash(), {}); });
   }
 
+  var eventsSearchTimer = null;
+  var dealsSearchTimer = null;
   function bindEventsView() {
     $('ev-filters').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-ef]');
       if (!btn) return;
       var f = btn.getAttribute('data-ef');
       if (f === 'hideDone') {
+        if (state.ef === 'mine') return; // 내 응모·발표일 뷰에서는 비활성화
         state.hideDone = !state.hideDone;
         syncFilterUI();
         state.limit = PREVIEW_STEP;
@@ -902,11 +1300,16 @@
       renderEventList();
       track('date_select', { date: state.date });
     });
+    $('ev-dates').addEventListener('scroll', updateDateStripHint, { passive: true });
+    window.addEventListener('resize', updateDateStripHint);
 
     $('ev-search').addEventListener('input', function (e) {
       state.query = e.target.value || '';
-      state.limit = PREVIEW_STEP;
-      renderEventList();
+      if (eventsSearchTimer) clearTimeout(eventsSearchTimer);
+      eventsSearchTimer = setTimeout(function () {
+        state.limit = PREVIEW_STEP;
+        renderEventList();
+      }, 120);
     });
 
     $('ev-empty').addEventListener('click', function (e) {
@@ -915,6 +1318,22 @@
     });
 
     $('ev-grid').addEventListener('click', function (e) {
+      var icsBtn = e.target.closest('[data-ics]');
+      if (icsBtn) {
+        downloadEventIcs(icsBtn.getAttribute('data-ics'));
+        return;
+      }
+      var calLink = e.target.closest('a[data-cal]');
+      if (calLink) {
+        var calId = calLink.getAttribute('data-id');
+        track('calendar_add', { type: 'google', event_id: calId });
+        return; // 새 창으로 이동
+      }
+      var shareBtn = e.target.closest('[data-share-event]');
+      if (shareBtn) {
+        shareEvent(shareBtn.getAttribute('data-share-event'));
+        return;
+      }
       var out = e.target.closest('a[data-out="event"]');
       if (out) {
         var oid = out.getAttribute('data-id');
@@ -934,6 +1353,7 @@
         var box = $('ans-' + aid);
         if (box) {
           var open = box.classList.toggle('open');
+          if (open) state.openAnswers.add(aid); else state.openAnswers.delete(aid);
           ansBtn.textContent = open ? '정답 닫기' : '정답 보기';
           ansBtn.setAttribute('aria-expanded', String(open));
         }
@@ -976,15 +1396,41 @@
 
     $('dl-search').addEventListener('input', function (e) {
       dlState.query = e.target.value || '';
+      if (dealsSearchTimer) clearTimeout(dealsSearchTimer);
+      dealsSearchTimer = setTimeout(function () {
+        dlState.limit = PREVIEW_STEP;
+        renderDeals();
+      }, 120);
+    });
+
+    var sortSel = $('dl-sort');
+    if (sortSel) sortSel.addEventListener('change', function (e) {
+      dlState.sort = e.target.value || 'score';
       dlState.limit = PREVIEW_STEP;
       renderDeals();
+      track('deal_sort', { sort: dlState.sort });
+    });
+    var freeBtn = $('dl-free');
+    if (freeBtn) freeBtn.addEventListener('click', function () {
+      dlState.freeOnly = !dlState.freeOnly;
+      freeBtn.classList.toggle('active', dlState.freeOnly);
+      freeBtn.setAttribute('aria-pressed', String(dlState.freeOnly));
+      dlState.limit = PREVIEW_STEP;
+      renderDeals();
+      track('filter_click', { filter: 'free_shipping', active: dlState.freeOnly });
     });
 
     $('dl-empty').addEventListener('click', function (e) {
       if (e.target.closest('[data-dl-retry]')) loadDeals();
+      if (e.target.closest('[data-dl-reset]')) resetDealsFilters();
     });
 
     $('view-deals').addEventListener('click', function (e) {
+      var sh = e.target.closest('[data-share-deal]');
+      if (sh) {
+        shareDeal(sh.getAttribute('data-share-deal'));
+        return;
+      }
       if (e.target.closest('[data-more-deals]')) {
         dlState.limit += PREVIEW_STEP;
         renderDeals();
@@ -1030,7 +1476,13 @@
     renderEventList();
     renderDeals();
     loadEvents();
-    loadDeals();
+    // 성능: 첫 진입에는 events.json만 먼저 불고고, hotdeals.json은 #deals 탭 진입 또는 유휴 시간에 지연 로드한다.
+    var startDeals = function () {
+      if (!dlState.loading && !dlState.loaded) loadDeals();
+    };
+    if (tabFromHash() === 'deals') startDeals();
+    else if ('requestIdleCallback' in window) window.requestIdleCallback(startDeals, { timeout: 3500 });
+    else setTimeout(startDeals, 1800);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
