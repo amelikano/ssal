@@ -19,13 +19,33 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="./assets/style.css">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-MWB21VXJN2"></script>
+<!-- Google tag (gtag.js) — 내부자(상재님·민트) 집계 제외: ?notrack=1 로 차단, ?track=1 로 해제 -->
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-MWB21VXJN2');
+  (function () {
+    var GA_ID = 'G-MWB21VXJN2';
+    var NOTRACK_KEY = 'ssal_ga_notrack';
+    var params = null;
+    try { params = new URLSearchParams(window.location.search); } catch (e) {}
+    try {
+      if (params && params.get('notrack') === '1') localStorage.setItem(NOTRACK_KEY, '1');
+      if (params && params.get('track') === '1') localStorage.removeItem(NOTRACK_KEY);
+    } catch (e) {}
+    var notrack = false;
+    try { notrack = localStorage.getItem(NOTRACK_KEY) === '1'; } catch (e) {}
+    if (notrack || navigator.webdriver === true) {
+      window['ga-disable-' + GA_ID] = true;
+      window.gtag = function () {};
+      return;
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.gtag('config', GA_ID);
+  })();
 </script>
 </head>
 <body>
