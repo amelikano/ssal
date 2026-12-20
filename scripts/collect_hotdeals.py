@@ -12,19 +12,24 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
 - 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
 - 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
 - 진짜 상품 특가만 남긴다: 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·
-  무료나눔·추천인·초대코드·설문 등 비할인/낚시성 제목은 제외하고, 화이트리스트 공식 쇼핑몰 직행
-  `original_url`이 없는 딜(커뮤니티 원문으로만 연결되는 딜)은 최종 결과에서 전면 제외한다.
-- 제휴 딜(`affiliate_links.json` 매칭 또는 쿠팡·링크프라이스 승인 몰 상품)은 기존 대중 수요 필터를
-  통과하면 모두 포함하고 랭킹 점수 +15로 상단 우선 배치한다. 비제휴 쇼핑몰 딜(네이버·카카오·스팀·
-  11번가·알리·컬리 등 아직 제휴 미승인 몰)은 추천 8 이상 OR 댓글 15 이상 OR (할인율 15% 이상 &
-  정가>판매가) 중 하나 이상을 충족하는 검증된 진짜 특가만 유지한다.
+  무료나눔·추천인·초대코드·설문, 오프라인 추첨·래플·타겟/개인화 쿠폰·항공권/숙박·체험단/모집·
+  사전예약 등 비할인/낚시성 제목은 제외하고, 화이트리스트 공식 쇼핑몰 직행 `original_url`이 없는 딜
+  (커뮤니티 원문으로만 연결되는 딜)은 최종 결과에서 전면 제외한다.
+- 제휴 딜(`affiliate_links.json` 매칭 또는 쿠팡·링크프라이스 승인 몰 상품)도 최소 품질 하한선을
+  충족할 때만 포함한다: 추천 2 이상 OR 댓글 4 이상 OR (할인율 15% 이상 & 정가>판매가)
+  OR (딜바다·빠삭처럼 추천·댓글이 없는 게시판 & 조회 1,500 이상). 통과분은 랭킹 점수 +15로 상단 우선 배치.
+  비제휴 쇼핑몰 딜(네이버·카카오·스팀·11번가·알리·컬리 등 아직 제휴 미승인 몰)은 추천 8 이상 OR
+  댓글 15 이상 OR (할인율 15% 이상 & 정가>판매가) 중 하나 이상을 충족하는 검증된 진짜 특가만 유지하고,
+  투표 없는 게시판에서 할인율만으로 통과하는 글은 조회 1,500 이상도 함께 요구한다.
 - 상세 페이지(아카라이브·딜바다·빠삭·클리앙)에서 원본 구매 링크(original_url)·할인율·정가 근거를 가져오고,
 - 점수가 높은 딜이 앞(스포트라이트)에 오도록 정렬한다.
   링크프라이스 오픈 API로 승인 몰 URL을 제휴 링크(`data/affiliate_links.json`)로 자동 변환한다
   (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
 - original_url은 검증된 주요 쇼핑몰/공식 브랜드/플랫폼 화이트리스트(`ORIGINAL_URL_WHITELIST`) 호스트만 허용한다.
   단축 URL(bit.ly·me2.do 등)이나 낯선 개인 도메인은 `original_url = ""`로 비워 원문 커뮤니티 글에서 확인하게 한다.
-  화이트리스트 도메인의 하위라도 포인트 적립·앱테크 정보 페이지(`ORIGINAL_URL_BLACKLIST` — point.pay.naver.com 등)는
+  화이트리스트 도메인의 하위라도 포인트 적립·앱테크 정보 페이지(`ORIGINAL_URL_BLACKLIST` — point.pay.naver.com 등),
+  블로그·카페·항공권·쇼핑라이브·기획전·카테고리·로그인 게이트·홈페이지 같은 비상품 페이지
+  (blog/cafe/flight/shoppinglive.naver.com, rpp.gmarket.co.kr, event.*·promotion.* 호스트, 루트 경로 등)는
   상품 구매 링크가 아니므로 original_url로 허용하지 않는다.
 - 각 딜에 original_price(정가, 원)·discount_rate(할인율, %)를 보강한다. 근거 없는 숫자는 지어내지 않으며
   ① 커뮤니티 제목·본문의 정가/가격쌍 패턴 ② price↔할인율 상호 계산 ③ 차단 없이 열리는 쇼핑몰
@@ -118,7 +123,15 @@ JUNK_DEAL_PAT = re.compile(
     r"(꽁으로|꽁돈|적금|예금|계좌|개설|체크카드|신용\s*카드\s*발급|카드\s*발급|가입\s*이벤트|"
     r"응모|무료\s*나눔|추천인|초대\s*코드|설문|앱테크|리워드|출석\s*체크|출첵|포인트\s*적립|"
     r"페이\s*적립|쇼핑\s*라이브|종합\s*차트|적립\s*차트|"
-    r"페이백|캐시백|대출|청약|당첨자\s*발표)",
+    r"페이백|캐시백|대출|청약|당첨자\s*발표|"
+    # 2026-12-20 전수 감사 보강 — 바로 살 수 없거나 상품 특가가 아닌 글
+    # 오프라인 추첨·래플 / 타겟·개인화 쿠폰("타겟 아닙니다"는 정상 딜이라 매칭하지 않는다) /
+    # 항공권·숙박 / 체험단·모집 / 사전예약
+    r"오프라인\s*추첨|추첨\s*판매|추첨\s*응모|응모\s*추첨|래플|"
+    r"타[겟켓]\s*(?:쿠폰|[)_\]])|개인화\s*(?:쿠폰|할인|딜)|"
+    r"항공권|항공\s*운임|숙박|"
+    r"체험단|모집|"
+    r"사전\s*예약)",
     re.I,
 )
 
@@ -137,6 +150,15 @@ AFFILIATE_APPROVED_DOMAINS = (
 NON_AFFILIATE_MIN_UPVOTES = 8
 NON_AFFILIATE_MIN_COMMENTS = 15
 NON_AFFILIATE_MIN_DISCOUNT = 15
+# 2026-12-20 전수 감사 — 제휴 딜에도 최소 품질 하한선.
+# 추천 0~1·댓글 0~2인 반응 없는 글은 할인율 정보만으로 통과시키지 않는다.
+AFFILIATE_MIN_UPVOTES = 2
+AFFILIATE_MIN_COMMENTS = 4
+AFFILIATE_MIN_DISCOUNT = 15
+# 딜바다·빠삭처럼 추천·댓글 반응이 사실상 없는 집계 게시판은 조회수로 반응을 대신 본다.
+# (368건 감사: 딜바다 중앙값 1,612회·빠삭 317회 — 1,500회 이상만 유지)
+VOTE_LESS_SOURCES = ("dealbada", "bbasak")
+VOTE_LESS_MIN_VIEWS = 1500
 # 제휴 딜 랭킹 우선 가산점
 AFFILIATE_RANK_BONUS = 15
 
@@ -988,17 +1010,22 @@ def apply_genuine_filter(deals, aff_map=None):
     """진짜 상품 특가 정제 + 제휴 우선 필터.
 
     - 개드립(dogdrip) 소스 제외
-    - 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·무료나눔·추천인·초대코드·설문 등
-      비할인/낚시성 제목 제외
-    - 화이트리스트 공식 쇼핑몰 직행 original_url이 없는 딜은 전면 제외
-    - 제휴 딜(affiliate_links.json 매칭 또는 쿠팡·링크프라이스 승인 몰)은 모두 유지(filter_tier="affiliate")
-    - 비제휴 쇼핑몰 딜은 추천 8 이상 OR 댓글 15 이상 OR (할인율 15% 이상 & 정가>판매가)만 유지
+    - 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·무료나눔·추천인·초대코드·설문,
+      오프라인 추첨·래플·타겟/개인화 쿠폰·항공권/숙박·체험단/모집·사전예약 등 비할인/낚시성 제목 제외
+    - 화이트리스트 공식 쇼핑몰 직행 original_url이 없는 딜(블랙리스트·홈·기획전·카테고리·게이트 URL 포함)은 전면 제외
+    - 제휴 딜(affiliate_links.json 매칭 또는 쿠팡·링크프라이스 승인 몰)은 최소 품질 하한을 충족할 때만 유지:
+      추천 2 이상 OR 댓글 4 이상 OR (할인율 15% 이상 & 정가>판매가)
+      OR (딜바다·빠삭처럼 표결이 없는 게시판 & 조회 1,500 이상)  (filter_tier="affiliate")
+    - 비제휴 쇼핑몰 딜은 추천 8 이상 OR 댓글 15 이상 OR (할인율 15% 이상 & 정가>판매가)만 유지.
+      단, 투표 없는 게시판에서 할인율만으로 통과하는 글은 조회 1,500 이상도 함께 요구한다.
     """
     kept = []
-    excluded = {"dogdrip_source": 0, "junk_title": 0, "no_original_url": 0, "non_affiliate_strict_cut": 0}
+    excluded = {"dogdrip_source": 0, "junk_title": 0, "no_original_url": 0,
+                "affiliate_low_quality": 0, "non_affiliate_strict_cut": 0}
     non_affiliate_passed = 0
     non_affiliate_by = {"upvotes": 0, "comments": 0, "discount": 0}
     affiliate_n = 0
+    affiliate_by = {"upvotes": 0, "comments": 0, "discount": 0, "views": 0}
     for d in deals:
         title = d.get("title") or ""
         aff = is_affiliate_deal(d, aff_map)
@@ -1012,24 +1039,45 @@ def apply_genuine_filter(deals, aff_map=None):
         if not (d.get("original_url") and original_url_allowed(d.get("original_url"))):
             excluded["no_original_url"] += 1
             continue
-        if aff:
-            d["filter_tier"] = "affiliate"
-            affiliate_n += 1
-            kept.append(d)
-            continue
         up = d.get("upvotes") or 0
         cm = d.get("comments") or 0
+        vw = d.get("views") or 0
         disc = d.get("discount_rate") or 0
         orig = d.get("original_price")
         price = d.get("price")
+        vote_less = d.get("source") in VOTE_LESS_SOURCES
+        views_ok = vote_less and vw >= VOTE_LESS_MIN_VIEWS
+        if aff:
+            verified_discount = bool(disc >= AFFILIATE_MIN_DISCOUNT and orig and price and orig > price)
+            by_up = up >= AFFILIATE_MIN_UPVOTES
+            by_cm = cm >= AFFILIATE_MIN_COMMENTS
+            if by_up:
+                affiliate_by["upvotes"] += 1
+            if by_cm:
+                affiliate_by["comments"] += 1
+            if verified_discount:
+                affiliate_by["discount"] += 1
+            if views_ok:
+                affiliate_by["views"] += 1
+            if by_up or by_cm or verified_discount or views_ok:
+                d["filter_tier"] = "affiliate"
+                affiliate_n += 1
+                kept.append(d)
+            else:
+                excluded["affiliate_low_quality"] += 1
+            continue
         verified_discount = bool(disc >= NON_AFFILIATE_MIN_DISCOUNT and orig and price and orig > price)
-        if up >= NON_AFFILIATE_MIN_UPVOTES:
+        by_up = up >= NON_AFFILIATE_MIN_UPVOTES
+        by_cm = cm >= NON_AFFILIATE_MIN_COMMENTS
+        # 투표·댓글이 없는 게시판에서 할인율만으로 통과하는 무반응 글은 조회수 최소선도 넘어야 한다
+        by_disc = verified_discount and (not vote_less or views_ok)
+        if by_up:
             non_affiliate_by["upvotes"] += 1
-        if cm >= NON_AFFILIATE_MIN_COMMENTS:
+        if by_cm:
             non_affiliate_by["comments"] += 1
-        if verified_discount:
+        if by_disc:
             non_affiliate_by["discount"] += 1
-        if up >= NON_AFFILIATE_MIN_UPVOTES or cm >= NON_AFFILIATE_MIN_COMMENTS or verified_discount:
+        if by_up or by_cm or by_disc:
             d["filter_tier"] = "non_affiliate"
             non_affiliate_passed += 1
             kept.append(d)
@@ -1041,11 +1089,17 @@ def apply_genuine_filter(deals, aff_map=None):
         "affiliate": affiliate_n,
         "non_affiliate": non_affiliate_passed,
         "affiliate_ratio": round(affiliate_n / total, 4) if total else 0.0,
+        "affiliate_passed_by": affiliate_by,
         "non_affiliate_passed_by": non_affiliate_by,
         "excluded": excluded,
         "rules": {
             "requires_original_url_whitelist": True,
             "dogdrip_excluded": True,
+            "affiliate_min_upvotes": AFFILIATE_MIN_UPVOTES,
+            "affiliate_min_comments": AFFILIATE_MIN_COMMENTS,
+            "affiliate_min_discount_rate": AFFILIATE_MIN_DISCOUNT,
+            "vote_less_sources": list(VOTE_LESS_SOURCES),
+            "vote_less_min_views": VOTE_LESS_MIN_VIEWS,
             "non_affiliate_min_upvotes": NON_AFFILIATE_MIN_UPVOTES,
             "non_affiliate_min_comments": NON_AFFILIATE_MIN_COMMENTS,
             "non_affiliate_min_discount_rate": NON_AFFILIATE_MIN_DISCOUNT,
@@ -1321,7 +1375,20 @@ ORIGINAL_URL_WHITELIST = (
 # original_url로 허용하지 않는다. (예: 퀘이사존 '네이버페이 적립 …/쇼핑라이브/… 종합 차트' → point.pay.naver.com)
 ORIGINAL_URL_BLACKLIST = (
     "point.pay.naver.com",
+    # 2026-12-20 전수 감사 보강 — naver.com·gmarket.co.kr·samsung.com·apple.com 의 넓은 화이트리스트를
+    # 타고 통과하던 비상품 페이지 (블로그·카페·항공권·쇼핑라이브·기획전·스트리밍 프론트)
+    "blog.naver.com",          # m.blog.naver.com 포함 — 오프라인 추첨판매 안내
+    "cafe.naver.com",          # m.cafe.naver.com 포함 — 카페 글
+    "flight.naver.com",        # 항공권 검색
+    "shoppinglive.naver.com",  # 쇼핑라이브 방송
+    "rpp.gmarket.co.kr",       # G마켓 기획전(?exhib=)
+    "tv.apple.com",            # Apple TV 스토어 프론트(단건 상품 페이지 아님)
 )
+# 화이트리스트 도메인의 하위라도 호스트 라벨이 이벤트·기획전 전용이면 상품 페이지가 아니다.
+# (event.gmarket.co.kr · promotion.11st.co.kr · m.event.naver.com 등)
+ORIGINAL_URL_EVENT_LABELS = ("event", "promotion")
+# 호스트는 화이트리스트여도 경로가 단건 상품 페이지가 아닌 경우(기획전·카테고리·로그인 게이트)
+ORIGINAL_URL_BLACKLIST_PATH_FRAGMENTS = ("/display/shop/", "/member/gate/", "/category/")
 # 정체불명 단축 URL — 화이트리스트에 없어도 명시적으로 차단한다.
 SHORT_URL_HOSTS = {
     "bit.ly", "www.bit.ly", "me2.do", "tinyurl.com", "www.tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly",
@@ -1329,8 +1396,18 @@ SHORT_URL_HOSTS = {
 }
 
 
+def _host_blacklisted(host):
+    """ORIGINAL_URL 블랙리스트 호스트(하위 도메인 포함) 또는 event./promotion. 전용 호스트인가."""
+    h = (host or "").lower().rstrip(".")
+    if _host_in(h, ORIGINAL_URL_BLACKLIST):
+        return True
+    labels = h.split(".")
+    # 최상위 2개 라벨(예: gmarket.co.kr)을 뺀 서브도메인 라벨만 검사
+    return any(lbl in ORIGINAL_URL_EVENT_LABELS for lbl in labels[:-2])
+
+
 def original_url_allowed(url):
-    """original_url로 써도 되는 검증된 호스트인가(화이트리스트 + 블랙리스트·단축 URL 차단)."""
+    """original_url로 써도 되는 검증된 호스트인가(화이트리스트 + 블랙리스트·단축 URL·비상품 경로 차단)."""
     try:
         p = urlparse.urlparse(str(url or "").strip())
     except Exception:  # noqa: BLE001
@@ -1340,8 +1417,15 @@ def original_url_allowed(url):
     host = (p.hostname or "").lower().rstrip(".")
     if not host or host in SHORT_URL_HOSTS or host in ("localhost",):
         return False
-    if _host_in(host, ORIGINAL_URL_BLACKLIST):
+    if _host_blacklisted(host):
         return False
+    path_low = (p.path or "").lower()
+    if path_low in ("", "/"):
+        return False  # 홈페이지(예: www.mcdonalds.co.kr/)는 단건 상품 페이지가 아니다
+    if any(frag in path_low for frag in ORIGINAL_URL_BLACKLIST_PATH_FRAGMENTS):
+        return False  # 기획전·카테고리·로그인 게이트 페이지
+    if "exhib=" in (p.query or "").lower():
+        return False  # G마켓 기획전(exhib) 파라미터
     try:
         if p.port not in (None, 80, 443):
             return False
