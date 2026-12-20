@@ -159,6 +159,20 @@ def clean(s):
     return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
+# 커뮤니티 글 제목에 붙는 잡태그: (사진있음)·[끌올]·(스압)·(수정)·(재업) 등
+_JUNK_TAG_WORD = (
+    r"사진\s*있음|사진\s*첨부|사진\s*많음|사진\s*多|끌올|끌어올림|"
+    r"스압(?:\s*주의)?|수정(?:\s*됨|\s*완료|\s*본)?|재업(?:\s*로드)?"
+)
+JUNK_TAG_RE = re.compile(r"\s*[\(\[\{（【]\s*(?:" + _JUNK_TAG_WORD + r")\s*[\)\]\}）】]\s*")
+
+
+def strip_junk_tags(title):
+    """제목에 섞인 커뮤니티 잡태그((사진있음)·[끌올]·(스압)·(수정)·(재업) 등)를 제거한다."""
+    t = JUNK_TAG_RE.sub(" ", title or "")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def won(s):
     m = re.search(r"([\d,]+)\s*원", s or "")
     return int(m.group(1).replace(",", "")) if m else None
@@ -166,7 +180,7 @@ def won(s):
 
 def split_title_store_price(title):
     """클리앙·딜바다 제목 '[쇼핑몰] 상품명 (12,345원/무료)' 에서 쇼핑몰·가격 추출."""
-    t = title.strip()
+    t = strip_junk_tags(title)
     store = None
     m = re.match(r"^[\[\(]([^\]\)]{1,24})[\]\)]\s*", t)
     if m:
@@ -177,9 +191,9 @@ def split_title_store_price(title):
         m2 = re.match(r"^[\[\(]([^\]\)]{1,24})[\]\)]\s*", t)
         if m2 and not store:
             store = m2.group(1).strip()
-    pm = re.search(r"\(([^()]*\d[\d,]*\s*원[^()]*)\)\s*$", title)
+    pm = re.search(r"\(([^()]*\d[\d,]*\s*원[^()]*)\)\s*$", t)
     price_text = pm.group(1).strip() if pm else None
-    price = won(price_text or title)
+    price = won(price_text or t)
     delivery = None
     if price_text:
         for tok in price_text.split("/"):
@@ -1011,9 +1025,8 @@ def norm_store(raw_store, title):
 
 def clean_title(raw_title, store):
     t = clean(raw_title or "")
-    # `[끌올]` 접두사 제거
-    if t.startswith("[끌올]"):
-        t = t[4:].strip()
+    # 커뮤니티 잡태그 제거: (사진있음)·[사진있음]·(끌올)·[끌올]·(스압)·[스압]·(수정)·(재업) 등
+    t = strip_junk_tags(t)
     # 끝의 `(12,345원/무료)` 가격 꼬리 제거 (클리앙·딜바다)
     t = re.sub(r"\s*\(([^()]*\d[\d,]*\s*원[^()]*)\)\s*$", "", t).strip()
     # 앞의 `[쇼핑몰]` / `쇼핑몰)` / `[쿠팡]` 등 매장 접두사 제거
@@ -1025,7 +1038,7 @@ def clean_title(raw_title, store):
     if m and store and (m.group(1) == store or STORE_ALIASES.get(m.group(1)) == store
                         or m.group(1) in ("쿠팡", "쿠창", "네이버", "알리", "지마켓", "G마켓")):
         t = t[m.end():].strip()
-    return re.sub(r"\s+", " ", t).strip() or clean(raw_title or "")
+    return re.sub(r"\s+", " ", t).strip() or strip_junk_tags(clean(raw_title or ""))
 
 
 def shipping_text(delivery):
@@ -1593,6 +1606,8 @@ def main(argv=None):
         if age > args.window_hours or age < -24:
             continue
         d["age_hours"] = round(age, 1)
+        if d.get("title"):
+            d["title"] = strip_junk_tags(d["title"]) or d["title"]
         final[d["id"]] = d
     # 새 수집분이 기존 항목을 갱신(단 first_seen 등 기존 메타데이터 유지)
     for d in fresh:
@@ -1613,7 +1628,7 @@ def main(argv=None):
             "feed": feed,
             "url": url,
             "source_label": SOURCE_LABELS.get(d["source"], d["source"]),
-            "title": title or d.get("raw_title") or "",
+            "title": title or strip_junk_tags(clean(d.get("raw_title") or "")) or "",
             "store": store,
             "price": price,
             "price_text": price_text,
