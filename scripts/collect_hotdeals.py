@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""쌀먹 캘린더 — 오늘의 핫딜 수집기 (arca.live / clien.net / dealbada.com / dogdrip.net / bbasak.com).
+"""쌀먹 캘린더 — 오늘의 핫딜 수집기 (arca.live / clien.net / dealbada.com / bbasak.com).
 
 표준 라이브러리만으로 동작하며(GitHub Actions 호환), Pillow가 설치되어 있으면
 썸네일을 300px JPEG로 정사각 크롭·압축해 `data/img/<deal_id>.jpg`로 저장한다.
 Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp/.png).
 
-- 여러 페이지를 수집해 arca.live 초핫딜(mode=best)·최신글, clien.net 알뜰구매,
-  dealbada.com 국내(deal_domestic)·해외(deal_oversea), dogdrip.net 핫딜(최신·인기),
-  bbasak.com 국내빠삭·해외빠삭 핫딜을 모은다.
+- 여러 페이지를 수집해 arca.live 초핫딜(mode=best 15p)·최신글(25p), clien.net 알뜰구매(2p),
+  dealbada.com 국내(deal_domestic 15p)·해외(deal_oversea 6p), bbasak.com 국내빠삭·해외빠삭(각 8p)
+  핫딜을 모은다. 개드립(dogdrip)은 금융·적금·이벤트 잡글 유입이 커서 수집하지 않는다.
 - 기존 `data/hotdeals.json`과 합쳐(누적) 14일이 지난 딜·품절/종료 딜은 거른다.
 - 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
 - 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
+- 진짜 상품 특가만 남긴다: 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·
+  무료나눔·추천인·초대코드·설문 등 비할인/낚시성 제목은 제외하고, 화이트리스트 공식 쇼핑몰 직행
+  `original_url`이 없는 딜(커뮤니티 원문으로만 연결되는 딜)은 최종 결과에서 전면 제외한다.
+- 제휴 딜(`affiliate_links.json` 매칭 또는 쿠팡·링크프라이스 승인 몰 상품)은 기존 대중 수요 필터를
+  통과하면 모두 포함하고 랭킹 점수 +15로 상단 우선 배치한다. 비제휴 쇼핑몰 딜(네이버·카카오·스팀·
+  11번가·알리·컬리 등 아직 제휴 미승인 몰)은 추천 8 이상 OR 댓글 15 이상 OR (할인율 15% 이상 &
+  정가>판매가) 중 하나 이상을 충족하는 검증된 진짜 특가만 유지한다.
+- 상세 페이지(아카라이브·딜바다·빠삭·클리앙)에서 원본 구매 링크(original_url)·할인율·정가 근거를 가져오고,
 - 점수가 높은 딜이 앞(스포트라이트)에 오도록 정렬한다.
-- 상세 페이지에서 원본 구매 링크(original_url)·할인율·정가 근거를 가져오고,
   링크프라이스 오픈 API로 승인 몰 URL을 제휴 링크(`data/affiliate_links.json`)로 자동 변환한다
   (기존 수동 매핑은 절대 덮어쓰지 않음, `result == 'S'`만 저장).
 - original_url은 검증된 주요 쇼핑몰/공식 브랜드/플랫폼 화이트리스트(`ORIGINAL_URL_WHITELIST`) 호스트만 허용한다.
@@ -55,7 +62,7 @@ BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 ROOT = Path(__file__).resolve().parent.parent
 MAX_AGE_HOURS = 336          # 14일
-DEAL_LIST_DELAY = 0.25       # 목록 요청 간격(0.2~0.3s) — 서버 부담 최소화
+DEAL_LIST_DELAY = 0.2        # 목록·상세 요청 간격 — 서버 부담 최소화
 IMG_SIZE = 300               # 저장 썸네일 한 변(px)
 IMG_QUALITY = 82
 DETAIL_MAX_AGE_HOURS = 72    # 원본 링크 조회 기록 재사용 기간
@@ -102,6 +109,33 @@ AFFILIATE_STORES = {
     "iHerb", "하프클럽", "이랜드몰", "오늘의집", "무신사", "네이버쇼핑", "교보문고", "예스24",
 }
 SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다", "dogdrip": "개드립", "bbasak": "빠삭"}
+
+# ── 비할인/낚시성 글 제외 (금융·적금·이벤트·홍보 잡글) ─────────────────────
+# 실제 상품 할인이 아니라 꽁돈·적금·계좌개설·카드발급·가입 이벤트·응모·무료나눔 같은 글을 거른다.
+JUNK_DEAL_PAT = re.compile(
+    r"(꽁으로|꽁돈|적금|예금|계좌|개설|체크카드|신용\s*카드\s*발급|카드\s*발급|가입\s*이벤트|"
+    r"응모|무료\s*나눔|추천인|초대\s*코드|설문|앱테크|리워드|출석\s*체크|출첵|포인트\s*적립|"
+    r"페이백|캐시백|대출|청약|당첨자\s*발표)",
+    re.I,
+)
+
+# ── 제휴(어필리에이트) 몰 — 쿠팡 파트너스 + 링크프라이스 승인 44개 몰 ──────────
+# (아직 승인 대기 중인 11번가·컬리·알리익스프레스는 비제휴로 취급한다.)
+AFFILIATE_APPROVED_DOMAINS = (
+    "coupang.com",
+    "gmarket.co.kr", "auction.co.kr", "lotteon.com", "ssg.com", "e-himart.co.kr",
+    "hmall.com", "cjthemarket.com", "yes24.com", "kyobobook.co.kr", "wconcept.co.kr",
+    "shopping.toss.im", "toss.shopping", "pulmuone.co.kr", "iherb.com", "lotteimall.com", "nsmall.com",
+    "gongyoungshop.kr", "wingeat.com", "lenovo.com", "ypbooks.co.kr", "halfclub.com", "clubclio.co.kr",
+    "shokz.co.kr", "marshall.co.kr", "fanatical.com", "klook.com", "agoda.com", "yanolja.com",
+    "kkday.com", "myrealtrip.com", "socar.kr", "soomgo.com", "kr.shein.com", "shein.com",
+)
+# 비제휴 쇼핑몰 딜 엄격 컷 — 아래 중 하나 이상을 충족하는 검증된 진짜 특가만 유지
+NON_AFFILIATE_MIN_UPVOTES = 8
+NON_AFFILIATE_MIN_COMMENTS = 15
+NON_AFFILIATE_MIN_DISCOUNT = 15
+# 제휴 딜 랭킹 우선 가산점
+AFFILIATE_RANK_BONUS = 15
 
 # ── HTTP ────────────────────────────────────────────────────────────────
 
@@ -803,7 +837,10 @@ def deal_rank_score(d):
     if d.get("store") in AFFILIATE_STORES:
         mult *= 1.12
     d["base_score"] = round(base, 1)
-    return round((pop + bonus) * mult, 1)
+    score = (pop + bonus) * mult
+    if d.get("is_affiliate"):
+        score += AFFILIATE_RANK_BONUS  # 제휴 딜 랭킹 우선 배치 (+15)
+    return round(score, 1)
 
 
 def evaluate(d, now, window_hours=MAX_AGE_HOURS):
@@ -818,9 +855,11 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
         is_ad = True  # 앱 무료/리딤·게임 무료 — '핫딜'이 아니라 이벤트 정보
     ended = bool(d.get("sold_out")) or bool(END_PAT.search(title))
     niche = is_niche_deal(title, d.get("category"))
+    junk = bool(JUNK_DEAL_PAT.search(title))
     d["is_ad"] = is_ad
     d["is_ended"] = ended
     d["is_niche"] = niche
+    d["is_junk"] = junk
     up = d.get("upvotes") or 0
     cm = d.get("comments") or 0
     vw = d.get("views") or 0
@@ -848,6 +887,9 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     if niche:
         ok = False
         reasons.append("니치/서브컬처 수집품 제외")
+    if junk:
+        ok = False
+        reasons.append("비할인/낚시성 글 제외(금융·이벤트·홍보)")
     if age_h is None:
         ok = False
         reasons.append("작성시각 없음")
@@ -888,6 +930,126 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     d["genuine"] = ok
     d["reject_reasons"] = reasons
     return d
+
+
+def finalize_price_fields(d):
+    """제목·정가·할인율을 서로 맞춘다(3~90%만 인정, 근거 없는 값 제거). 필터·출력 단계에서 같은 규칙으로 재적용."""
+    price = d.get("price")
+    title_text = d.get("title") or ""
+    title_orig, title_ev_rate = extract_price_evidence(title_text, None, price)
+    title_rate = extract_discount_rate(title_text)
+    if title_orig:
+        if d.get("price_source") and d.get("original_price") != title_orig:
+            d.pop("price_source", None)  # 제목 원문 정가가 우선 — API·몰 출처 표시 제거
+        d["original_price"] = title_orig
+        if title_ev_rate is not None:
+            title_rate = title_ev_rate
+    if title_rate:
+        d["discount_rate"] = title_rate
+    elif "discount_rate" not in d:
+        d["discount_rate"] = None
+    # 정가·판매가가 모두 있으면 할인율을 다시 계산해 서로 맞춘다(3~90%만 인정)
+    orig = d.get("original_price")
+    if orig is not None and price:
+        try:
+            orig = int(orig)
+        except Exception:  # noqa: BLE001
+            orig = None
+        if orig and orig > price and orig <= price * 20:
+            calc = int(round((1 - price / orig) * 100))
+            if 3 <= calc <= 90:
+                d["original_price"] = orig
+                d["discount_rate"] = calc
+            else:
+                d["original_price"] = None
+                d.pop("price_source", None)
+        else:
+            d["original_price"] = None
+            d.pop("price_source", None)
+    else:
+        d["original_price"] = None
+        d.pop("price_source", None)
+    # 할인율만 확인된 경우(제목·본문 %) price로 정가를 백원 단위 역산 — 상한/시작가 표기는 제외
+    if d.get("original_price") is None and d.get("discount_rate") and price:
+        cand = original_price_from_rate(price, d["discount_rate"], title_text)
+        if cand:
+            d["original_price"] = cand
+            d["discount_rate"] = int(round((1 - price / cand) * 100))
+            d.pop("price_source", None)
+    if "original_price" not in d:
+        d["original_price"] = None
+    return d
+
+
+def apply_genuine_filter(deals, aff_map=None):
+    """진짜 상품 특가 정제 + 제휴 우선 필터.
+
+    - 개드립(dogdrip) 소스 제외
+    - 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·무료나눔·추천인·초대코드·설문 등
+      비할인/낚시성 제목 제외
+    - 화이트리스트 공식 쇼핑몰 직행 original_url이 없는 딜은 전면 제외
+    - 제휴 딜(affiliate_links.json 매칭 또는 쿠팡·링크프라이스 승인 몰)은 모두 유지(filter_tier="affiliate")
+    - 비제휴 쇼핑몰 딜은 추천 8 이상 OR 댓글 15 이상 OR (할인율 15% 이상 & 정가>판매가)만 유지
+    """
+    kept = []
+    excluded = {"dogdrip_source": 0, "junk_title": 0, "no_original_url": 0, "non_affiliate_strict_cut": 0}
+    non_affiliate_passed = 0
+    non_affiliate_by = {"upvotes": 0, "comments": 0, "discount": 0}
+    affiliate_n = 0
+    for d in deals:
+        title = d.get("title") or ""
+        aff = is_affiliate_deal(d, aff_map)
+        d["is_affiliate"] = aff
+        if d.get("source") == "dogdrip":
+            excluded["dogdrip_source"] += 1
+            continue
+        if JUNK_DEAL_PAT.search(title):
+            excluded["junk_title"] += 1
+            continue
+        if not (d.get("original_url") and original_url_allowed(d.get("original_url"))):
+            excluded["no_original_url"] += 1
+            continue
+        if aff:
+            d["filter_tier"] = "affiliate"
+            affiliate_n += 1
+            kept.append(d)
+            continue
+        up = d.get("upvotes") or 0
+        cm = d.get("comments") or 0
+        disc = d.get("discount_rate") or 0
+        orig = d.get("original_price")
+        price = d.get("price")
+        verified_discount = bool(disc >= NON_AFFILIATE_MIN_DISCOUNT and orig and price and orig > price)
+        if up >= NON_AFFILIATE_MIN_UPVOTES:
+            non_affiliate_by["upvotes"] += 1
+        if cm >= NON_AFFILIATE_MIN_COMMENTS:
+            non_affiliate_by["comments"] += 1
+        if verified_discount:
+            non_affiliate_by["discount"] += 1
+        if up >= NON_AFFILIATE_MIN_UPVOTES or cm >= NON_AFFILIATE_MIN_COMMENTS or verified_discount:
+            d["filter_tier"] = "non_affiliate"
+            non_affiliate_passed += 1
+            kept.append(d)
+        else:
+            excluded["non_affiliate_strict_cut"] += 1
+    total = len(kept)
+    stats = {
+        "kept": total,
+        "affiliate": affiliate_n,
+        "non_affiliate": non_affiliate_passed,
+        "affiliate_ratio": round(affiliate_n / total, 4) if total else 0.0,
+        "non_affiliate_passed_by": non_affiliate_by,
+        "excluded": excluded,
+        "rules": {
+            "requires_original_url_whitelist": True,
+            "dogdrip_excluded": True,
+            "non_affiliate_min_upvotes": NON_AFFILIATE_MIN_UPVOTES,
+            "non_affiliate_min_comments": NON_AFFILIATE_MIN_COMMENTS,
+            "non_affiliate_min_discount_rate": NON_AFFILIATE_MIN_DISCOUNT,
+            "affiliate_rank_bonus": AFFILIATE_RANK_BONUS,
+        },
+    }
+    return kept, stats
 
 
 def arca_detail(url):
@@ -979,6 +1141,74 @@ def bbasak_detail(url):
     dprice = field("가격")
     return {"original_url": link, "detail_store": None, "detail_price": (dprice + "원") if dprice and dprice.isdigit() else dprice,
             "detail_delivery": None, "detail_name": field("상품명"), "body": body}
+
+
+def dealbada_detail(url):
+    """딜바다 상세 — 관련링크(section#bo_v_link)의 구매 링크와 본문."""
+    r = http_get(url, timeout=30)
+    if r["status"] != 200:
+        return None
+    t = r["text"]
+    link = None
+    m = re.search(r'<section id="bo_v_link">(.*?)</section>', t, re.S)
+    if m:
+        seg = m.group(1)
+        # 실제 주소는 <strong>https://…</strong> 텍스트에 있고 href는 딜바다 link.php 프록시인 경우가 많다
+        lm = re.search(r'<strong>\s*(https?://[^<\s]+)\s*</strong>', seg) or re.search(r'(https?://[^\s<>"\']+)', seg)
+        if not lm:
+            lm = re.search(r'href=["\']([^"\']+)["\']', seg)
+        if lm:
+            link = H.unescape(lm.group(1)).strip()
+    if link and not re.match(r"^https?://", link, re.I):
+        link = None
+    if link and re.search(r"^https?://(www\.)?dealbada\.com", link, re.I):
+        link = None
+    body = ""
+    i = t.find('id="bo_v_con"')
+    if i != -1:
+        tail = t[i:i + 24000]
+        for stop in ("<!-- } 본문 내용 끝 -->", 'id="bo_v_link"', "class=\"share_container\""):
+            si = tail.find(stop)
+            if si != -1:
+                tail = tail[:si]
+                break
+        body = clean(tail)[:4000]
+    return {"original_url": link, "detail_store": None, "detail_price": None,
+            "detail_delivery": None, "detail_name": None, "body": body}
+
+
+def clien_detail(url):
+    """클리앙 알뜰구매 상세 — '구매링크' 첨부(없으면 본문 첫 외부 링크)와 본문."""
+    r = http_get(url)
+    if r["status"] != 200:
+        return None
+    t = r["text"]
+    link = None
+    m = re.search(r'<p class="attached">(.*?)</p>', t, re.S)
+    if m:
+        lm = re.search(r'href="([^"]+)"', m.group(1))
+        if lm:
+            link = H.unescape(lm.group(1)).strip()
+    if not link:
+        ci = t.find('<div class="content">')
+        if ci != -1:
+            for lm in re.finditer(r'href="(https?://[^"]+)"', t[ci:ci + 20000]):
+                cand = H.unescape(lm.group(1)).strip()
+                if not re.search(r"^https?://([a-z0-9-]+\.)*clien\.net", cand, re.I):
+                    link = cand
+                    break
+    if link and not re.match(r"^https?://", link, re.I):
+        link = None
+    if link and re.search(r"^https?://([a-z0-9-]+\.)*clien\.net", link, re.I):
+        link = None
+    body = ""
+    ci = t.find('<div class="content">')
+    if ci != -1:
+        tail = t[ci:ci + 24000]
+        tail = re.sub(r"<script.*?</script>", " ", tail, flags=re.S)
+        body = clean(tail)[:4000]
+    return {"original_url": link, "detail_store": None, "detail_price": None,
+            "detail_delivery": None, "detail_name": None, "body": body}
 
 
 # ── 정규화: 쇼핑몰명 · 제목 · 카테고리 ────────────────────────────────
@@ -1113,6 +1343,34 @@ def original_url_allowed(url):
 def sanitize_original_url(url):
     """화이트리스트에 없는 original_url은 빈 문자열로 비운다."""
     return url if original_url_allowed(url) else ""
+
+
+def _host_in(host, domains):
+    h = (host or "").lower().rstrip(".")
+    return any(h == d or h.endswith("." + d) for d in domains)
+
+
+def is_affiliate_url(url, aff_map=None):
+    """제휴 링크로 수익화할 수 있는 URL인가 — 매칭 존재, 쿠팡, 또는 링크프라이스 승인 몰."""
+    u = str(url or "").strip()
+    if not u:
+        return False
+    if aff_map and u in aff_map:
+        return True
+    try:
+        host = (urlparse.urlparse(u).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        return False
+    if _host_in(host, ("link.coupang.com", "click.linkprice.com")):
+        return True
+    return _host_in(host, AFFILIATE_APPROVED_DOMAINS)
+
+
+def is_affiliate_deal(d, aff_map=None):
+    """딜이 제휴 딜인가 — original_url이 제휴 매칭되거나 쿠팡·링크프라이스 승인 몰 상품."""
+    if d.get("affiliate_url") or d.get("is_affiliate"):
+        return True
+    return is_affiliate_url(d.get("original_url") or "", aff_map)
 
 
 KW = {
@@ -2058,10 +2316,7 @@ def build_feeds(args):
     for p in range(1, args.oversea_pages + 1):
         feeds.append(("dealbada", "deal_oversea",
                       "https://www.dealbada.com/bbs/board.php?bo_table=deal_oversea" + (f"&page={p}" if p > 1 else ""), p))
-    # 개드립 핫딜 — 접근 가능·파싱 깔끔한 추가 소스 (최신 + 인기글)
-    for p in range(1, args.dogdrip_pages + 1):
-        feeds.append(("dogdrip", "deal", "https://www.dogdrip.net/hotdeal" + (f"?page={p}" if p > 1 else ""), p))
-    feeds.append(("dogdrip", "best", "https://www.dogdrip.net/hotdeal?sort_index=popular", 1))
+    # 개드립(dogdrip)은 금융·적금·이벤트 잡글 유입이 커서 수집하지 않는다(2026-12-20 제외).
     # 빠삭 국내빠삭(bbasak1) · 해외빠삭(bbasak2)
     for board in ("bbasak1", "bbasak2"):
         for p in range(1, (args.bbasak_pages if board == "bbasak1" else args.bbasak_oversea_pages) + 1):
@@ -2074,15 +2329,16 @@ def main(argv=None):
     ap.add_argument("--out", default=str(ROOT / "data" / "hotdeals.json"))
     ap.add_argument("--img-dir", default=str(ROOT / "data" / "img"))
     ap.add_argument("--window-hours", type=int, default=MAX_AGE_HOURS)
-    ap.add_argument("--arca-best-pages", type=int, default=10)
-    ap.add_argument("--arca-new-pages", type=int, default=15)
-    ap.add_argument("--clien-pages", type=int, default=1)
-    ap.add_argument("--dealbada-pages", type=int, default=10)
-    ap.add_argument("--oversea-pages", type=int, default=4)
-    ap.add_argument("--dogdrip-pages", type=int, default=4)
-    ap.add_argument("--bbasak-pages", type=int, default=4)
-    ap.add_argument("--bbasak-oversea-pages", type=int, default=4)
-    ap.add_argument("--detail-limit", type=int, default=150)
+    ap.add_argument("--arca-best-pages", type=int, default=15)
+    ap.add_argument("--arca-new-pages", type=int, default=25)
+    ap.add_argument("--clien-pages", type=int, default=2)
+    ap.add_argument("--dealbada-pages", type=int, default=15)
+    ap.add_argument("--oversea-pages", type=int, default=6)
+    ap.add_argument("--dogdrip-pages", type=int, default=0)  # 개드립 수집 제외(호환용 인자)
+    ap.add_argument("--bbasak-pages", type=int, default=8)
+    ap.add_argument("--bbasak-oversea-pages", type=int, default=8)
+    ap.add_argument("--detail-limit", type=int, default=250)
+    ap.add_argument("--detail-workers", type=int, default=5)
     ap.add_argument("--delay", type=float, default=DEAL_LIST_DELAY)
     ap.add_argument("--affiliate-out", default=str(ROOT / "data" / "affiliate_links.json"))
     ap.add_argument("--affiliate-delay", type=float, default=0.2)
@@ -2113,49 +2369,74 @@ def main(argv=None):
             existing = {"deals": []}
     ex_by_id = {d["id"]: d for d in existing.get("deals", []) if isinstance(d, dict) and d.get("id")}
 
+    # 제휴 매칭(affiliate_links.json)은 필터·랭킹 단계에서도 쓰므로 미리 읽어 둔다(읽기 전용, 덮어쓰지 않음).
+    aff_map = {}
+    try:
+        _aff_path = Path(args.affiliate_out)
+        if _aff_path.is_file():
+            _aff_loaded = json.loads(_aff_path.read_text(encoding="utf-8"))
+            if isinstance(_aff_loaded, dict):
+                aff_map = {str(k): str(v) for k, v in _aff_loaded.items() if k and v}
+    except Exception:  # noqa: BLE001
+        aff_map = {}
+
+    _t_start = time.time()
+
     def log(*a):
         if not args.quiet:
-            print(*a, flush=True)
+            print(f"[{time.time() - _t_start:6.1f}s]", *a, flush=True)
 
-    # 1) 목록 수집(다중 페이지)
+    # 1) 목록 수집(다중 페이지) — 소스(호스트)별로 한 스레드씩 병렬(호스트 안에서는 페이지 순서대로)
     sources = []
     raw_deals = []
     parsers = {
         "arca": lambda text, kind: parse_arca(text, kind),
         "clien": lambda text, kind: parse_clien(text),
         "dealbada": lambda text, kind: parse_dealbada(text, kind),
-        "dogdrip": lambda text, kind: parse_dogdrip(text, kind),
         "bbasak": lambda text, kind: parse_bbasak(text, kind),
     }
-    first_req = True
-    skipped = set()
-    for src, kind, url, page in build_feeds(args):
-        if (src, kind) in skipped:
-            continue
-        if not first_req:
-            time.sleep(args.delay)
-        first_req = False
-        try:
-            r = http_get_retry(url, timeout=40 if src == "dealbada" else 25)
-            got = parsers[src](r["text"], kind) if r["status"] == 200 else []
-            sources.append({"source": src, "feed": kind, "page": page, "url": url, "status": r["status"],
-                            "sec": r["sec"], "bytes": r["bytes"], "parsed": len(got)})
-            raw_deals.extend(got)
-            log(f"[list] {src:8s} {kind:12s} p{page} status={r['status']} parsed={len(got)} ({r['sec']}s)")
-            # 이 페이지의 모든 글이 수집 기간보다 오래됐으면 이 피드의 다음 페이지는 요청하지 않는다.
-            posted = []
-            for g in got:
-                if g.get("posted_at"):
-                    try:
-                        posted.append(datetime.fromisoformat(g["posted_at"]))
-                    except Exception:
-                        pass
-            if got and posted and page >= 2 and all((now - p).total_seconds() / 3600 > args.window_hours for p in posted):
-                log(f"       ↳ {kind} p{page} 전부 {args.window_hours}시간 초과 — 이 피드는 여기서 중단")
-                skipped.add((src, kind))
-        except Exception as e:  # noqa: BLE001
-            sources.append({"source": src, "feed": kind, "page": page, "url": url, "error": repr(e), "parsed": 0})
-            log(f"[list] {src:8s} {kind:12s} p{page} ERROR {e!r}")
+    feeds_by_src = {}
+    for feed in build_feeds(args):
+        feeds_by_src.setdefault(feed[0], []).append(feed)
+
+    def _collect_feeds(src_feeds):
+        out_sources, out_deals = [], []
+        skipped = set()
+        first = True
+        for src, kind, url, page in src_feeds:
+            if (src, kind) in skipped:
+                continue
+            if not first:
+                time.sleep(args.delay)
+            first = False
+            try:
+                r = http_get_retry(url, timeout=40 if src == "dealbada" else 25)
+                got = parsers[src](r["text"], kind) if r["status"] == 200 else []
+                out_sources.append({"source": src, "feed": kind, "page": page, "url": url, "status": r["status"],
+                                    "sec": r["sec"], "bytes": r["bytes"], "parsed": len(got)})
+                out_deals.extend(got)
+                log(f"[list] {src:8s} {kind:12s} p{page} status={r['status']} parsed={len(got)} ({r['sec']}s)")
+                # 이 페이지의 모든 글이 수집 기간보다 오래됐으면 이 피드의 다음 페이지는 요청하지 않는다.
+                posted = []
+                for g in got:
+                    if g.get("posted_at"):
+                        try:
+                            posted.append(datetime.fromisoformat(g["posted_at"]))
+                        except Exception:
+                            pass
+                if got and posted and page >= 2 and all((now - p).total_seconds() / 3600 > args.window_hours for p in posted):
+                    log(f"       ↳ {kind} p{page} 전부 {args.window_hours}시간 초과 — 이 피드는 여기서 중단")
+                    skipped.add((src, kind))
+            except Exception as e:  # noqa: BLE001
+                out_sources.append({"source": src, "feed": kind, "page": page, "url": url, "error": repr(e), "parsed": 0})
+                log(f"[list] {src:8s} {kind:12s} p{page} ERROR {e!r}")
+        return out_sources, out_deals
+
+    from concurrent.futures import ThreadPoolExecutor as _ListPool
+    with _ListPool(max_workers=max(1, len(feeds_by_src))) as _list_pool:
+        for _src_rows, _deals in _list_pool.map(_collect_feeds, feeds_by_src.values()):
+            sources.extend(_src_rows)
+            raw_deals.extend(_deals)
 
     # 2) 중복 제거(같은 글이 best/new에 모두 있으면 지표를 합침)
     merged = {}
@@ -2190,19 +2471,28 @@ def main(argv=None):
 
     evaluated = [evaluate(d, now, args.window_hours) for d in merged.values()]
     fresh = [d for d in evaluated if d["genuine"]]
+    junk_rejected_fresh = sum(1 for d in evaluated if d.get("is_junk") and not d.get("genuine"))
 
     # 3) 기존 누적분 병합 (14일 이내 + 품절/종료 아님)
     final = {}
     url_cleaned_existing = 0
+    dogdrip_existing_removed = 0
+    junk_existing_removed = 0
     for d in existing.get("deals", []):
         if not isinstance(d, dict) or not d.get("id") or not d.get("url"):
             continue
         if d.get("sold_out") or d.get("is_ended") or END_PAT.search(d.get("title") or ""):
             continue
+        if d.get("source") == "dogdrip":
+            dogdrip_existing_removed += 1
+            continue  # 개드립 소스 수집 제외 — 기존 누적분도 제거
         if is_niche_deal(d.get("title"), d.get("category_raw")):
             continue  # 이전에 모인 니치/서브컬처 수집품도 제외
         if AD_PAT.search(d.get("title") or ""):
             continue
+        if JUNK_DEAL_PAT.search(d.get("title") or ""):
+            junk_existing_removed += 1
+            continue  # 꽁돈·적금·이벤트 등 비할인/낚시성 글
         # original_url 화이트리스트 안전장치 — 검증된 쇼핑몰/브랜드/플랫폼 호스트만 유지
         if d.get("original_url") and not original_url_allowed(d.get("original_url")):
             d["original_url"] = ""
@@ -2220,6 +2510,8 @@ def main(argv=None):
         final[d["id"]] = d
     if url_cleaned_existing:
         log(f"[safe-url] 기존 항목 중 화이트리스트 외 original_url {url_cleaned_existing}건 비움")
+    if dogdrip_existing_removed or junk_existing_removed:
+        log(f"[clean] 기존 항목 제외 — 개드립 {dogdrip_existing_removed}건 · 비할인/낚시성 제목 {junk_existing_removed}건")
     # 새 수집분이 기존 항목을 갱신(단 first_seen 등 기존 메타데이터 유지)
     for d in fresh:
         store = norm_store(d.get("store"), d.get("raw_title")) or "기타"
@@ -2274,13 +2566,17 @@ def main(argv=None):
     temp = {k: v for k, v in final.items()}
     fresh_ids = {deal_id(x["url"]) for x in fresh}
 
-    # 4) 원본 구매 링크(original_url) — arca·개드립·빠삭 상세 페이지 (기존에 성공한 링크는 재사용)
+    # 4) 원본 구매 링크(original_url) — arca·딜바다·빠삭·클리앙 상세 페이지 (기존에 성공한 링크는 재사용)
     def sort_key(x):
         return (-float(x.get("score") or 0), x.get("posted_at") or "")
 
-    detail_fetchers = {"arca": arca_detail, "dogdrip": dogdrip_detail, "bbasak": bbasak_detail}
+    detail_fetchers = {"arca": arca_detail, "bbasak": bbasak_detail,
+                       "dealbada": dealbada_detail, "clien": clien_detail}
     detail_n = 0
     if not args.no_detail:
+        # 상세 조회 대상 선정(점수 높은 순, 신규·미확인 링크 우선) 후 워커 몇 개로 병렬 조회
+        detail_jobs = []
+        legacy_tried = 0
         for did, d in sorted(temp.items(), key=lambda kv: sort_key(kv[1])):
             dfn = detail_fetchers.get(d.get("source"))
             if not dfn:
@@ -2294,8 +2590,8 @@ def main(argv=None):
                 else:
                     try:
                         tried_at = datetime.fromisoformat(have_try)
-                        # 새 소스(개드립·빠삭)는 링크를 못 얻었으면 다음 실행에서 재시도, 기존 소스는 72시간 이후 재시도
-                        if d.get("source") in ("dogdrip", "bbasak") and tried_at < now:
+                        # 빠삭은 링크를 못 얻었으면 다음 실행에서 재시도, 나머지 소스는 72시간 이후 재시도
+                        if d.get("source") == "bbasak" and tried_at < now:
                             need = True
                         elif (now - tried_at).total_seconds() / 3600 > DETAIL_MAX_AGE_HOURS:
                             need = True
@@ -2303,50 +2599,69 @@ def main(argv=None):
                         need = True
             if not need:
                 continue
-            if not fresh_item and detail_n >= 20:
-                break  # 이번에 새로 수집되지 않은 오래된 항목은 상세조회 제한
-            if detail_n >= args.detail_limit:
+            if not fresh_item:
+                if legacy_tried >= 20:
+                    continue  # 이번에 새로 수집되지 않은 오래된 항목은 상세조회 20건까지만(신규는 detail-limit까지)
+                legacy_tried += 1
+            detail_jobs.append((did, d, dfn))
+            if len(detail_jobs) >= args.detail_limit:
                 break
-            time.sleep(args.delay)
-            detail_n += 1
+
+        def _detail_work(job):
+            _did, _d, _dfn = job
+            time.sleep(args.delay)  # 워커별 요청 간격(--delay)
             try:
-                det = dfn(d["url"])
+                return _did, _dfn(_d["url"]), None
             except Exception as e:  # noqa: BLE001
-                log(f"[detail] {d['url']} ERROR {e!r}")
-                continue
-            d["detail_at"] = now.isoformat(timespec="seconds")
-            if det:
-                if det.get("original_url"):
-                    if original_url_allowed(det["original_url"]):
-                        d["original_url"] = det["original_url"]
-                    else:
-                        # 화이트리스트 밖(단축 URL·낯선 개인 도메인 등)은 original_url로 쓰지 않는다
-                        if d.get("original_url") and not original_url_allowed(d.get("original_url")):
-                            d["original_url"] = ""
-                        log(f"[safe-url] 원문 링크 비움(화이트리스트 외): {str(det['original_url'])[:90]}")
-                if det.get("detail_name") and len(det["detail_name"]) > len(d.get("title") or ""):
-                    # 상품명이 더 완전하면 참고용으로만 보관 (제목은 커뮤니티 제목 유지)
-                    d["detail_name"] = det["detail_name"]
-                if det.get("detail_store") and (not d.get("store") or d.get("store") == "기타"):
-                    d["store"] = norm_store(det["detail_store"], d.get("title")) or d.get("store")
-                if det.get("detail_delivery") and not d.get("delivery"):
-                    d["delivery"] = det["detail_delivery"]
-                    d["shipping"] = shipping_text(d["delivery"])
-                if det.get("detail_price") and not d.get("price"):
-                    d["price"] = won(det["detail_price"])
-                    if d["price"]:
-                        d["price_text"] = f"{d['price']:,}원"
-                # 제목에서 확인 못한 정가·할인율은 상세 본문에서 근거가 확인될 때만 보완
-                if det.get("body"):
-                    body_orig, body_rate = extract_price_evidence(None, det["body"], d.get("price"))
-                    if body_orig and not d.get("original_price"):
-                        d["original_price"] = body_orig
-                    if body_rate and not d.get("discount_rate"):
-                        d["discount_rate"] = body_rate
-            log(f"[detail] {detail_n:3d} {d['url']} -> {d.get('original_url')}")
-            # 해외 호스트가 original_url로 확인되면 카테고리 재분류
-            d["cat"] = classify_deal(d.get("store"), d.get("title"), d.get("url"), d.get("category_raw"),
-                                     d.get("feed"), d.get("price"), d.get("original_url"))
+                return _did, None, repr(e)
+
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        with ThreadPoolExecutor(max_workers=max(1, int(args.detail_workers))) as pool:
+            futures = [pool.submit(_detail_work, job) for job in detail_jobs]
+            for fut in as_completed(futures):
+                did, det, err = fut.result()
+                d = temp.get(did)
+                if d is None:
+                    continue
+                detail_n += 1
+                if err is not None:
+                    log(f"[detail] {d['url']} ERROR {err}")
+                    continue
+                d["detail_at"] = now.isoformat(timespec="seconds")
+                if det:
+                    if det.get("original_url"):
+                        if original_url_allowed(det["original_url"]):
+                            d["original_url"] = det["original_url"]
+                        else:
+                            # 화이트리스트 밖(단축 URL·낯선 개인 도메인 등)은 original_url로 쓰지 않는다
+                            if d.get("original_url") and not original_url_allowed(d.get("original_url")):
+                                d["original_url"] = ""
+                            log(f"[safe-url] 원문 링크 비움(화이트리스트 외): {str(det['original_url'])[:90]}")
+                    if det.get("detail_name") and len(det["detail_name"]) > len(d.get("title") or ""):
+                        # 상품명이 더 완전하면 참고용으로만 보관 (제목은 커뮤니티 제목 유지)
+                        d["detail_name"] = det["detail_name"]
+                    if det.get("detail_store") and (not d.get("store") or d.get("store") == "기타"):
+                        d["store"] = norm_store(det["detail_store"], d.get("title")) or d.get("store")
+                    if det.get("detail_delivery") and not d.get("delivery"):
+                        d["delivery"] = det["detail_delivery"]
+                        d["shipping"] = shipping_text(d["delivery"])
+                    if det.get("detail_price") and not d.get("price"):
+                        d["price"] = won(det["detail_price"])
+                        if d["price"]:
+                            d["price_text"] = f"{d['price']:,}원"
+                    # 제목에서 확인 못한 정가·할인율은 상세 본문에서 근거가 확인될 때만 보완
+                    if det.get("body"):
+                        body_orig, body_rate = extract_price_evidence(None, det["body"], d.get("price"))
+                        if body_orig and not d.get("original_price"):
+                            d["original_price"] = body_orig
+                        if body_rate and not d.get("discount_rate"):
+                            d["discount_rate"] = body_rate
+                log(f"[detail] {detail_n:3d} {d['url']} -> {d.get('original_url')}")
+                # 해외 호스트가 original_url로 확인되면 카테고리 재분류
+                d["cat"] = classify_deal(d.get("store"), d.get("title"), d.get("url"), d.get("category_raw"),
+                                         d.get("feed"), d.get("price"), d.get("original_url"))
+        log(f"[detail] queued={len(detail_jobs)} workers={args.detail_workers}")
     log(f"[detail] fetched={detail_n}")
 
     # 4.1) 열리는 쇼핑몰 상품 페이지 직접 정가 확인 (차단 몰은 즉시 제외)
@@ -2379,14 +2694,37 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             log(f"[price] external ERROR {e!r}")
 
+    # 4.3) 진짜 상품 특가 정제 + 제휴 우선 필터
+    #      - 개드립 소스·비할인 낚시성 제목·공식 쇼핑몰 직행 original_url 없는 딜은 전면 제외
+    #      - 제휴 딜은 모두 유지, 비제휴 쇼핑몰 딜은 추천 8 / 댓글 15 / 할인율 15% 중 하나 이상만 유지
+    for d in temp.values():
+        finalize_price_fields(d)
+    _kept, filter_stats = apply_genuine_filter(list(temp.values()), aff_map)
+    filter_stats["excluded"]["junk_title"] += junk_existing_removed + junk_rejected_fresh
+    filter_stats["excluded"]["dogdrip_source"] += dogdrip_existing_removed
+    temp = {d["id"]: d for d in _kept}
+    log(f"[filter] kept={filter_stats['kept']} affiliate={filter_stats['affiliate']} "
+        f"non_affiliate={filter_stats['non_affiliate']} ratio={filter_stats['affiliate_ratio']:.1%} "
+        f"excluded={filter_stats['excluded']}")
+
     # 4.5) 링크프라이스 오픈 API — 승인 몰 original_url을 제휴 링크로 자동 변환·병합
-    aff_map, aff_converted, aff_failed = {}, 0, 0
+    #      (기존 affiliate_links.json 매핑은 절대 덮어쓰지 않고 신규 변환만 병합)
+    aff_converted = aff_failed = 0
     if not args.no_affiliate:
         try:
             aff_map, aff_converted, aff_failed = update_affiliate_links(
                 temp.values(), args.affiliate_out, delay=args.affiliate_delay, log=log)
         except Exception as e:  # noqa: BLE001
             log(f"[affiliate] ERROR {e!r}")
+    # 제휴 링크 필드(affiliate_url) 반영 + 새로 변환된 링크까지 제휴 여부 재판정
+    for d in temp.values():
+        au = aff_map.get(d.get("original_url") or "")
+        if au:
+            d["affiliate_url"] = au
+            d["is_affiliate"] = True
+        else:
+            d.pop("affiliate_url", None)
+            d["is_affiliate"] = is_affiliate_deal(d, aff_map)
 
     # 5) 썸네일 로컬 저장 (data/img/<id>.jpg) — 이미지 다운로드는 4개 워커로 병렬 처리
     img_n = img_fail = 0
@@ -2441,50 +2779,7 @@ def main(argv=None):
         if d.get("image") and not (site_root / d["image"]).is_file():
             d["image"] = None
         # 기존 누적분도 제목에서 확인되는 할인율로 갱신 (없으면 기존 본문 기반 값 유지)
-        price = d.get("price")
-        title_text = d.get("title") or ""
-        title_orig, title_ev_rate = extract_price_evidence(title_text, None, price)
-        title_rate = extract_discount_rate(title_text)
-        if title_orig:
-            if d.get("price_source") and d.get("original_price") != title_orig:
-                d.pop("price_source", None)  # 제목 원문 정가가 우선 — API·몰 출처 표시 제거
-            d["original_price"] = title_orig
-            if title_ev_rate is not None:
-                title_rate = title_ev_rate
-        if title_rate:
-            d["discount_rate"] = title_rate
-        elif "discount_rate" not in d:
-            d["discount_rate"] = None
-        # 정가·판매가가 모두 있으면 할인율을 다시 계산해 서로 맞춘다(3~90%만 인정)
-        orig = d.get("original_price")
-        if orig is not None and price:
-            try:
-                orig = int(orig)
-            except Exception:  # noqa: BLE001
-                orig = None
-            if orig and orig > price and orig <= price * 20:
-                calc = int(round((1 - price / orig) * 100))
-                if 3 <= calc <= 90:
-                    d["original_price"] = orig
-                    d["discount_rate"] = calc
-                else:
-                    d["original_price"] = None
-                    d.pop("price_source", None)
-            else:
-                d["original_price"] = None
-                d.pop("price_source", None)
-        else:
-            d["original_price"] = None
-            d.pop("price_source", None)
-        # 할인율만 확인된 경우(제목·본문 %) price로 정가를 백원 단위 역산 — 상한/시작가 표기는 제외
-        if d.get("original_price") is None and d.get("discount_rate") and price:
-            cand = original_price_from_rate(price, d["discount_rate"], title_text)
-            if cand:
-                d["original_price"] = cand
-                d["discount_rate"] = int(round((1 - price / cand) * 100))
-                d.pop("price_source", None)
-        if "original_price" not in d:
-            d["original_price"] = None
+        finalize_price_fields(d)
         try:
             posted = datetime.fromisoformat(d["posted_at"])
             d["age_hours"] = round((now - posted).total_seconds() / 3600, 1)
@@ -2524,7 +2819,11 @@ def main(argv=None):
             "with_discount": sum(1 for d in deals if d.get("discount_rate")),
             "with_original_price": sum(1 for d in deals if d.get("original_price")),
             "with_affiliate": sum(1 for d in deals if (d.get("original_url") or "") in aff_map),
+            "with_affiliate_url": sum(1 for d in deals if d.get("affiliate_url")),
+            "affiliate_deals": sum(1 for d in deals if d.get("is_affiliate")),
+            "non_affiliate_deals": sum(1 for d in deals if not d.get("is_affiliate")),
         },
+        "filters": filter_stats,
         "sources": sources,
         "deals": deals,
     }
@@ -2536,6 +2835,11 @@ def main(argv=None):
                "with_image": out["counts"]["with_image"], "with_original_url": out["counts"]["with_original_url"],
                "with_discount": out["counts"]["with_discount"], "with_original_price": out["counts"]["with_original_price"],
                "with_affiliate": out["counts"]["with_affiliate"],
+               "with_affiliate_url": out["counts"]["with_affiliate_url"],
+               "affiliate_deals": out["counts"]["affiliate_deals"],
+               "non_affiliate_deals": out["counts"]["non_affiliate_deals"],
+               "affiliate_ratio": filter_stats["affiliate_ratio"],
+               "filter_excluded": filter_stats["excluded"],
                "price_ext_filled": price_ext_filled,
                "mall_price_filled": mall_price_filled,
                "naver_api_price_filled": naver_api_filled,
