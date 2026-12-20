@@ -35,8 +35,12 @@ DEFAULT_PROJECT = "todayssal"
 ROOT = Path(__file__).resolve().parent.parent
 
 # 사이트로 공개할 파일만 배포한다(README·scripts·요구사항 등 저장소 파일은 제외).
-PUBLIC_FILES = ("index.html", "guide.html", "privacy.html", "robots.txt", "sitemap.xml", "data/events.json")
+PUBLIC_FILES = ("index.html", "guide.html", "privacy.html", "robots.txt", "sitemap.xml",
+                "data/events.json", "data/hotdeals.json")
+# 있으면 함께 배포하고 없어도 괜찮은 파일/폴더
+OPTIONAL_FILES = ("data/affiliate_links.json",)
 PUBLIC_DIRS = ("assets",)
+OPTIONAL_DIRS = ("data/img",)
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -70,14 +74,22 @@ def collect_files(root: Path) -> dict[str, tuple[bytes, str, str]]:
             raise SystemExit(f"필수 파일이 없습니다: {p}")
         data = p.read_bytes()
         files[rel] = (data, hashlib.md5(data).hexdigest(), content_type(rel))
-    for d in PUBLIC_DIRS:
+    for rel in OPTIONAL_FILES:
+        p = root / rel
+        if not p.is_file():
+            continue
+        data = p.read_bytes()
+        files[rel] = (data, hashlib.md5(data).hexdigest(), content_type(rel))
+    for d in PUBLIC_DIRS + OPTIONAL_DIRS:
         base = root / d
         if not base.is_dir():
+            if d in OPTIONAL_DIRS:
+                continue
             raise SystemExit(f"필수 폴더가 없습니다: {base}")
         for p in sorted(base.rglob("*")):
             if not p.is_file():
                 continue
-            if p.name == ".DS_Store":
+            if p.name == ".DS_Store" or p.name.startswith(".") or p.name.endswith(".tmp"):
                 continue
             rel = p.relative_to(root).as_posix()
             data = p.read_bytes()

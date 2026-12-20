@@ -1,5 +1,7 @@
-# 쌀먹 캘린더 이벤트 수집기(scripts/collect_events.py) 의존성
+# 쌀먹 캘린더 수집기(scripts/collect_events.py · scripts/collect_hotdeals.py) 의존성
 #
-# Python 3.10+ 표준 라이브러리(urllib, json, re, html, difflib 등)만 사용합니다.
-# 외부 패키지가 없어 GitHub Actions에서 별도 설치 없이 바로 실행됩니다.
-# 나중에 requests/beautifulsoup4 등을 추가하면 이 파일에 적어 주세요.
+# collect_events.py  : Python 3.10+ 표준 라이브러리만 사용
+# collect_hotdeals.py: 표준 라이브러리 + Pillow(선택)
+#   Pillow가 설치되어 있으면 핫딜 썸네일을 300px JPEG로 정사각 크롭·압축해
+#   data/img/<deal_id>.jpg 로 저장한다. 없으면 원본 소형 썸네일을 그대로 저장한다.
+Pillow>=10.0

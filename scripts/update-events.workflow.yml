@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,26 +34,50 @@ jobs:
       - name: Collect free events
         run: python scripts/collect_events.py --today "$(TZ=Asia/Seoul date +%F)"
 
+      - name: Collect hot deals
+        id: hotdeals
+        continue-on-error: true
+        run: python scripts/collect_hotdeals.py
+
       - name: Verify output is valid JSON
         run: |
           python - <<'PY'
-          import json
+          import json, pathlib
           data = json.load(open('data/events.json', encoding='utf-8'))
           assert isinstance(data, dict) and isinstance(data.get('events'), list)
           assert data['count'] == len(data['events'])
           assert data['count'] >= 1
           print(f"events.json OK: {data['count']}건 · generated_at {data.get('generated_at')} · today {data.get('today')}")
+          p = pathlib.Path('data/hotdeals.json')
+          if p.exists():
+              hd = json.loads(p.read_text(encoding='utf-8'))
+              assert isinstance(hd, dict) and isinstance(hd.get('deals'), list)
+              assert hd['count'] == len(hd['deals']) and hd['count'] >= 1
+              missing = [d['id'] for d in hd['deals'] if d.get('image') and not pathlib.Path(d['image']).is_file()]
+              assert not missing, f"missing images: {missing[:5]}"
+              print(f"hotdeals.json OK: {hd['count']}건 · images {hd.get('counts', {}).get('with_image')} · generated_at {hd.get('generated_at')}")
+          else:
+              print("hotdeals.json 없음 — 건너뜀")
           PY
 
       - name: Commit and push if changed
+        env:
+          HOTDEALS_OUTCOME: ${{ steps.hotdeals.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/events.json
-          if git diff --cached --quiet; then
-            echo "data/events.json 변경 없음 — 커밋하지 않습니다."
+          if [ "$HOTDEALS_OUTCOME" = "success" ]; then
+            git add -A data/
           else
-            git commit -m "chore: update events data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            echo "::warning::핫딜 수집 실패 — 커밋된 핫딜 데이터는 유지하고 이벤트 데이터만 커밋합니다."
+            git add data/events.json
+            git checkout -- data/hotdeals.json data/img 2>/dev/null || true
+            git clean -fdq data/img 2>/dev/null || true
+          fi
+          if git diff --cached --quiet; then
+            echo "data/ 변경 없음 — 커밋하지 않습니다."
+          else
+            git commit -m "chore: update events & hotdeals data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
             git push
           fi
 
@@ -61,4 +85,4 @@ jobs:
         env:
           CF_PAGES_TOKEN: ${{ secrets.CF_PAGES_TOKEN }}
         run: |
-          python scripts/deploy_pages.py --message "chore: 이벤트 데이터 자동 갱신 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+          python scripts/deploy_pages.py --message "chore: 이벤트·핫딜 데이터 자동 갱신 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"

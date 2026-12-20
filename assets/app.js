@@ -1,26 +1,36 @@
-/* 쌀먹 캘린더 — 무료 경품·설문 마감 달력 프론트엔드
-   data/events.json 을 불러와 월간 달력·필터·검색·완료 체크를 렌더링한다. */
+/* 쌀먹 캘린더 — 무료 이벤트(마감 달력·발표일) + 오늘의 핫딜(에디토리얼 커머스 그리드)
+   - data/events.json · data/hotdeals.json · data/affiliate_links.json 을 불러와 렌더링
+   - 응모 완료 체크는 기존 키(ssalmeok:done:v1) 그대로 localStorage에 저장
+   - 체크한 이벤트 메타데이터는 별도 스냅샷 캐시에 보관해 마감이 지나도 '내 응모·발표일'에 유지 */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'ssalmeok:done:v1';
-  var SOON_DAYS = 3;
-  var PREVIEW_ROWS = 4;
+  var STORAGE_DONE = 'ssalmeok:done:v1';
+  var STORAGE_SNAP = 'ssalmeok:checked-meta:v1';
+  var MINE_GRACE_DAYS = 3;
+  var PREVIEW_STEP = 60;
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var EN_WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  var EN_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   var CATEGORY_LABEL = {
     survey: '설문', quiz: '퀴즈', vote: '투표', sns: 'SNS', event: '이벤트',
     apptech: '출석·앱테크', coupon: '쿠폰', trial: '체험단', contest: '공모'
   };
-  var FILTERS = {
-    nologin: function (ev) { return !!ev.noLogin; },
-    quick: function (ev) { return !!ev.quick; },
-    sns: function (ev) { return !!ev.sns; },
-    highValue: function (ev) { return !!ev.highValue; }
+  var DEAL_CATS = ['won100', 'food', 'living', 'digital', 'fashion', 'overseas'];
+  var CAT_LABEL = {
+    all: '오늘의 핫딜', won100: '100원·무료체감', food: '식품·음료', living: '생필품·육아',
+    digital: '디지털·가전', fashion: '패션·뷰티', overseas: '해외직구·알리'
   };
+  var SOURCE_LABEL = { arca: '아카라이브', clien: '클리앙', dealbada: '딜바다' };
+
+  var ARROW_RIGHT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+  var ARROW_NE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   // ── 날짜 유틸 ──────────────────────────────────────────────
+  function $(id) { return document.getElementById(id); }
   var params = new URLSearchParams(location.search);
-  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+  function pad2(n) { return String(n).padStart(2, '0'); }
   function localISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   var TODAY = /^\d{4}-\d{2}-\d{2}$/.test(params.get('today') || '') ? params.get('today') : localISO(new Date());
 
@@ -28,31 +38,25 @@
     var p = String(iso).split('-').map(Number);
     return Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1);
   }
+  function addDaysISO(iso, n) {
+    var d = new Date(toUTC(iso) + n * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
   function dayDiff(iso) {
     if (!iso) return NaN;
     return Math.round((toUTC(iso) - toUTC(TODAY)) / 86400000);
   }
   function weekdayOf(iso) { return new Date(toUTC(iso)).getUTCDay(); }
-  function fmtKorean(iso) {
-    var p = String(iso).split('-').map(Number);
-    var thisYear = Number(TODAY.slice(0, 4));
-    var yearPrefix = p[0] !== thisYear ? p[0] + '년 ' : '';
-    return yearPrefix + p[1] + '월 ' + p[2] + '일 (' + WEEKDAYS[weekdayOf(iso)] + ')';
-  }
-  function fmtKoreanFull(iso) {
-    var p = String(iso).split('-').map(Number);
-    return p[0] + '년 ' + p[1] + '월 ' + p[2] + '일 ' + WEEKDAYS[weekdayOf(iso)] + '요일';
-  }
   function fmtShort(iso) {
     var p = String(iso).split('-').map(Number);
     return p[1] + '/' + p[2];
   }
-  function isSoonDate(iso) {
-    var d = dayDiff(iso);
-    return d >= 0 && d <= SOON_DAYS;
+  function enDate(iso) {
+    var d = new Date(toUTC(iso));
+    return EN_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear() + ' · ' + EN_WEEKDAYS[d.getUTCDay()];
   }
 
-  // ── 문자열 유틸 ────────────────────────────────────────────
+  // ── 문자열 · 숫자 유틸 ─────────────────────────────────────
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -63,7 +67,7 @@
       var u = new URL(url, location.href);
       if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
     } catch (e) { /* ignore */ }
-    return '#';
+    return '';
   }
   function linkify(text) {
     var parts = String(text || '').split(/(https?:\/\/[^\s<>"']+)/g);
@@ -74,11 +78,26 @@
       return esc(part);
     }).join('');
   }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function fmtWon(n) { return fmtNum(n) + '원'; }
+  function timeAgo(hours) {
+    if (hours == null || isNaN(hours)) return '';
+    if (hours < 1) return '방금 전';
+    if (hours < 24) return Math.floor(hours) + '시간 전';
+    return Math.floor(hours / 24) + '일 전';
+  }
 
-  // ── 저장소 ────────────────────────────────────────────────
+  // ── GA4 이벤트 트래킹 ──────────────────────────────────────
+  function track(name, data) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, data || {});
+    } catch (e) { /* 통계 실패가 화면을 막지 않도록 */ }
+  }
+
+  // ── localStorage ──────────────────────────────────────────
   function loadDone() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(STORAGE_DONE);
       if (!raw) return new Set();
       var parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return new Set(parsed.filter(function (x) { return typeof x === 'string'; }));
@@ -89,26 +108,35 @@
     return new Set();
   }
   function saveDone(set) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORAGE_DONE, JSON.stringify(Array.from(set))); } catch (e) { /* ignore */ }
+  }
+  function loadSnaps() {
+    try {
+      var raw = localStorage.getItem(STORAGE_SNAP);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch (e) { /* ignore */ }
+    return {};
+  }
+  function saveSnaps(obj) {
+    try { localStorage.setItem(STORAGE_SNAP, JSON.stringify(obj)); } catch (e) { /* ignore */ }
   }
 
-  // ── 상태 ──────────────────────────────────────────────────
+  // ── 상태: 무료 이벤트 ──────────────────────────────────────
   var state = {
     loaded: false,
     error: '',
     events: [],
+    byId: {},
     meta: null,
-    mode: 'deadline',      // deadline | announce
-    selectedDay: 'all',
-    filter: 'all',         // all | nologin | quick | sns | highValue
+    ef: 'all',          // all | mine | nologin | quick | sns | big
     hideDone: false,
+    date: 'all',
     query: '',
-    view: 'soon',          // soon(임박 3일 먼저) | all(전체 보기)
-    calYear: Number(TODAY.slice(0, 4)),
-    calMonth: Number(TODAY.slice(5, 7)),
-    openOverrides: new Map(),
-    moreOpen: new Set(),
-    done: loadDone()
+    limit: PREVIEW_STEP,
+    done: loadDone(),
+    snaps: loadSnaps(),
+    tab: 'events'
   };
 
   function isDone(id) { return state.done.has(id); }
@@ -134,574 +162,580 @@
     };
   }
 
+  function snapshotOf(ev) {
+    return {
+      id: ev.id, title: ev.title, org: ev.org, prize: ev.prize, deadline: ev.deadline, time: ev.time,
+      announce: ev.announce, noLogin: ev.noLogin, sns: ev.sns, quick: ev.quick, highValue: ev.highValue,
+      answer: ev.answer, url: ev.url, category: ev.category, categoryLabel: ev.categoryLabel,
+      savedAt: new Date().toISOString()
+    };
+  }
+
+  // 마감이 지나 데이터에서 빠진 이벤트도 '발표일 + 3일'(발표일이 없으면 마감일 + 3일)까지는 보관한다.
+  function mineAlive(ev) {
+    var base = ev.announce || ev.deadline;
+    if (!base) return false;
+    return TODAY <= addDaysISO(base, MINE_GRACE_DAYS);
+  }
+
+  function pruneSnaps() {
+    var changed = false;
+    var ids = Object.keys(state.snaps);
+    if (ids.length > 400) {
+      var overflow = ids.length - 400;
+      // savedAt이 오래된 것부터 정리
+      ids.sort(function (a, b) { return String(state.snaps[a].savedAt || '').localeCompare(String(state.snaps[b].savedAt || '')); });
+      for (var i = 0; i < overflow && i < ids.length; i++) { delete state.snaps[ids[i]]; changed = true; }
+      ids = Object.keys(state.snaps);
+    }
+    ids.forEach(function (id) {
+      var s = state.snaps[id];
+      if (!s || !state.done.has(id)) { delete state.snaps[id]; changed = true; return; }
+      if (!mineAlive(s)) { delete state.snaps[id]; changed = true; }
+    });
+    if (changed) saveSnaps(state.snaps);
+  }
+
+  function refreshSnapsFromLive() {
+    var changed = false;
+    state.events.forEach(function (ev) {
+      if (!state.done.has(ev.id)) return;
+      state.snaps[ev.id] = snapshotOf(ev);
+      changed = true;
+    });
+    if (changed) saveSnaps(state.snaps);
+  }
+
   function activeEvents() {
-    // 마감이 지난 이벤트는 데이터가 조금 오래돼도 화면에서 숨긴다.
     return state.events.filter(function (ev) { return ev.deadline >= TODAY; });
   }
 
-  function fieldOf(ev, mode) { return mode === 'announce' ? ev.announce : ev.deadline; }
-
-  function isFiltering() {
-    return !!state.query.trim() || state.selectedDay !== 'all' || state.filter !== 'all';
+  function mineList() {
+    var out = [];
+    var seen = {};
+    state.events.forEach(function (ev) {
+      if (!state.done.has(ev.id) || seen[ev.id]) return;
+      if (!mineAlive(ev)) return;
+      seen[ev.id] = true;
+      out.push(ev);
+    });
+    Object.keys(state.snaps).forEach(function (id) {
+      if (seen[id] || !state.done.has(id)) return;
+      var ev = normalizeEvent(state.snaps[id]);
+      if (!ev || !mineAlive(ev)) return;
+      seen[id] = true;
+      out.push(ev);
+    });
+    out.sort(function (a, b) {
+      var aa = a.announce || '9999-99-99';
+      var bb = b.announce || '9999-99-99';
+      if (aa !== bb) return aa < bb ? -1 : 1;
+      if (a.deadline !== b.deadline) return a.deadline < b.deadline ? -1 : 1;
+      return a.title.localeCompare(b.title, 'ko');
+    });
+    return out;
   }
 
-  function matches(ev) {
-    if (!fieldOf(ev, state.mode)) return false;
-    if (state.selectedDay !== 'all' && fieldOf(ev, state.mode) !== state.selectedDay) return false;
-    if (state.filter !== 'all' && FILTERS[state.filter] && !FILTERS[state.filter](ev)) return false;
-    if (state.hideDone && isDone(ev.id)) return false;
-    var q = state.query.trim().toLowerCase();
-    if (q) {
-      var haystack = [ev.title, ev.org, ev.prize, ev.answer, ev.categoryLabel].join(' ').toLowerCase();
-      if (haystack.indexOf(q) === -1) return false;
-    }
-    return true;
-  }
-
-  function sortEvents(a, b) {
-    var da = fieldOf(a, state.mode);
-    var db = fieldOf(b, state.mode);
-    if (da !== db) return da < db ? -1 : 1;
+  function compareByDeadline(a, b) {
+    if (a.deadline !== b.deadline) return a.deadline < b.deadline ? -1 : 1;
     var ta = a.time || '23:59';
     var tb = b.time || '23:59';
-    if (state.mode === 'deadline' && ta !== tb) return ta < tb ? -1 : 1;
+    if (ta !== tb) return ta < tb ? -1 : 1;
     if (a.highValue !== b.highValue) return a.highValue ? -1 : 1;
     return a.title.localeCompare(b.title, 'ko');
   }
 
-  function filteredEvents() {
-    return activeEvents().filter(matches).sort(sortEvents);
+  function haystackOf(ev) {
+    return [ev.title, ev.org, ev.prize, ev.answer, ev.categoryLabel].join(' ').toLowerCase();
   }
 
-  // ── 렌더링: Hero ───────────────────────────────────────────
-  function renderHero() {
+  function filteredEvents() {
+    var q = state.query.trim().toLowerCase();
+    if (state.ef === 'mine') {
+      var mine = mineList();
+      if (!q) return mine;
+      return mine.filter(function (ev) { return haystackOf(ev).indexOf(q) !== -1; });
+    }
+    return activeEvents().filter(function (ev) {
+      if (state.date !== 'all' && ev.deadline !== state.date) return false;
+      if (state.ef === 'nologin' && !ev.noLogin) return false;
+      if (state.ef === 'quick' && !ev.quick) return false;
+      if (state.ef === 'sns' && !ev.sns) return false;
+      if (state.ef === 'big' && !ev.highValue) return false;
+      if (state.hideDone && isDone(ev.id)) return false;
+      if (q && haystackOf(ev).indexOf(q) === -1) return false;
+      return true;
+    }).sort(compareByDeadline);
+  }
+
+  // ── 렌더링: 무료 이벤트 ────────────────────────────────────
+  function renderEventSummary() {
     var active = activeEvents();
     var total = active.length;
-    var todayCount = active.filter(function (e) { return e.deadline === TODAY; }).length;
-    var dueSoon = active.filter(function (e) { return isSoonDate(e.deadline); });
-    var annList = active.filter(function (e) { return !!e.announce; });
-    var annSoon = annList.filter(function (e) { return isSoonDate(e.announce); });
-
-    var scope, label, bigNum, bigLabel, dateLine;
-    if (state.mode === 'deadline') {
-      scope = dueSoon.length ? dueSoon : active;
-      label = dueSoon.length ? '마감 임박(3일 이내) 응모 진행률' : '전체 응모 진행률';
-      bigNum = scope.filter(function (e) { return !isDone(e.id); }).length;
-      bigLabel = dueSoon.length ? '3일 내 미응모' : '미응모';
-      dateLine = fmtKoreanFull(TODAY) + ' · 오늘 마감 ' + todayCount + '건 · 전체 ' + total + '건';
-    } else {
-      scope = active;
-      label = '전체 응모 진행률';
-      bigNum = annSoon.length;
-      bigLabel = '3일 내 발표';
-      dateLine = fmtKoreanFull(TODAY) + ' · 발표 예정 ' + annList.length + '건';
-    }
-    var doneCount = scope.filter(function (e) { return isDone(e.id); }).length;
-    var pct = scope.length ? Math.round((doneCount / scope.length) * 100) : 0;
-
-    document.getElementById('hero-date').textContent = dateLine;
-    document.getElementById('hero-num').innerHTML = bigNum + '건<span>' + bigLabel + '</span>';
-    document.getElementById('progress-label').textContent = label;
-    document.getElementById('progress-text').textContent = doneCount + ' / ' + scope.length + ' 완료 (' + pct + '%)';
-    document.getElementById('progress-bar').style.width = pct + '%';
-    var track = document.getElementById('progress-bar').parentElement;
-    if (track) {
-      track.setAttribute('aria-valuemin', '0');
-      track.setAttribute('aria-valuemax', '100');
-      track.setAttribute('aria-valuenow', String(pct));
-    }
+    var doneCount = active.filter(function (e) { return isDone(e.id); }).length;
+    var remain = total - doneCount;
+    var todayOpen = active.filter(function (e) { return e.deadline === TODAY && !isDone(e.id); }).length;
+    var pct = total ? Math.round((doneCount / total) * 100) : 0;
+    $('ev-remain').textContent = remain;
+    $('ev-stat').textContent = doneCount + ' / ' + total;
+    $('ev-bar-fill').style.width = pct + '%';
+    var bar = $('ev-bar-fill').parentElement;
+    if (bar && bar.setAttribute) bar.setAttribute('aria-valuenow', String(pct));
+    $('ev-today').textContent = todayOpen;
+    $('tab-events-n').textContent = remain;
   }
 
-  // ── 렌더링: 필터 pill 개수 ─────────────────────────────────
-  function renderPillCounts() {
-    var base = activeEvents().filter(function (e) { return !!fieldOf(e, state.mode); });
-    var counts = {
-      all: base.length,
-      nologin: base.filter(FILTERS.nologin).length,
-      quick: base.filter(FILTERS.quick).length,
-      sns: base.filter(FILTERS.sns).length,
-      highValue: base.filter(FILTERS.highValue).length
-    };
-    Object.keys(counts).forEach(function (key) {
-      var el = document.querySelector('.pill[data-filter="' + key + '"] .pill-count');
-      if (el) el.textContent = counts[key];
-    });
+  function dateChipHtml(date, top, bot, cnt) {
+    var on = state.date === date;
+    return '<button type="button" class="date-chip' + (on ? ' active' : '') + '" data-date="' + date + '" role="tab" aria-selected="' + on + '">'
+      + '<span class="dc-top">' + esc(top) + '</span>'
+      + '<span class="dc-bot">' + esc(bot) + '<em>' + cnt + '</em></span>'
+      + '</button>';
   }
 
-  // ── 렌더링: 월간 달력 ──────────────────────────────────────
-  function calendarRange() {
-    var base = activeEvents();
-    var dates = [];
-    base.forEach(function (e) {
-      var f = fieldOf(e, state.mode);
-      if (f) dates.push(f);
-    });
-    var minY = Number(TODAY.slice(0, 4)), minM = Number(TODAY.slice(5, 7));
-    var maxY = minY, maxM = minM;
-    dates.forEach(function (iso) {
-      var y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
-      if (y < minY || (y === minY && m < minM)) { minY = y; minM = m; }
-      if (y > maxY || (y === maxY && m > maxM)) { maxY = y; maxM = m; }
-    });
-    return { minY: minY, minM: minM, maxY: maxY, maxM: maxM };
-  }
-
-  function renderCalendar() {
-    var field = state.mode;
-    var dateSet = {};
-    activeEvents().forEach(function (ev) {
-      var f = fieldOf(ev, field);
-      if (f) dateSet[f] = true;
-    });
-
-    document.getElementById('cal-title').textContent = state.calYear + '년 ' + state.calMonth + '월';
-
-    var range = calendarRange();
-    var curIdx = state.calYear * 12 + (state.calMonth - 1);
-    var minIdx = range.minY * 12 + (range.minM - 1);
-    var maxIdx = range.maxY * 12 + (range.maxM - 1);
-    document.getElementById('cal-prev').disabled = curIdx <= minIdx;
-    document.getElementById('cal-next').disabled = curIdx >= maxIdx;
-
-    var first = new Date(Date.UTC(state.calYear, state.calMonth - 1, 1));
-    var startDow = first.getUTCDay();
-    var daysInMonth = new Date(Date.UTC(state.calYear, state.calMonth, 0)).getUTCDate();
-
-    var html = '';
-    WEEKDAYS.forEach(function (w, i) {
-      html += '<div class="cal-dow' + (i === 0 ? ' sun' : '') + '">' + w + '</div>';
-    });
-    for (var i = 0; i < startDow; i++) html += '<div class="cal-cell empty"></div>';
-    for (var day = 1; day <= daysInMonth; day++) {
-      var iso = state.calYear + '-' + pad2(state.calMonth) + '-' + pad2(day);
-      var has = !!dateSet[iso];
-      var cls = ['cal-cell'];
-      if (iso === TODAY) cls.push('today');
-      if (state.selectedDay === iso) cls.push('selected');
-      html += '<button type="button" class="' + cls.join(' ') + '" data-cal-day="' + iso + '" aria-label="' + esc(fmtKorean(iso)) + (has ? ' · 이벤트 있음' : '') + '" aria-pressed="' + (state.selectedDay === iso) + '">'
-        + '<span>' + day + '</span>'
-        + (has ? '<span class="cal-dot"></span>' : '<span style="height:5px"></span>')
-        + '</button>';
-    }
-    document.getElementById('cal-grid').innerHTML = html;
-  }
-
-  // ── 렌더링: 모바일 날짜 스트립 ─────────────────────────────
-  function renderStrip() {
-    var field = state.mode;
-    var base = activeEvents().filter(function (e) { return !!fieldOf(e, field); });
+  function renderDateStrip() {
+    var strip = $('ev-dates');
+    if (!strip) return;
+    var active = activeEvents();
     var counts = {};
-    base.forEach(function (ev) {
-      var d = fieldOf(ev, field);
-      counts[d] = (counts[d] || 0) + 1;
+    var dates = [];
+    active.forEach(function (ev) {
+      if (!counts[ev.deadline]) { counts[ev.deadline] = 0; dates.push(ev.deadline); }
+      counts[ev.deadline] += 1;
     });
-    var days = Object.keys(counts).sort();
-
-    var html = '<button type="button" class="day-chip' + (state.selectedDay === 'all' ? ' active' : '') + '" data-day="all">'
-      + '<span class="d-top">전체</span><span class="d-num">' + base.length + '건</span></button>';
-
-    days.forEach(function (d) {
+    dates.sort();
+    var html = dateChipHtml('all', 'ALL', '전체', active.length);
+    dates.forEach(function (d) {
       var diff = dayDiff(d);
-      var top = diff === 0 ? '오늘' : (diff === 1 ? '내일' : WEEKDAYS[weekdayOf(d)]);
-      html += '<button type="button" class="day-chip' + (state.selectedDay === d ? ' active' : '') + '" data-day="' + d + '">'
-        + '<span class="d-top">' + top + '</span><span class="d-num">' + fmtShort(d) + '</span></button>';
+      var top = d.slice(5).replace('-', '.');
+      var bot = diff === 0 ? '오늘' : (diff === 1 ? '내일' : WEEKDAYS[weekdayOf(d)]);
+      html += dateChipHtml(d, top, bot, counts[d]);
     });
-    document.getElementById('day-strip').innerHTML = html;
+    strip.innerHTML = html;
+    strip.classList.toggle('hidden', state.ef === 'mine');
   }
 
-  // ── 렌더링: 이벤트 카드 ────────────────────────────────────
-  function rowHtml(ev) {
+  function showEvEmpty(title, sub, actionHtml) {
+    var box = $('ev-empty');
+    box.innerHTML = '<div class="empty-t">' + esc(title) + '</div>'
+      + (sub ? '<div class="empty-s">' + esc(sub) + '</div>' : '')
+      + (actionHtml || '');
+    box.classList.remove('hidden');
+  }
+
+  function evRowHtml(ev) {
     var done = isDone(ev.id);
-    var iso = fieldOf(ev, state.mode);
-    var diff = dayDiff(iso);
-    var dText, dCls = '';
-    if (diff === 0) { dText = state.mode === 'deadline' ? '오늘' : '발표'; dCls = 'today'; }
-    else if (diff === 1) { dText = 'D-1'; dCls = 'soon'; }
-    else if (diff > 1) { dText = 'D-' + diff; }
-    else { dText = fmtShort(iso); }
+    var diff = dayDiff(ev.deadline);
+    var past = diff < 0;
+    var urgent = diff === 0;
+    var deadlineLabel;
+    if (past) deadlineLabel = fmtShort(ev.deadline) + ' 마감됨';
+    else if (diff === 0) deadlineLabel = '오늘 마감';
+    else if (diff === 1) deadlineLabel = '내일 마감';
+    else deadlineLabel = fmtShort(ev.deadline) + ' 마감';
 
-    var url = safeUrl(ev.url);
-    var meta = [];
-    meta.push('<span class="meta-item"><span class="dot" style="background:' + (ev.noLogin ? 'var(--green)' : 'var(--amber)') + '"></span>' + (ev.noLogin ? '로그인X' : '로그인 필요') + '</span>');
-    meta.push('<span class="meta-item">' + esc(ev.categoryLabel) + '</span>');
-    if (ev.quick) meta.push('<span class="meta-item">10초 컷</span>');
-    if (ev.sns) meta.push('<span class="meta-item">인스타·SNS</span>');
-    if (ev.highValue) meta.push('<span class="meta-item hi">고액 경품</span>');
-    if (state.mode === 'deadline' && ev.time) meta.push('<span class="meta-item">' + esc(ev.time) + ' 마감</span>');
-    if (state.mode === 'deadline' && ev.announce) meta.push('<span class="meta-item">발표 ' + esc(fmtShort(ev.announce)) + '</span>');
+    var annHtml = '';
+    if (ev.announce) {
+      var ad = dayDiff(ev.announce);
+      var aShort = fmtShort(ev.announce);
+      if (state.ef === 'mine') {
+        var at;
+        if (ad === 0) at = '발표 오늘';
+        else if (ad > 0) at = '발표 ' + aShort + ' · D-' + ad;
+        else at = '발표 ' + aShort + ' · D+' + (-ad);
+        annHtml = '<span class="ev-tag ev-ann' + (ad === 0 ? ' today' : '') + '">' + esc(at) + '</span>';
+      } else {
+        annHtml = '<span class="ev-tag ev-ann' + (ad === 0 ? ' today' : '') + '">발표 ' + esc(aShort) + '</span>';
+      }
+    } else if (state.ef === 'mine') {
+      annHtml = '<span class="ev-tag ev-ann muted">발표일 미정</span>';
+    }
 
-    var ansBtn = ev.answer
-      ? '<button type="button" class="mini-btn" data-ans="' + esc(ev.id) + '" aria-expanded="false">정답 보기</button>'
-      : '';
-    var ansBox = ev.answer
-      ? '<div class="answer-box" id="ans-' + esc(ev.id) + '">' + linkify(ev.answer) + '</div>'
-      : '';
+    var meta = '';
+    var deadlineHtml = '<span class="' + (urgent ? 'urgent' : '') + '">' + esc(deadlineLabel) + '</span>';
+    if (state.ef === 'mine') meta += annHtml + '<span class="sep-dot">·</span>' + deadlineHtml;
+    else meta += deadlineHtml + '<span class="sep-dot">·</span>';
 
-    return '<div class="row' + (done ? ' done' : '') + '" data-row="' + esc(ev.id) + '">'
-      + '<button type="button" class="check-btn' + (done ? ' checked' : '') + '" data-check="' + esc(ev.id) + '" aria-pressed="' + done + '" aria-label="응모 완료 체크: ' + esc(ev.title) + '">'
-      + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-      + '<div class="row-body">'
-      + '<div class="row-top"><div>'
-      + '<div class="org">' + esc(ev.org) + '</div>'
-      + '<a class="title-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(ev.title) + '</a>'
-      + '</div><span class="badge ' + dCls + '">' + dText + '</span></div>'
-      + '<div class="prize">' + esc(ev.prize) + '</div>'
-      + '<div class="meta">' + meta.join('') + '</div>'
-      + '<div class="actions">'
-      + '<a class="mini-btn primary" href="' + url + '" target="_blank" rel="noopener noreferrer">응모하기</a>'
-      + ansBtn
+    meta += '<span class="ev-tag">' + esc(ev.categoryLabel) + '</span>';
+    if (ev.noLogin) meta += '<span class="ev-tag">로그인X</span>';
+    if (ev.quick) meta += '<span class="ev-tag">10초 컷</span>';
+    if (ev.sns) meta += '<span class="ev-tag">인스타·SNS</span>';
+    if (ev.highValue) meta += '<span class="ev-tag hi">고액 경품</span>';
+    if (state.ef !== 'mine') {
+      if (ev.time) meta += '<span class="ev-tag">' + esc(ev.time) + ' 마감</span>';
+      if (ev.announce) meta += annHtml;
+    }
+
+    var url = safeUrl(ev.url) || '#';
+    var idAttr = esc(ev.id);
+    var ansHtml = '';
+    if (ev.answer) {
+      ansHtml = '<div class="ev-ans-wrap">'
+        + '<button type="button" class="ev-ans-btn" data-ans="' + idAttr + '" aria-expanded="false">정답 보기</button>'
+        + '<div class="ev-ans" id="ans-' + idAttr + '">' + linkify(ev.answer) + '</div>'
+        + '</div>';
+    }
+    return '<div class="ev-row' + (done ? ' done' : '') + (past ? ' past' : '') + '" data-row="' + idAttr + '">'
+      + '<button type="button" class="ev-check" data-check="' + idAttr + '" role="checkbox" aria-checked="' + done + '" aria-label="응모 완료 체크: ' + esc(ev.title) + '">' + CHECK_SVG + '</button>'
+      + '<div class="ev-main">'
+      + '<div class="ev-meta">' + meta + '</div>'
+      + '<a class="ev-title" href="' + url + '" target="_blank" rel="noopener noreferrer" data-out="event" data-id="' + idAttr + '">' + esc(ev.title) + '</a>'
+      + '<div class="ev-prize">' + (ev.org ? '<span class="ev-org">' + esc(ev.org) + '</span> · ' : '') + esc(ev.prize) + '</div>'
+      + ansHtml
       + '</div>'
-      + ansBox
-      + '</div></div>';
+      + '<a class="ev-go" href="' + url + '" target="_blank" rel="noopener noreferrer" data-out="event" data-id="' + idAttr + '" aria-label="응모하기: ' + esc(ev.title) + '">' + ARROW_NE + '</a>'
+      + '</div>';
   }
 
-  function dateHeading(iso) {
-    var diff = dayDiff(iso);
-    var base = fmtKorean(iso);
-    if (state.mode === 'deadline') {
-      if (diff === 0) return '오늘 마감 · ' + base;
-      if (diff === 1) return '내일 마감 · ' + base;
-      if (diff === 2) return '모레 마감 · ' + base;
-      return base;
-    }
-    if (diff === 0) return '오늘 발표 · ' + base;
-    if (diff === 1) return '내일 발표 · ' + base;
-    return base;
-  }
-
-  function midAdHtml() {
-    return '<div class="ad-slot" style="margin-bottom:18px" aria-label="인피드 광고 영역">'
-      + '<div class="ad-copy"><strong>추천 앱테크 · 제휴 슬롯</strong> — 리스트 중간 네이티브 광고 자리</div>'
-      + '<span class="ad-tag">AD</span></div>';
-  }
-
-  function renderSections() {
-    var container = document.getElementById('sections');
-    var dayBar = document.getElementById('active-day-bar');
-    var summaryEl = document.getElementById('view-summary');
-
-    if (state.selectedDay !== 'all') {
-      dayBar.classList.add('show');
-      document.getElementById('active-day-label').textContent =
-        fmtKorean(state.selectedDay) + ' ' + (state.mode === 'deadline' ? '마감' : '발표') + ' 필터 중';
-    } else {
-      dayBar.classList.remove('show');
-    }
-
+  function renderEventList() {
+    var grid = $('ev-grid');
+    var emptyBox = $('ev-empty');
     if (!state.loaded) {
-      container.innerHTML = '<div class="empty">이벤트를 불러오는 중…</div>';
-      summaryEl.textContent = '';
+      grid.innerHTML = '';
+      showEvEmpty('이벤트를 불러오는 중…', '', '');
       return;
     }
     if (state.error) {
-      container.innerHTML = '<div class="empty"><strong>이벤트를 불러오지 못했어요.</strong>'
-        + '<span class="error-detail">' + esc(state.error) + '</span>'
-        + '<div><button type="button" class="mini-btn primary" data-retry>다시 시도</button></div></div>';
-      summaryEl.textContent = '';
+      grid.innerHTML = '';
+      showEvEmpty('이벤트를 불러오지 못했어요.', state.error, '<button type="button" class="mini-btn primary" data-ev-retry>다시 시도</button>');
       return;
     }
-
-    var items = filteredEvents();
-    var soonCount = items.filter(function (ev) { return isSoonDate(fieldOf(ev, state.mode)); }).length;
-    summaryEl.textContent = items.length ? ('3일 이내 ' + soonCount + '건 · 이후 ' + (items.length - soonCount) + '건') : '';
-
-    if (!items.length) {
-      var hasFilter = isFiltering() || state.hideDone;
-      container.innerHTML = '<div class="empty"><strong>조건에 맞는 이벤트가 없어요.</strong><br>'
-        + (hasFilter ? '검색어나 필터를 바꿔 보세요.' : '새 이벤트가 올라오면 여기에 표시됩니다.')
-        + (hasFilter ? '<div><button type="button" class="mini-btn primary" data-reset>필터 초기화</button></div>' : '')
-        + '</div>';
-      return;
-    }
-
-    var groups = {};
-    var dates = [];
-    items.forEach(function (ev) {
-      var d = fieldOf(ev, state.mode);
-      if (!groups[d]) { groups[d] = []; dates.push(d); }
-      groups[d].push(ev);
-    });
-    dates.sort();
-
-    var filtering = isFiltering();
-    var viewAll = state.view === 'all';
-    var html = '';
-
-    dates.forEach(function (date, idx) {
-      var list = groups[date];
-      var defaultOpen = filtering || viewAll ? true : isSoonDate(date);
-      var open = state.openOverrides.has(date) ? state.openOverrides.get(date) : defaultOpen;
-
-      var preview = (!filtering && !viewAll && !state.moreOpen.has(date)) ? PREVIEW_ROWS : Infinity;
-      var visible = list.slice(0, preview);
-      var hiddenCount = list.length - visible.length;
-
-      var rowsHtml = visible.map(rowHtml).join('');
-      if (hiddenCount > 0) {
-        rowsHtml += '<button type="button" class="more-btn" data-more="' + date + '">' + hiddenCount + '건 더 보기</button>';
-      }
-
-      var diff = dayDiff(date);
-      var soonMark = (state.mode === 'deadline' && diff === 0) ? '<span class="soon-dot" aria-hidden="true"></span>' : '';
-
-      html += '<section class="section' + (open ? '' : ' collapsed') + '" data-date="' + date + '">'
-        + '<button type="button" class="sec-toggle" data-toggle-section="' + date + '" aria-expanded="' + open + '">'
-        + '<span class="sec-title">' + soonMark + esc(dateHeading(date)) + '</span>'
-        + '<span class="sec-right"><span class="sec-count">' + list.length + '건</span>'
-        + '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-        + '</button>'
-        + '<div class="card">' + rowsHtml + '</div>'
-        + '</section>';
-
-      if (idx === 1 && dates.length > 2) html += midAdHtml();
-    });
-
-    container.innerHTML = html;
-  }
-
-  function renderFooterMeta() {
-    var stampEl = document.getElementById('data-stamp');
-    if (!stampEl) return;
-    if (state.meta && state.meta.generated_at) {
-      var g = String(state.meta.generated_at).replace('T', ' ').slice(0, 16);
-      stampEl.textContent = '마지막 자동 수집 ' + g + ' (KST) · 총 ' + activeEvents().length + '건';
-    } else {
-      stampEl.textContent = '체크 내역은 이 기기에만 저장됩니다';
-    }
-  }
-
-  function renderAll() {
-    renderHero();
-    renderPillCounts();
-    renderCalendar();
-    renderStrip();
-    renderSections();
-    renderFooterMeta();
-  }
-
-  // ── 상호작용 ──────────────────────────────────────────────
-  function toggleDone(id) {
-    if (state.done.has(id)) state.done.delete(id); else state.done.add(id);
-    saveDone(state.done);
-
-    if (state.hideDone) {
-      renderSections();
-      renderHero();
-      return;
-    }
-    var rows = document.querySelectorAll('[data-row="' + id + '"]');
-    Array.prototype.forEach.call(rows, function (row) {
-      var checked = isDone(id);
-      row.classList.toggle('done', checked);
-      var btn = row.querySelector('.check-btn');
-      if (btn) {
-        btn.classList.toggle('checked', checked);
-        btn.setAttribute('aria-pressed', String(checked));
-      }
-    });
-    renderHero();
-  }
-
-  function toggleSection(date) {
-    var filtering = isFiltering();
-    var defaultOpen = (filtering || state.view === 'all') ? true : isSoonDate(date);
-    var current = state.openOverrides.has(date) ? state.openOverrides.get(date) : defaultOpen;
-    state.openOverrides.set(date, !current);
-    renderSections();
-  }
-
-  function resetFilters() {
-    state.query = '';
-    state.selectedDay = 'all';
-    state.filter = 'all';
-    state.hideDone = false;
-    state.openOverrides.clear();
-    state.moreOpen.clear();
-    var search = document.getElementById('search');
-    if (search) search.value = '';
-    Array.prototype.forEach.call(document.querySelectorAll('.pill[data-filter]'), function (btn) {
-      var f = btn.getAttribute('data-filter');
-      if (f === 'hideDone') btn.classList.remove('active');
-      else btn.classList.toggle('active', f === 'all');
-    });
-    renderAll();
-  }
-
-  function setMode(mode) {
-    if (state.mode === mode) return;
-    state.mode = mode;
-    state.selectedDay = 'all';
-    state.openOverrides.clear();
-    state.moreOpen.clear();
-    Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (btn) {
-      var active = btn.getAttribute('data-mode') === mode;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
-    renderAll();
-  }
-
-  function setView(view) {
-    if (state.view === view) return;
-    state.view = view;
-    state.openOverrides.clear();
-    state.moreOpen.clear();
-    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (btn) {
-      var active = btn.getAttribute('data-view') === view;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    renderSections();
-  }
-
-  function setFilter(filter) {
-    state.filter = filter;
-    state.openOverrides.clear();
-    state.moreOpen.clear();
-    Array.prototype.forEach.call(document.querySelectorAll('.pill[data-filter]'), function (btn) {
-      var f = btn.getAttribute('data-filter');
-      if (f === 'hideDone') return;
-      var active = f === filter;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    renderAll();
-  }
-
-  function selectDay(date) {
-    state.selectedDay = state.selectedDay === date ? 'all' : date;
-    state.openOverrides.clear();
-    state.moreOpen.clear();
-    if (state.selectedDay !== 'all') {
-      var y = Number(state.selectedDay.slice(0, 4)), m = Number(state.selectedDay.slice(5, 7));
-      state.calYear = y; state.calMonth = m;
-    }
-    renderAll();
-  }
-
-  function bindEvents() {
-    // 검색
-    document.getElementById('search').addEventListener('input', function (e) {
-      state.query = e.target.value;
-      state.openOverrides.clear();
-      renderSections();
-    });
-
-    // 모드 전환 (마감일 / 발표일)
-    Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (btn) {
-      btn.addEventListener('click', function () { setMode(btn.getAttribute('data-mode')); });
-    });
-
-    // 보기 전환 (임박 3일 먼저 / 전체 보기)
-    Array.prototype.forEach.call(document.querySelectorAll('.view-btn'), function (btn) {
-      btn.addEventListener('click', function () { setView(btn.getAttribute('data-view')); });
-    });
-
-    // 필터 pill
-    Array.prototype.forEach.call(document.querySelectorAll('.pill[data-filter]'), function (btn) {
-      btn.addEventListener('click', function () {
-        var f = btn.getAttribute('data-filter');
-        if (f === 'hideDone') {
-          state.hideDone = !state.hideDone;
-          btn.classList.toggle('active', state.hideDone);
-          btn.setAttribute('aria-pressed', String(state.hideDone));
-          state.openOverrides.clear();
-          renderSections();
-          return;
+    var list = filteredEvents();
+    grid.classList.toggle('mine-view', state.ef === 'mine');
+    if (!list.length) {
+      grid.innerHTML = '';
+      if (state.ef === 'mine') {
+        if (mineList().length > 0) {
+          showEvEmpty('검색 결과가 없습니다', '다른 검색어로 찾아보세요.', '<button type="button" class="mini-btn primary" data-ev-reset>필터 초기화</button>');
+        } else {
+          showEvEmpty('아직 응모 체크한 이벤트가 없습니다', '이벤트 왼쪽 동그라미를 눌러 완료 체크하면 발표일 순으로 여기에 모아 보여 드려요.', '');
         }
-        setFilter(f);
-      });
-    });
-
-    // 달력 조작
-    document.getElementById('cal-prev').addEventListener('click', function () {
-      state.calMonth -= 1;
-      if (state.calMonth < 1) { state.calMonth = 12; state.calYear -= 1; }
-      renderCalendar();
-    });
-    document.getElementById('cal-next').addEventListener('click', function () {
-      state.calMonth += 1;
-      if (state.calMonth > 12) { state.calMonth = 1; state.calYear += 1; }
-      renderCalendar();
-    });
-    document.getElementById('cal-today').addEventListener('click', function () {
-      state.calYear = Number(TODAY.slice(0, 4));
-      state.calMonth = Number(TODAY.slice(5, 7));
-      renderCalendar();
-    });
-    document.getElementById('cal-grid').addEventListener('click', function (e) {
-      var cell = e.target.closest('[data-cal-day]');
-      if (cell) selectDay(cell.getAttribute('data-cal-day'));
-    });
-
-    // 모바일 날짜 스트립
-    document.getElementById('day-strip').addEventListener('click', function (e) {
-      var chip = e.target.closest('[data-day]');
-      if (!chip) return;
-      var d = chip.getAttribute('data-day');
-      if (d === 'all') {
-        state.selectedDay = 'all';
-        state.openOverrides.clear();
-        state.moreOpen.clear();
-        renderAll();
       } else {
-        selectDay(d);
+        showEvEmpty('조건에 맞는 이벤트가 없습니다', '다른 날짜나 필터로 찾아보세요.', '<button type="button" class="mini-btn primary" data-ev-reset>필터 초기화</button>');
       }
-    });
+      return;
+    }
+    emptyBox.classList.add('hidden');
+    var shown = list.slice(0, state.limit);
+    var html = shown.map(evRowHtml).join('');
+    if (list.length > shown.length) {
+      html += '<button type="button" class="more-btn" data-more-events>남은 ' + (list.length - shown.length) + '건 더 보기</button>';
+    }
+    grid.innerHTML = html;
+  }
 
-    // 선택한 날짜 해제
-    document.getElementById('clear-day').addEventListener('click', function () {
-      state.selectedDay = 'all';
-      state.openOverrides.clear();
-      state.moreOpen.clear();
-      renderAll();
-    });
-
-    // 모바일 달력 열기/닫기
-    document.getElementById('cal-toggle').addEventListener('click', function () {
-      var card = document.getElementById('cal-card');
-      var open = card.classList.toggle('open');
-      this.textContent = open ? '달력 닫기' : '달력 보기';
-      this.setAttribute('aria-expanded', String(open));
-    });
-
-    // 목록 내부 클릭 위임 (체크 · 정답 · 섹션 접기 · 더 보기 · 재시도 · 초기화)
-    document.getElementById('sections').addEventListener('click', function (e) {
-      var check = e.target.closest('[data-check]');
-      if (check) { toggleDone(check.getAttribute('data-check')); return; }
-
-      var ans = e.target.closest('[data-ans]');
-      if (ans) {
-        var id = ans.getAttribute('data-ans');
-        var box = document.getElementById('ans-' + id);
-        if (box) {
-          var open = box.classList.toggle('open');
-          ans.textContent = open ? '정답 닫기' : '정답 보기';
-          ans.setAttribute('aria-expanded', String(open));
-        }
+  function syncFilterUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#ev-filters .seg-btn'), function (btn) {
+      var f = btn.getAttribute('data-ef');
+      if (f === 'hideDone') {
+        btn.classList.toggle('active', state.hideDone);
+        btn.setAttribute('aria-pressed', String(state.hideDone));
         return;
       }
-
-      var secToggle = e.target.closest('[data-toggle-section]');
-      if (secToggle) { toggleSection(secToggle.getAttribute('data-toggle-section')); return; }
-
-      var more = e.target.closest('[data-more]');
-      if (more) {
-        state.moreOpen.add(more.getAttribute('data-more'));
-        renderSections();
-        return;
-      }
-
-      if (e.target.closest('[data-retry]')) { loadEvents(); return; }
-      if (e.target.closest('[data-reset]')) { resetFilters(); return; }
+      var on = f === state.ef;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
     });
+  }
+
+  function resetEventFilters() {
+    state.ef = 'all';
+    state.hideDone = false;
+    state.date = 'all';
+    state.query = '';
+    state.limit = PREVIEW_STEP;
+    var search = $('ev-search');
+    if (search) search.value = '';
+    syncFilterUI();
+    renderDateStrip();
+    renderEventList();
+  }
+
+  function toggleDone(id) {
+    var ev = state.byId[id] || (state.snaps[id] ? normalizeEvent(state.snaps[id]) : null);
+    var checked;
+    if (state.done.has(id)) {
+      state.done.delete(id);
+      delete state.snaps[id];
+      checked = false;
+    } else {
+      state.done.add(id);
+      if (ev) state.snaps[id] = snapshotOf(ev);
+      checked = true;
+    }
+    saveDone(state.done);
+    saveSnaps(state.snaps);
+    track('event_check', {
+      event_id: id,
+      event_title: ev ? ev.title : '',
+      event_category: ev ? ev.categoryLabel : '',
+      checked: checked,
+      announce: ev && ev.announce ? ev.announce : ''
+    });
+    renderEventSummary();
+    renderEventList();
+  }
+
+  // ── 상태 · 렌더링: 오늘의 핫딜 ────────────────────────────
+  var dlState = {
+    loaded: false,
+    error: '',
+    deals: [],
+    byId: {},
+    meta: null,
+    affiliate: {},
+    activeCat: 'all',
+    query: ''
+  };
+
+  // 스크래퍼가 cat을 못 넣은 예전 데이터용 간단 폴백 분류
+  var JS_OVERSEAS = /(알리익스프레스|알리|테무|아마존|큐텐|쉬인|타오바오|1688|iherb|aliexpress|temu|amazon|qoo10|shein)/i;
+  var JS_KW = {
+    food: ['커피', '음료', '콜라', '생수', '우유', '라면', '과자', '치킨', '피자', '버거', '빵', '초콜릿', '아이스크림', '밀키트', '삼겹살', '한돈', '한우', '계란', '대란', '김치', '햇반', '참치', '식품', '간식', '맥주', '소주', '만두', '떡볶이', '닭가슴살', '영양제', '홍삼'],
+    digital: ['모니터', '노트북', '컴퓨터', '키보드', '마우스', '스피커', '이어폰', '헤드폰', '애플', '아이폰', '아이패드', '에어팟', '맥북', '워치', '갤럭시', '삼성', '충전기', '케이블', '배터리', 'ssd', 'usb', '공유기', 'tv', '냉장고', '세탁기', '에어컨', '청소기', '전자제품', '가전', '그래픽카드', 'rtx', '라이젠', '닌텐도', '스팀', '게임', '태블릿'],
+    living: ['휴지', '화장지', '물티슈', '세제', '샴푸', '치약', '수건', '기저귀', '분유', '유모차', '장난감', '레고', '텀블러', '주방', '냄비', '프라이팬', '수납', '정리함', '마스크', '반려동물', '사료', '캠핑', '텐트', '생활용품'],
+    fashion: ['의류', '자켓', '재킷', '후드', '티셔츠', '맨투맨', '셔츠', '니트', '패딩', '다운', '바지', '청바지', '원피스', '신발', '운동화', '스니커즈', '가방', '백팩', '지갑', '시계', '모자', '양말', '무신사', '화장품', '뷰티', '토너', '세럼', '앰플', '크림', '립스틱', '쿠션', '선크림', '향수', '올리브영']
+  };
+  function classifyDealJS(d) {
+    var text = (d.store || '') + ' ' + (d.title || '');
+    var low = text.toLowerCase();
+    if (d.feed === 'deal_oversea' || JS_OVERSEAS.test(d.store || '') || JS_OVERSEAS.test(d.title || '')) return 'overseas';
+    if (d.price != null && d.price <= 2000) return 'won100';
+    var best = '', bestScore = 0;
+    Object.keys(JS_KW).forEach(function (cat) {
+      var s = 0;
+      JS_KW[cat].forEach(function (w) { if (low.indexOf(w.toLowerCase()) !== -1) s += 1; });
+      if (s > bestScore) { best = cat; bestScore = s; }
+    });
+    return best || 'living';
+  }
+
+  function normalizeDeal(raw) {
+    if (!raw || !raw.id || !raw.title) return null;
+    var cat = DEAL_CATS.indexOf(raw.cat) !== -1 ? raw.cat : classifyDealJS(raw);
+    var originalUrl = safeUrl(raw.original_url || '');
+    var sourceUrl = safeUrl(raw.url || '');
+    var affUrl = '';
+    if (raw.original_url && dlState.affiliate[raw.original_url]) affUrl = safeUrl(dlState.affiliate[raw.original_url]);
+    if (!affUrl && raw.url && dlState.affiliate[raw.url]) affUrl = safeUrl(dlState.affiliate[raw.url]);
+    var link = affUrl || originalUrl || sourceUrl || '#';
+    var price = (typeof raw.price === 'number' && isFinite(raw.price)) ? raw.price : null;
+    var priceText = raw.price_text ? String(raw.price_text) : (price != null ? fmtWon(price) : '');
+    if (priceText === '0원' || priceText === '') priceText = price != null ? fmtWon(price) : '가격 확인';
+    var ageH = raw.age_hours != null ? Number(raw.age_hours) : null;
+    if (raw.posted_at) {
+      var t = Date.parse(raw.posted_at);
+      if (!isNaN(t)) ageH = Math.max(0, (Date.now() - t) / 3600000);
+    }
+    var imgPath = raw.image ? ('./' + String(raw.image).replace(/^\.?\//, '')) : '';
+    return {
+      id: String(raw.id),
+      title: String(raw.title),
+      store: raw.store ? String(raw.store) : '기타',
+      cat: cat,
+      price: price,
+      priceText: priceText,
+      shipping: raw.shipping ? String(raw.shipping) : '',
+      image: imgPath,
+      source: raw.source ? String(raw.source) : '',
+      sourceLabel: raw.source_label || SOURCE_LABEL[raw.source] || '핫딜',
+      url: sourceUrl,
+      originalUrl: originalUrl,
+      affiliateUrl: affUrl,
+      link: link,
+      isAffiliate: !!affUrl,
+      postedAt: raw.posted_at || '',
+      ageH: ageH,
+      score: Number(raw.score) || 0,
+      upvotes: Number(raw.upvotes) || 0,
+      comments: Number(raw.comments) || 0,
+      views: Number(raw.views) || 0,
+      fire: !!raw.fire
+    };
+  }
+
+  function dealStatText(d) {
+    var parts = [];
+    if (d.upvotes) parts.push('추천 ' + d.upvotes);
+    if (d.comments) parts.push('댓글 ' + d.comments);
+    if (!parts.length && d.views) parts.push('조회 ' + fmtNum(d.views));
+    return parts.length ? parts.join(' · ') : (d.sourceLabel + ' 인기 딜');
+  }
+  function dealNoteText(d) {
+    var s = dealStatText(d);
+    return s.indexOf(d.sourceLabel) === 0 ? s : (s + ' · ' + d.sourceLabel);
+  }
+  function dealBadge(d) {
+    if (d.cat === 'won100') {
+      if (d.price != null && d.price <= 100) return { text: '100원딜', hot: true };
+      if (d.price != null && d.price <= 1000) return { text: '1천원 이하', hot: true };
+      return { text: '가성비딜', hot: true };
+    }
+    if (d.fire) return { text: '초핫딜', hot: true };
+    if (d.ageH != null && d.ageH <= 6) return { text: 'NEW', hot: false };
+    if (d.upvotes >= 25) return { text: '인기', hot: false };
+    return { text: d.sourceLabel, hot: false };
+  }
+  function dealRel(d) { return d.isAffiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'; }
+
+  function featureHTML(d) {
+    var badge = dealBadge(d);
+    var img = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" width="640" height="640" decoding="async" onerror="this.parentNode.classList.add(\'img-missing\');this.remove();">' : '';
+    return '<a class="feature-card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
+      + '<div class="f-copy">'
+      + '<div class="f-kick">오늘의 베스트 딜</div>'
+      + '<h2 class="f-title">' + esc(d.title) + '</h2>'
+      + '<p class="f-note">' + esc(dealNoteText(d)) + '</p>'
+      + '<div class="f-price"><span class="f-now">' + esc(d.priceText) + '</span></div>'
+      + '<div class="f-meta"><span class="store">' + esc(d.store) + '</span>'
+      + (d.shipping ? '<span>·</span><span>' + esc(d.shipping) + '</span>' : '')
+      + (d.ageH != null ? '<span>·</span><span>' + esc(timeAgo(d.ageH)) + '</span>' : '')
+      + '</div>'
+      + '<span class="f-cta">특가 확인하기 ' + ARROW_RIGHT + '</span>'
+      + '</div>'
+      + '<div class="feature-media' + (d.image ? '' : ' img-missing') + '">' + img
+      + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
+      + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
+      + '</div>'
+      + '</a>';
+  }
+
+  function cardHTML(d) {
+    var badge = dealBadge(d);
+    var img = d.image ? '<img src="' + esc(d.image) + '" alt="' + esc(d.title) + '" width="300" height="300" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'img-missing\');this.remove();">' : '';
+    return '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="' + dealRel(d) + '" data-out="deal" data-id="' + esc(d.id) + '">'
+      + '<div class="card-media' + (d.image ? '' : ' img-missing') + '">' + img
+      + '<span class="badge' + (badge.hot ? ' hot' : '') + '">' + esc(badge.text) + '</span>'
+      + '<span class="media-fallback" aria-hidden="true">' + esc(d.store) + '</span>'
+      + '</div>'
+      + '<div class="card-body">'
+      + '<div class="card-meta"><span class="store">' + esc(d.store) + '</span>'
+      + (d.shipping ? '<span class="sep"></span><span>' + esc(d.shipping) + '</span>' : '')
+      + '</div>'
+      + '<h3 class="card-title">' + esc(d.title) + '</h3>'
+      + '<div class="card-note">' + esc(dealStatText(d)) + '</div>'
+      + '<div class="card-price"><span class="now">' + esc(d.priceText) + '</span></div>'
+      + '<div class="card-sub"><span class="src">' + esc(d.sourceLabel) + '</span><span class="time">' + esc(timeAgo(d.ageH)) + '</span></div>'
+      + '</div>'
+      + '</a>';
+  }
+
+  function showDlEmpty(title, sub, actionHtml) {
+    var box = $('dl-empty');
+    box.innerHTML = '<div class="empty-t">' + esc(title) + '</div>'
+      + (sub ? '<div class="empty-s">' + esc(sub) + '</div>' : '')
+      + (actionHtml || '');
+    box.classList.remove('hidden');
+  }
+
+  function renderDeals() {
+    var grid = $('dl-grid');
+    var feature = $('dl-feature');
+    if (!dlState.loaded) {
+      grid.innerHTML = '';
+      feature.classList.add('hidden');
+      feature.innerHTML = '';
+      showDlEmpty('핫딜을 불러오는 중…', '', '');
+      return;
+    }
+    if (dlState.error) {
+      grid.innerHTML = '';
+      feature.classList.add('hidden');
+      feature.innerHTML = '';
+      showDlEmpty('핫딜을 불러오지 못했어요.', dlState.error, '<button type="button" class="mini-btn primary" data-dl-retry>다시 시도</button>');
+      $('dl-count').textContent = '0';
+      return;
+    }
+    var q = dlState.query.trim().toLowerCase();
+    var filtered = dlState.deals.filter(function (d) {
+      if (dlState.activeCat !== 'all' && d.cat !== dlState.activeCat) return false;
+      if (q) {
+        var hay = [d.title, d.store, d.sourceLabel, CAT_LABEL[d.cat] || '', d.priceText].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var showFeature = dlState.activeCat === 'all' && !q && filtered.length > 0;
+    feature.classList.toggle('hidden', !showFeature);
+    var gridList = filtered;
+    if (showFeature) {
+      feature.innerHTML = featureHTML(filtered[0]);
+      gridList = filtered.slice(1);
+    } else {
+      feature.innerHTML = '';
+    }
+    $('dl-count').textContent = filtered.length;
+    $('dl-heading').textContent = CAT_LABEL[dlState.activeCat] || '오늘의 핫딜';
+    grid.innerHTML = gridList.map(cardHTML).join('');
+    if (!filtered.length) {
+      if (q) showDlEmpty('검색 결과가 없습니다', '다른 상품명이나 카테고리로 찾아보세요.', '');
+      else showDlEmpty((CAT_LABEL[dlState.activeCat] || '이 카테고리') + '에 아직 등록된 딜이 없습니다', '잠시 후 다시 확인해 주세요.', '');
+    } else {
+      $('dl-empty').classList.add('hidden');
+    }
+  }
+
+  // ── Masthead · footer 메타 ────────────────────────────────
+  function renderMast() {
+    var md = $('mast-date');
+    if (md) md.textContent = enDate(TODAY);
+    var stamps = [];
+    if (state.meta && state.meta.generated_at) stamps.push(String(state.meta.generated_at));
+    if (dlState.meta && dlState.meta.generated_at) stamps.push(String(dlState.meta.generated_at));
+    var best = null, bestT = -Infinity;
+    stamps.forEach(function (s) {
+      var t = Date.parse(s);
+      if (!isNaN(t) && t > bestT) { bestT = t; best = s; }
+    });
+    var m = best ? best.match(/T(\d{2}:\d{2})/) : null;
+    var upd = $('mast-updated');
+    if (upd) upd.textContent = m ? (m[1] + ' 갱신') : '매일 12:00 갱신';
+  }
+
+  function renderFoot() {
+    var el = $('foot-stamp');
+    if (!el) return;
+    var parts = [];
+    if (state.loaded && !state.error) parts.push('무료 이벤트 ' + activeEvents().length + '건');
+    if (dlState.loaded && !dlState.error) parts.push('오늘의 핫딜 ' + dlState.deals.length + '건');
+    parts.push('매일 12:00 자동 갱신');
+    el.textContent = parts.join(' · ');
+  }
+
+  // ── 탭 · 해시 라우팅 ──────────────────────────────────────
+  function tabFromHash() {
+    return location.hash.replace(/^#/, '') === 'deals' ? 'deals' : 'events';
+  }
+
+  function setTab(which, opts) {
+    opts = opts || {};
+    var prev = state.tab;
+    var isDeals = which === 'deals';
+    state.tab = which;
+    $('tab-events').classList.toggle('active', !isDeals);
+    $('tab-deals').classList.toggle('active', isDeals);
+    $('tab-events').setAttribute('aria-selected', String(!isDeals));
+    $('tab-deals').setAttribute('aria-selected', String(isDeals));
+    $('view-events').classList.toggle('hidden', isDeals);
+    $('view-deals').classList.toggle('hidden', !isDeals);
+    if (opts.updateHash) {
+      try {
+        if (isDeals) history.replaceState(null, '', location.pathname + location.search + '#deals');
+        else history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {
+        location.hash = isDeals ? 'deals' : '';
+      }
+    }
+    if (opts.track && prev !== which) track('tab_switch', { tab: which, previous_tab: prev });
+    if (isDeals) renderDeals();
+    else { renderEventSummary(); renderEventList(); }
   }
 
   // ── 데이터 로드 ───────────────────────────────────────────
   function loadEvents() {
     state.error = '';
     state.loaded = false;
-    renderSections();
+    renderEventList();
     fetch('./data/events.json', { cache: 'no-cache' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -712,22 +746,230 @@
         if (!Array.isArray(list)) throw new Error('events.json 형식이 올바르지 않습니다');
         state.meta = Array.isArray(data) ? null : data;
         state.events = list.map(normalizeEvent).filter(Boolean);
+        state.byId = {};
+        state.events.forEach(function (ev) { state.byId[ev.id] = ev; });
+        pruneSnaps();
+        refreshSnapsFromLive();
         state.loaded = true;
-        renderAll();
+        renderEventSummary();
+        renderDateStrip();
+        renderEventList();
+        renderMast();
+        renderFoot();
       })
       .catch(function (err) {
         state.loaded = true;
         state.error = (err && err.message) ? err.message : String(err);
         state.events = [];
-        renderAll();
+        state.byId = {};
+        renderEventSummary();
+        renderDateStrip();
+        renderEventList();
+        renderMast();
+        renderFoot();
       });
   }
 
+  function loadDeals() {
+    dlState.error = '';
+    dlState.loaded = false;
+    renderDeals();
+    fetch('./data/affiliate_links.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (map) {
+        dlState.affiliate = (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+        return fetch('./data/hotdeals.json', { cache: 'no-cache' });
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var list = Array.isArray(data) ? data : (data && data.deals);
+        if (!Array.isArray(list)) throw new Error('hotdeals.json 형식이 올바르지 않습니다');
+        dlState.meta = Array.isArray(data) ? null : data;
+        dlState.deals = list.map(normalizeDeal).filter(Boolean);
+        dlState.byId = {};
+        dlState.deals.forEach(function (d) { dlState.byId[d.id] = d; });
+        dlState.loaded = true;
+        $('tab-deals-n').textContent = dlState.deals.length;
+        renderDeals();
+        renderMast();
+        renderFoot();
+      })
+      .catch(function (err) {
+        dlState.loaded = true;
+        dlState.error = (err && err.message) ? err.message : String(err);
+        dlState.deals = [];
+        dlState.byId = {};
+        renderDeals();
+        renderMast();
+        renderFoot();
+      });
+  }
+
+  // ── 이벤트 바인딩 ─────────────────────────────────────────
+  function bindTabs() {
+    $('tab-events').addEventListener('click', function () { setTab('events', { updateHash: true, track: true }); });
+    $('tab-deals').addEventListener('click', function () { setTab('deals', { updateHash: true, track: true }); });
+    window.addEventListener('hashchange', function () { setTab(tabFromHash(), {}); });
+  }
+
+  function bindEventsView() {
+    $('ev-filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ef]');
+      if (!btn) return;
+      var f = btn.getAttribute('data-ef');
+      if (f === 'hideDone') {
+        state.hideDone = !state.hideDone;
+        syncFilterUI();
+        state.limit = PREVIEW_STEP;
+        renderEventList();
+        track('filter_click', { filter: 'hideDone', active: state.hideDone });
+        return;
+      }
+      state.ef = f;
+      if (f === 'mine') state.date = 'all';
+      syncFilterUI();
+      state.limit = PREVIEW_STEP;
+      renderDateStrip();
+      renderEventList();
+      track('filter_click', { filter: f });
+    });
+
+    $('ev-dates').addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-date]');
+      if (!chip) return;
+      var d = chip.getAttribute('data-date');
+      state.date = state.date === d && d !== 'all' ? 'all' : d;
+      state.limit = PREVIEW_STEP;
+      renderDateStrip();
+      renderEventList();
+      track('date_select', { date: state.date });
+    });
+
+    $('ev-search').addEventListener('input', function (e) {
+      state.query = e.target.value || '';
+      state.limit = PREVIEW_STEP;
+      renderEventList();
+    });
+
+    $('ev-empty').addEventListener('click', function (e) {
+      if (e.target.closest('[data-ev-retry]')) { loadEvents(); return; }
+      if (e.target.closest('[data-ev-reset]')) { resetEventFilters(); }
+    });
+
+    $('ev-grid').addEventListener('click', function (e) {
+      var out = e.target.closest('a[data-out="event"]');
+      if (out) {
+        var oid = out.getAttribute('data-id');
+        var oev = state.byId[oid] || (state.snaps[oid] ? normalizeEvent(state.snaps[oid]) : null);
+        track('event_click', {
+          item_id: oid,
+          item_name: oev ? oev.title : '',
+          category: oev ? oev.categoryLabel : '',
+          source: 'events',
+          outbound_url: out.href
+        });
+        return; // 새 창으로 이동(기본 동작)은 그대로 둔다
+      }
+      var ansBtn = e.target.closest('[data-ans]');
+      if (ansBtn) {
+        var aid = ansBtn.getAttribute('data-ans');
+        var box = $('ans-' + aid);
+        if (box) {
+          var open = box.classList.toggle('open');
+          ansBtn.textContent = open ? '정답 닫기' : '정답 보기';
+          ansBtn.setAttribute('aria-expanded', String(open));
+        }
+        return;
+      }
+      var chk = e.target.closest('[data-check]');
+      if (chk) {
+        toggleDone(chk.getAttribute('data-check'));
+        return;
+      }
+      if (e.target.closest('[data-more-events]')) {
+        state.limit += PREVIEW_STEP;
+        renderEventList();
+        return;
+      }
+      if (e.target.closest('.ev-ans')) return;
+      var row = e.target.closest('.ev-row');
+      if (row) toggleDone(row.getAttribute('data-row'));
+    });
+  }
+
+  function bindDealsView() {
+    $('dl-cats').addEventListener('click', function (e) {
+      var btn = e.target.closest('.cat');
+      if (!btn) return;
+      var cat = btn.getAttribute('data-cat');
+      dlState.activeCat = cat;
+      Array.prototype.forEach.call($('dl-cats').querySelectorAll('.cat'), function (c) {
+        var on = c === btn;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-selected', String(on));
+      });
+      if (btn.scrollIntoView) {
+        try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (err) { /* ignore */ }
+      }
+      renderDeals();
+      track('category_click', { category: cat, category_label: CAT_LABEL[cat] || cat });
+    });
+
+    $('dl-search').addEventListener('input', function (e) {
+      dlState.query = e.target.value || '';
+      renderDeals();
+    });
+
+    $('dl-empty').addEventListener('click', function (e) {
+      if (e.target.closest('[data-dl-retry]')) loadDeals();
+    });
+
+    $('view-deals').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-out]');
+      if (!a) return;
+      var out = a.getAttribute('data-out');
+      if (out === 'coupang_banner') {
+        track('deal_click', {
+          item_id: 'coupang_partners_banner',
+          item_name: '쿠팡 오늘의 골드박스 · 로켓특가',
+          link_type: 'affiliate_banner',
+          is_affiliate: true,
+          outbound_url: a.href
+        });
+        return;
+      }
+      var id = a.getAttribute('data-id');
+      var d = dlState.byId[id];
+      track('deal_click', {
+        item_id: id,
+        item_name: d ? d.title : '',
+        store: d ? d.store : '',
+        category: d ? d.cat : '',
+        source: d ? d.source : '',
+        link_type: d && d.isAffiliate ? 'affiliate' : 'deal',
+        is_affiliate: !!(d && d.isAffiliate),
+        outbound_url: a.href
+      });
+    });
+  }
+
   function init() {
-    document.getElementById('hero-date').textContent = fmtKoreanFull(TODAY);
-    bindEvents();
-    renderAll();
+    bindTabs();
+    bindEventsView();
+    bindDealsView();
+    syncFilterUI();
+    setTab(tabFromHash(), {});
+    renderMast();
+    renderEventSummary();
+    renderDateStrip();
+    renderEventList();
+    renderDeals();
     loadEvents();
+    loadDeals();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -1,7 +1,7 @@
 # 🗓️ 쌀먹 캘린더
 
-초기 비용 0원으로 운영하는 **무료 경품 · 설문 · 퀴즈 마감 달력** 웹사이트입니다.
-Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시간)에 공개 이벤트 목록을 자동으로 다시 수집해 `data/events.json`을 갱신하고 Cloudflare Pages(`todayssal`)에 다시 배포합니다.
+초기 비용 0원으로 운영하는 **무료 경품 · 설문 · 퀴즈 마감 달력 + 오늘의 핫딜** 웹사이트입니다.
+Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시간)에 공개 이벤트 목록과 커뮤니티 핫딜을 자동으로 다시 수집해 `data/events.json`·`data/hotdeals.json`·`data/img/`를 갱신하고 Cloudflare Pages(`todayssal`)에 다시 배포합니다.
 
 - 공개 주소: <https://todayssal.pages.dev/>
 - 저장소: <https://github.com/amelikano/ssal>
@@ -9,18 +9,18 @@ Cloudflare Pages에 그대로 배포할 수 있고, 매일 낮 12시(한국시�
 
 ## 주요 기능
 
-- **월간 달력**: 이벤트가 있는 날짜에 점 표시. 날짜를 누르면 그날 마감(또는 발표) 이벤트만 모아 봅니다. 마감일 / 발표일 모드 전환.
-- **상단 요약 카드**: 오늘 날짜, 오늘 마감 건수, 전체 건수, 마감 임박(3일 이내) 응모 진행률 바.
-- **대량 데이터 대응**: 300건 이상의 이벤트도 답답하지 않도록
-  - `마감 임박 3일 먼저` / `전체 보기` 전환
-  - 날짜 섹션 접기·펼치기, 날짜별 `N건 더 보기`
-  - `고액 경품`(치킨·1만원 이상 상품권·전자기기 등) 필터 칩
-- **필터**: `전체` · `로그인X` · `10초 컷` · `인스타·SNS` · `고액 경품` · `완료 숨기기`
-- **검색**: 기관, 경품, 제목, 정답 키워드 검색
-- **응모 완료 체크**: `localStorage`에 기기에만 저장(서버 전송 없음)
+- **두 개의 탭**: `무료 이벤트`(기본 진입) · `오늘의 핫딜`. 핫딜 탭은 `https://todayssal.pages.dev/#deals` 해시 라우팅으로 바로 열 수 있습니다.
+- **상단 요약 카드(무료 이벤트)**: 남은 이벤트 수, 참여 완료 진행률 바, 오늘 마감 건수.
+- **마감일 빠른 선택**: 이벤트가 있는 마감일을 가로 칩(`오늘`·`내일` 등)으로 보여 주고, 누르면 그날 마감 이벤트만 모아 봅니다.
+- **필터**: `전체` · `내 응모·발표일` · `로그인X` · `10초 컷` · `인스타·SNS` · `고액 경품` · `완료 숨기기`
+- **내 응모·발표일**: 체크한 이벤트를 당첨자 발표일 오름차순으로 모아 보여 줍니다. 마감이 지나 `events.json`에서 빠진 이벤트도 `localStorage` 스냅샷 캐시(`ssalmeok:checked-meta:v1`)로 **발표일+3일**(발표일이 없으면 마감일+3일)까지 남아 있습니다.
+- **이벤트 검색**: 기관, 경품, 제목, 정답 키워드 검색. `60건 더 보기` 방식으로 300건 이상도 빠르게 렌더링.
+- **응모 완료 체크**: 기존 저장 키 `ssalmeok:done:v1` 그대로 `localStorage`에 기기에만 저장(서버 전송 없음). ID가 유지되어 기존 사용자의 체크가 보존됩니다.
 - **정답 보기**: 확인된 퀴즈 정답·시크릿 키워드·SNS 참여 방법을 카드에서 펼쳐 봅니다.
-- **라이트/다크 자동**, PC 2열 레이아웃 + 모바일 단일 컬럼, Pretendard 기반 타이포그래피
-- **광고 슬롯**(사이드바 · 인피드 · 하단)과 애드센스 심사 대비 콘텐츠 페이지(`guide.html`, `privacy.html`)
+- **오늘의 핫딜**: 7개 카테고리(`전체` · `100원·무료체감` · `식품·음료` · `생필품·육아` · `디지털·가전` · `패션·뷰티` · `해외직구·알리`), 점수 1위 스포트라이트 카드, 2열(모바일)·3~4열(데스크탑) 상품 그리드, 검색, 가격·배송비·추천/댓글/조회·경과 시간 표시. 썸네일은 `data/img/`에 로컬 저장해 서명 URL 만료를 피합니다.
+- **쿠팡 파트너스 배너 · 고지**: 카테고리 레일 아래 `쿠팡 오늘의 골드박스 · 로켓특가` 배너(`rel="sponsored noopener"`)와 필수 고지 문구 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”를 배너 하단·하단 고지에 표시합니다.
+- **GA4 이벤트 추적**: `tab_switch`, `category_click`, `filter_click`, `date_select`, `event_check`, `event_click`, `deal_click`(제휴 링크 포함) 이벤트를 `gtag('event', …)`로 전송합니다.
+- **다크 모드 자동**, Pretendard 타이포그래피, 애드센스 심사 대비 콘텐츠 페이지(`guide.html`, `privacy.html`)
 
 ## 폴더 구조
 
@@ -34,11 +34,16 @@ ssalmeok-web/
 │   ├── app.js                 이벤트 로딩·달력·필터·검색·체크 저장
 │   └── favicon.svg
 ├── data/
-│   └── events.json            자동 수집 결과 (크롤러가 생성)
+│   ├── events.json            무료 이벤트 자동 수집 결과 (collect_events.py)
+│   ├── hotdeals.json          오늘의 핫딜 자동 수집 결과 (collect_hotdeals.py)
+│   ├── affiliate_links.json   original_url → 제휴 URL 매핑 (선택, 예: 쿠팡 파트너스)
+│   └── img/<deal_id>.jpg      핫딜 썸네일 로컬 캐시 (300px JPEG)
 ├── scripts/
 │   ├── collect_events.py      다중 소스 이벤트 수집·정규화·중복 제거
+│   ├── collect_hotdeals.py    아카라이브·클리앙·딜바다 핫딜 수집·점수화·썸네일 저장
+│   ├── deploy_pages.py        Cloudflare Pages Direct Upload 배포
 │   └── seed_events.json       직접 확인한 이벤트 시드(응모 링크·정답·발표일)
-├── requirements.txt           의존성 (표준 라이브러리만 사용 → 외부 패키지 없음)
+├── requirements.txt           의존성 (collect_events는 표준 라이브러리만, collect_hotdeals는 Pillow 사용)
 ├── robots.txt · sitemap.xml · .nojekyll
 └── .github/workflows/update-events.yml
 ```
@@ -104,6 +109,27 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
   (제목·응모 링크·정답·발표일은 직접 확인한 시드와 정리된 목록을 우선, 마감일은 다수결)
 - 한 소스가 실패해도 나머지 소스로 계속 진행하며, 직전 `data/events.json`에 있던 그 소스의 이벤트로 빈자리를 메웁니다.
 
+## 오늘의 핫딜 수집기 (`scripts/collect_hotdeals.py`)
+
+표준 라이브러리 + **Pillow**(`requirements.txt`)로 동작합니다. Pillow가 없어도 원본 소형 썸네일을 그대로 저장하며 실행됩니다.
+
+- 수집원: `arca.live/b/hotdeal` 초핫딜(`?mode=best`, 최대 6페이지)·최신글(최대 8페이지), `clien.net` 알뜰구매(robots 규칙에 따라 쿼리 없는 1페이지), `dealbada.com` 국내핫딜(최대 5페이지)·해외핫딜(`deal_oversea`, 최대 2페이지)
+- 진짜 핫딜 판별: 가격>0·광고/이벤트 아님·품절/종료 아님·7일(168시간) 이내, 참여도 기준(arca 추천 5·불꽃·댓글 15 + 댓글 3, clien 추천 3·댓글 5, dealbada 조회 500)
+- 점수: `3×min(추천,50) + 0.5×min(댓글,100) + min(조회,20000)/1000 + (불꽃 3)` — 점수 높은 딜이 스포트라이트/앞쪽에 배치됩니다.
+- 누적: 기존 `data/hotdeals.json`과 합쳐 7일 지난 딜·품절/종료 딜을 정리합니다(매일 100건 이상 활성 딜 유지 목표).
+- 원본 구매 링크: arca 상세 페이지의 `링크`(unsafelink 래퍼 제거)를 `original_url`로 저장하고, 상대경로·경고 페이지·비-http 링크는 버립니다.
+- 카테고리 자동 분류(`cat`): `overseas`(알리·테무·아마존·딜바다 해외) → `won100`(2,000원 이하·100원/0원/무료 키워드) → `food`·`living`·`digital`·`fashion` 키워드 점수 + 원문 카테고리 힌트.
+- 썸네일: 각 소스의 고화질 썸네일을 받아 상단 정사각 크롭 → 300×300 JPEG(품질 82)로 `data/img/<deal_id>.jpg`에 저장하고, 더 이상 쓰지 않는 이미지는 정리합니다.
+- 제휴 링크: `data/affiliate_links.json`에 `{"{original_url}": "{affiliate_url}"}` 형식으로 적어 두면 프론트에서 해당 딜의 링크를 자동으로 교체합니다(원본 URL은 그대로 보존).
+
+```bash
+python3 scripts/collect_hotdeals.py                       # 전체 수집 (기본 delay 1.0s)
+python3 scripts/collect_hotdeals.py --no-images --no-detail --arca-new-pages 2   # 빠른 점검
+python3 scripts/collect_hotdeals.py --delay 0.7           # 로컬에서 조금 빠르게
+```
+
+`data/hotdeals.json` 필드: `id`, `source`, `feed`, `url`, `source_label`, `title`, `store`, `price`, `price_text`, `delivery`, `shipping`, `category_raw`, `cat`, `original_url`, `detail_at`, `image`, `posted_at`, `first_seen`, `last_seen`, `score`, `upvotes`, `comments`, `views`, `fire` 및 상단의 `generated_at`, `count`, `counts`(카테고리·소스별·이미지·원본링크 수), `sources`.
+
 ## GitHub Actions 자동 갱신
 
 > 저장소 파일 목록에 `.github/workflows/update-events.yml`이 없다면, `scripts/update-events.workflow.yml`에 같은 내용이 있습니다. GitHub에서 **Add file → Create new file** 로 경로를 `.github/workflows/update-events.yml`로 지정하고 이 파일 내용을 그대로 붙여 넣어 커밋하세요.
@@ -113,7 +139,7 @@ python3 scripts/collect_events.py --quiet         # 요약 로그 끄기
 
 - 실행 시각: 매일 **12:00 KST** (`cron: '0 3 * * *'`, 03:00 UTC) + 수동 실행(`workflow_dispatch`)
 - `permissions: contents: write` 로 `GITHUB_TOKEN`이 저장소에 커밋·푸시할 수 있게 함
-- `python scripts/collect_events.py --today "$(TZ=Asia/Seoul date +%F)"` 실행 → JSON 검증 → `data/events.json`이 바뀐 경우에만 `github-actions[bot]` 이름으로 커밋·푸시 → `python scripts/deploy_pages.py`로 Cloudflare Pages(`todayssal`) 배포(저장소 시크릿 `CF_PAGES_TOKEN` 사용)
+- `python scripts/collect_events.py --today "$(TZ=Asia/Seoul date +%F)"` 실행 → `python scripts/collect_hotdeals.py` 실행(실패해도 `continue-on-error`로 기존 핫딜 데이터를 유지한 채 계속) → JSON 검증 → `data/`(events·hotdeals·img)가 바뀐 경우에만 `github-actions[bot]` 이름으로 커밋·푸시 → `python scripts/deploy_pages.py`로 Cloudflare Pages(`todayssal`) 배포(저장소 시크릿 `CF_PAGES_TOKEN` 사용)
 - 첫 실행은 Actions 탭에서 `Update events data` → **Run workflow** 를 누르거나:
 
 ```bash
@@ -128,7 +154,7 @@ gh run list --workflow update-events.yml -R amelikano/ssal
 ### 1) Cloudflare Pages (현재 배포 방식)
 
 - 프로젝트: `todayssal` → <https://todayssal.pages.dev/> (Direct Upload 프로젝트, `production_branch=main`)
-- 공개 파일 9개(`index.html`, `guide.html`, `privacy.html`, `assets/*`, `data/events.json`, `robots.txt`, `sitemap.xml`)만 골라 Cloudflare Pages API로 배포한다. README·scripts 등 저장소 파일은 배포에서 자동 제외된다.
+- 공개 파일(`index.html`, `guide.html`, `privacy.html`, `assets/*`, `data/events.json`, `data/hotdeals.json`, `data/affiliate_links.json`, `data/img/*`, `robots.txt`, `sitemap.xml`)만 골라 Cloudflare Pages API로 배포한다. README·scripts 등 저장소 파일은 배포에서 자동 제외된다.
 
 ```bash
 cd work/ssalmeok-web
@@ -145,14 +171,15 @@ CF_PAGES_TOKEN="$CF_PAGES_TOKEN" python3 scripts/deploy_pages.py --message "chor
 2. 저장소 **Settings → Pages → Build and deployment → Source: Deploy from a branch**, Branch: `main` / `/ (root)` 선택.
 3. 1~2분 뒤 `https://<계정>.github.io/<저장소>/` 에서 열립니다.
 
-## 구글 애드센스 준비
+## 광고 · 제휴 고지
 
-- 광고 슬롯은 `index.html`의 `.ad-slot` 3곳(사이드바 300×250, 목록 중간, 하단)에 자리 표시자로 있습니다. 승인 후 애드센스 코드를 해당 슬롯이나 `</head>`에 넣고 자리 표시자를 교체하면 됩니다.
-- 심사에 도움이 되도록 `guide.html`(참여 가이드·당첨 팁·FAQ·데이터 출처), `privacy.html`(개인정보처리방침), `robots.txt`, `sitemap.xml`을 포함했습니다.
+- 현재 수익화는 **오늘의 핫딜** 화면의 쿠팡 파트너스 배너(`https://link.coupang.com/a/jC3p0vwITY`, `rel="sponsored noopener"`)와 `data/affiliate_links.json` 기반 제휴 링크 교체입니다. 핫딜 화면 배너 하단과 하단 고지에 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”라는 필수 고지 문구를 표시합니다.
+- 향후 애드센스를 붙일 때는 `index.html`의 `</head>`에 코드를 추가하고 `<main>` 안에 광고 영역을 넣으면 됩니다. 심사용 콘텐츠 페이지로 `guide.html`(참여 가이드·당첨 팁·FAQ·데이터 출처), `privacy.html`(개인정보처리방침), `robots.txt`, `sitemap.xml`을 포함했습니다.
 - 승인 후 `ads.txt`(게시자 ID 포함)를 루트에 추가하세요.
 
 ## 주의 · 면책
 
-- 이 사이트는 공개된 이벤트 정보를 정리해 안내만 합니다. 응모 대행·당첨 예측·당첨 보장을 하지 않습니다.
+- 이 사이트는 공개된 이벤트 정보와 핫딜 정보를 정리해 안내만 합니다. 응모 대행·당첨 예측·당첨 보장·상품 판매를 하지 않습니다.
+- 핫딜의 가격·배송비·재고·품절 여부는 쇼핑몰 사정으로 바뀔 수 있으며, 일부 링크는 제휴 마케팅 링크(쿠팡 파트너스 등)입니다.
 - 마감일·경품·당첨 인원·참여 자격은 주최 기관 사정으로 바뀔 수 있으며, **주최 기관의 공지가 항상 우선**합니다.
 - 개인정보는 공식 응모 페이지에만 입력하세요. 사이트는 개인정보를 수집하지 않고, 완료 체크는 브라우저에만 저장됩니다.
