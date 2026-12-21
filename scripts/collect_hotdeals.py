@@ -78,6 +78,12 @@ MAX_AGE_HOURS = 336          # 14일
 DEAL_LIST_DELAY = 0.2        # 목록·상세 요청 간격 — 서버 부담 최소화
 IMG_SIZE = 300               # 저장 썸네일 한 변(px)
 IMG_QUALITY = 82
+# 배지·아이콘(Choice 110x42, 한국발송 222x64, 48x48 등)을 썸네일로 저장하지 않는다.
+THUMB_MIN_SIDE = 100         # 짧은 변이 이보다 작으면 배지/아이콘으로 본다
+THUMB_MAX_ASPECT = 2.2       # 가로세로 비율이 이보다 크면 배너/배지로 본다
+# 직수집 쇼핑몰 상품은 실제 상품 사진만 썸네일로 쓰므로 규격 검증을 엄격히 적용한다.
+# (커뮤니티 딜은 상세 캡처·배너처럼 정사각이 아닌 정상 썸네일이 있어 기존 동작 유지)
+STRICT_THUMB_SOURCES = ("aliexpress_deals", "gmarket_superdeal", "11st_shockingdeal", "coupang_goldbox")
 DETAIL_MAX_AGE_HOURS = 72    # 원본 링크 조회 기록 재사용 기간
 
 # ── 링크프라이스 오픈 API (자동 제휴 링크 변환) ─────────────────────────
@@ -1840,6 +1846,55 @@ def sniff_ext(raw):
     return ".jpg"
 
 
+def _avif_dimensions(raw):
+    """AVIF(ISOBMFF) 헤더의 ispe 박스에서 (width, height) 를 읽는다 — Pillow가 AVIF를 못 열 때 폴백."""
+    if not raw or len(raw) < 32:
+        return None
+    if b"ftypavif" not in raw[:64]:
+        return None
+    i = raw.find(b"ispe")
+    if i < 0 or i + 16 > len(raw):
+        return None
+    w = int.from_bytes(raw[i + 8:i + 12], "big")
+    h = int.from_bytes(raw[i + 12:i + 16], "big")
+    if 0 < w <= 20000 and 0 < h <= 20000:
+        return w, h
+    return None
+
+
+def image_dimensions(raw):
+    """이미지 바이트 → (width, height). 못 읽으면 None. (Pillow 우선, AVIF는 헤더 폴백)"""
+    if not raw:
+        return None
+    if HAS_PIL:
+        try:
+            with Image.open(io.BytesIO(raw)) as im:
+                return im.size
+        except Exception:  # noqa: BLE001
+            pass
+    return _avif_dimensions(raw)
+
+
+def thumbnail_dims_ok(raw, strict=True):
+    """실제 해상도 검증 — 배지/아이콘 규격(짧은 변 100px 미만 또는 비율 2.2 초과)이면 False.
+
+    해상을 읽을 수 없는 형식이면 기존 동작을 유지하도록 True(차단하지 않는다).
+    """
+    dims = image_dimensions(raw)
+    if not dims:
+        return True
+    w, h = dims
+    if w <= 0 or h <= 0:
+        return False
+    if not strict:
+        return True
+    if min(w, h) < THUMB_MIN_SIDE:
+        return False
+    if (max(w, h) / min(w, h)) > THUMB_MAX_ASPECT:
+        return False
+    return True
+
+
 def thumb_urls_for(d):
     """(고화질 썸네일 URL, 저화질 대체 URL) — 소스별로 알려진 규칙 사용."""
     src = d.get("source")
@@ -1854,13 +1909,30 @@ def thumb_urls_for(d):
 
 
 def save_thumbnail(d, img_dir):
-    """딜 썸네일을 data/img/<id>.jpg 로 저장하고 상대경로를 돌려준다. 실패 시 None."""
+    """딜 썸네일을 data/img/<id>.jpg 로 저장하고 상대경로를 돌려준다. 실패 시 None.
+
+    직수집 쇼핑몰(알리·지마켓·11번가·쿠팡 골드박스)은 내려받은 원본 이미지의 실제 해상도를
+    Pillow(PIL.Image, AVIF는 헤더)로 검증해 짧은 변 100px 미만·비율 2.2 초과인 배지/아이콘
+    이미지는 저장하지 않고 다음 후보 URL로 넘어간다. 통과하는 상품 사진이 없으면 None.
+    """
     img_dir.mkdir(parents=True, exist_ok=True)
     big, small = thumb_urls_for(d)
-    # 기존 파일이 있으면 그대로 사용
+    strict = str(d.get("source") or "") in STRICT_THUMB_SOURCES
+    # 기존 파일이 있으면 그대로 사용 (엄격 대상 소스는 기존 파일도 해상도 검증)
     for ext in (".jpg", ".webp", ".png"):
         p = img_dir / (d["id"] + ext)
         if p.is_file() and p.stat().st_size > 0:
+            if strict:
+                try:
+                    existing = p.read_bytes()
+                except Exception:  # noqa: BLE001
+                    existing = b""
+                if existing and not thumbnail_dims_ok(existing, strict=True):
+                    try:
+                        p.unlink()
+                    except Exception:  # noqa: BLE001
+                        return "data/img/" + p.name
+                    continue
             return "data/img/" + p.name
     urls = [big, small] if HAS_PIL else [small, big]
     raw = None
@@ -1868,11 +1940,15 @@ def save_thumbnail(d, img_dir):
         if not u:
             continue
         try:
-            raw = http_get_bytes(u)
-            if raw:
-                break
+            candidate = http_get_bytes(u)
         except Exception:  # noqa: BLE001
-            raw = None
+            candidate = None
+        if not candidate:
+            continue
+        if strict and not thumbnail_dims_ok(candidate, strict=True):
+            continue  # 배지·아이콘 이미지는 저장하지 않고 다음 후보 URL 시도
+        raw = candidate
+        break
     if not raw:
         return None
     if HAS_PIL:
