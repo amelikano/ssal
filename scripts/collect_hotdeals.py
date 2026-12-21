@@ -10,6 +10,12 @@ Pillow가 없으면 원본 소형 썸네일을 그대로 저장한다(.jpg/.webp
   핫딜을 모은다. 개드립(dogdrip)은 금융·적금·이벤트 잡글 유입이 커서 수집하지 않는다.
 - 기존 `data/hotdeals.json`과 합쳐(누적) 14일이 지난 딜·품절/종료 딜은 거른다.
 - 피규어·굿즈·프라모델·TCG 등 서브컬처/니치 수집품은 제외(대중 수요 중심).
+- 스팀(Steam)·PC/콘솔 게임·게임/SW 할인글(게임 번들·DLC·기프트카드형 게임캐시 포함)은 제외한다.
+- 할인율/가격 메리트가 약한 딜은 제외한다: 정가 대비 할인율 15% 미만, 또는 할인 근거가 없으면서
+  초저가(3,000원 이하)·꿀딜 키워드·커뮤니티 반응(추천 8/댓글 15 이상) 중 하나도 없는 딜.
+  (대란·무료·100원·초저가 생필품 등 커뮤니티 추천이 높은 진짜 특가는 유지)
+- 맥북 업데이터가 직접 수집하는 쇼핑몰 특가(`coupang_goldbox`·`gmarket_superdeal`·
+  `11st_shockingdeal`·`aliexpress_deals`)는 36시간 신선도 기준으로 자연 만료된다.
 - 추천수가 적어도 할인율·키워드(100원/무료/역대가/대란/선착순)·최신성으로 '숨은 꿀딜'을 살린다.
 - 진짜 상품 특가만 남긴다: 꽁으로·꽁돈·적금·계좌·개설·체크카드·신용카드 발급·가입 이벤트·응모·
   무료나눔·추천인·초대코드·설문, 오프라인 추첨·래플·타겟/개인화 쿠폰·항공권/숙박·체험단/모집·
@@ -116,17 +122,154 @@ AFFILIATE_STORES = {
     "iHerb", "하프클럽", "이랜드몰", "오늘의집", "무신사", "네이버쇼핑", "교보문고", "예스24",
 }
 SOURCE_LABELS = {"arca": "아카라이브", "clien": "클리앙", "dealbada": "딜바다", "dogdrip": "개드립", "bbasak": "빠삭",
-                 "coupang_goldbox": "쿠팡 골드박스"}
-# 맥북 업데이터가 실제 크롬(chrome_profile)으로 추출해 넣는 쿠팡 골드박스 상품.
+                 "coupang_goldbox": "쿠팡 골드박스",
+                 "gmarket_superdeal": "지마켓 슈퍼딜",
+                 "11st_shockingdeal": "11번가 쇼킹딜",
+                 "aliexpress_deals": "알리익스프레스 특가"}
+# 맥북 업데이터가 실제 크롬(chrome_profile)으로 직접 추출해 넣는 쇼핑몰 특가 소스.
 # 커뮤니티 수집기가 다시 긁어오지 않으므로, 기존 누적분은 이 신선도 기준으로 자연 만료시킨다
 # (영구 고착 방지 · 업데이터가 새로 추출하면 같은 id 를 최신 posted_at 으로 교체).
 GOLDBOX_SOURCE = "coupang_goldbox"
+GMARKET_SUPERDEAL_SOURCE = "gmarket_superdeal"
+ELEVENST_SHOCKINGDEAL_SOURCE = "11st_shockingdeal"
+ALIEXPRESS_DEALS_SOURCE = "aliexpress_deals"
 GOLDBOX_MAX_AGE_HOURS = 36
+DIRECT_MAX_AGE_HOURS = {
+    GOLDBOX_SOURCE: 36,
+    GMARKET_SUPERDEAL_SOURCE: 36,
+    ELEVENST_SHOCKINGDEAL_SOURCE: 36,
+    ALIEXPRESS_DEALS_SOURCE: 36,
+}
 
 
 def is_goldbox_deal(d):
     """맥북 업데이터가 추출한 쿠팡 골드박스 상품인가."""
     return isinstance(d, dict) and d.get("source") == GOLDBOX_SOURCE
+
+
+def is_direct_deal(d):
+    """맥북 업데이터가 쇼핑몰에서 직접 수집한 특가(골드박스·지마켓·11번가·알리)인가."""
+    return isinstance(d, dict) and d.get("source") in DIRECT_MAX_AGE_HOURS
+
+
+def direct_max_age_hours(source):
+    """직접 수집 소스의 신선도 만료 시간(시간). 직접 소스가 아니면 None."""
+    return DIRECT_MAX_AGE_HOURS.get(source)
+
+
+# ── 스팀·게임/SW 딜 제외 ───────────────────────────────────────────────────
+# 일반 방문자용 생필품·식품·디지털 큐레이션에 맞지 않는 스팀(Steam)·PC/콘솔 게임·게임/SW 할인글.
+# 게임 하드웨어(게임패드·게이밍 마우스·게임용 모니터 등)는 제외하지 않는다.
+GAME_STORE_NAMES = (
+    "스팀", "steam", "steam games", "에픽게임즈", "에픽 게임즈", "epic games", "gog", "gog.com",
+    "닌텐도", "nintendo", "플레이스테이션", "playstation", "psn", "xbox", "엑스박스",
+    "배틀넷", "battle.net", "인벤게임즈", "humble bundle", "humblebundle", "fanatical", "greenmangaming",
+)
+GAME_HOSTS = (
+    "steampowered.com", "steamcommunity.com", "steamgames.com", "epicgames.com", "gog.com",
+    "nintendo.com", "nintendo.co.kr", "playstation.com", "xbox.com", "battle.net", "blizzard.com",
+    "humblebundle.com", "fanatical.com", "greenmangaming.com", "g2a.com", "itch.io", "inven.co.kr",
+)
+GAME_DEAL_PAT = re.compile(
+    r"(?<![가-힣A-Za-z0-9])(?:"
+    r"스팀(?:\s*덱|\s*딜|\s*세일|\s*게임|\s*링크)?|steam(?:\s*deck|\s*key|\s*game|\s*sale)?|"
+    r"에픽\s*게임즈?|epic\s*games?|gog(?:\.com)?|닌텐도(?:\s*스위치|\s*e?샵|\s*스토어)?|nintendo\s*switch|"
+    r"플레이\s*스테이션\s*[345]?|플스\s*[345]?|playstation\s*[345]?|ps[345](?:\s*프로|\s*pro)?|"
+    r"xbox(?:\s*series\s*[xs])?|엑스박스|배틀\.?넷|battle\.net|게임\s*패스|game\s*pass|"
+    r"인벤\s*게임즈|게임\s*(?:머니|캐시|코드|키|타이틀|패키지|구독)|게임\s*번들|스팀\s*번들|"
+    r"pc\s*게임|콘솔\s*게임|패키지\s*게임|디지털\s*게임|인디\s*게임|"
+    r"dlc|확장\s*팩|시즌\s*패스|얼리\s*액세스|early\s*access|"
+    r"리그\s*오브\s*레전드|발로란트|오버워치|로스트\s*아크|던전\s*(?:앤|&)\s*파이터|메이플\s*스토리|"
+    r"배틀그라운드|마인크래프트|포켓몬\s*(?:게임|스칼렛|바이올렛|소드|실드|레전드)|젤다의\s*전설|"
+    r"마리오\s*(?:카트|파티|오디세이|원더|브라더스)|사이버펑크\s*2077|발더스\s*게이트|엘든\s*링|몬스터\s*헌터|"
+    r"하늘의\s*궤적|용과\s*같이|바이오하자드|레지던트\s*이블|파이널\s*판타지|드래곤\s*퀘스트|킹덤컴|디비전\s*[12]|"
+    r"dbd|데드\s*바이\s*데이라이트|gta\s*[5v]|레드\s*데드|위쳐\s*3|폴아웃|스카이림|문명\s*[67]|시티즈\s*스카이라인"
+    r")(?![가-힣A-Za-z0-9])",
+    re.I,
+)
+
+
+def is_game_deal(title=None, store=None, category=None, url=None, original_url=None):
+    """스팀(Steam)·PC/콘솔 게임·게임/SW 할인글인가(제외 대상).
+
+    게임 하드웨어(게임패드·게이밍 마우스/키보드·게임용 모니터 등)는 제외하지 않는다.
+    """
+    st = str(store or "").strip().lower()
+    if st and (st in GAME_STORE_NAMES or any(g in st for g in ("스팀", "steam", "에픽게임즈", "epic games", "gog"))):
+        return True
+    cat = str(category or "").strip().lower()
+    if cat and ("게임" in cat or cat in ("sw", "게임/sw", "sw/게임")):
+        return True
+    for u in (url, original_url):
+        if not u:
+            continue
+        try:
+            host = (urlparse.urlparse(str(u)).hostname or "").lower()
+        except Exception:  # noqa: BLE001
+            host = ""
+        if host and any(host == dom or host.endswith("." + dom) for dom in GAME_HOSTS):
+            return True
+    return bool(GAME_DEAL_PAT.search(str(title or "")))
+
+
+# ── 저할인·가격 메리트 약한 딜 컷 ──────────────────────────────────────────
+# 정가 대비 할인율이 낮거나(15% 미만) 할인 근거 없이 가격 메리트가 약한 딜을 거른다.
+# 단, 대란·무료·100원·초저가 생필품(3,000원 이하) 등 커뮤니티 추천이 높은 진짜 특가는 유지한다.
+MIN_DEAL_DISCOUNT = 15          # 정가 대비 할인율 하한(%)
+LOW_DISCOUNT_KEEP_PRICE = 2000  # 할인율이 낮아도 유지할 초저가 기준(원)
+WEAK_DEAL_MAX_PRICE = 3000      # 할인 근거가 없어도 유지할 초저가 기준(원)
+WEAK_DEAL_MIN_UPVOTES = 8       # 할인 근거 없는 딜을 커뮤니티 반응으로 유지할 추천 하한
+WEAK_DEAL_MIN_COMMENTS = 15     # 할인 근거 없는 딜을 커뮤니티 반응으로 유지할 댓글 하한
+LOW_DISCOUNT_MIN_UPVOTES = 30   # 할인율이 낮아도 아주 높은 추천이면 유지
+
+
+def weak_deal_reason(d):
+    """할인율이 낮거나 가격 메리트가 약해 거를 딜이면 사유 문자열, 아니면 None."""
+    if not isinstance(d, dict):
+        return None
+    title = d.get("title") or d.get("raw_title") or ""
+    price = d.get("price") if d.get("price") is not None else d.get("price_krw")
+    try:
+        price = int(price) if price is not None else None
+    except Exception:  # noqa: BLE001
+        price = None
+    up = int(d.get("upvotes") or 0)
+    cm = int(d.get("comments") or 0)
+    fire = bool(d.get("fire"))
+    cat = d.get("cat") or ""
+    gem = bool(GEM_PAT.search(title)) or bool(FREE_RE.search(title))
+    disc = d.get("discount_rate")
+    orig = d.get("original_price")
+    try:
+        disc = int(round(float(disc))) if disc is not None else None
+    except Exception:  # noqa: BLE001
+        disc = None
+    if disc is not None and disc >= MIN_DEAL_DISCOUNT and (price or 0) > 0:
+        return None  # 정가 대비 충분한 할인 근거 있음
+    if disc is not None and disc < MIN_DEAL_DISCOUNT:
+        # 할인율이 낮은 딜 — 무료·초저가·높은 커뮤니티 추천의 진짜 특가만 유지
+        if (price or 0) > 0 and price <= LOW_DISCOUNT_KEEP_PRICE:
+            return None
+        if cat == "won100" or FREE_RE.search(title):
+            return None
+        if gem and up >= 10:
+            return None
+        if up >= LOW_DISCOUNT_MIN_UPVOTES:
+            return None
+        return f"할인율 {disc}% (<{MIN_DEAL_DISCOUNT}%)으로 메리트 약함"
+    # 할인 근거(정가·할인율) 없음 — 초저가·꿀딜 키워드·커뮤니티 반응 중 하나는 필요
+    if (price or 0) > 0 and price <= WEAK_DEAL_MAX_PRICE:
+        return None
+    if cat == "won100" or gem:
+        return None
+    if up >= WEAK_DEAL_MIN_UPVOTES or cm >= WEAK_DEAL_MIN_COMMENTS or fire:
+        return None
+    return "할인 근거 없음·가격 메리트 약함"
+
+
+def is_weak_deal(d):
+    """할인율이 낮거나 가격 메리트가 약한 딜인가(제외 대상)."""
+    return weak_deal_reason(d) is not None
 
 # ── 비할인/낚시성 글 제외 (금융·적금·이벤트·홍보 잡글) ─────────────────────
 # 실제 상품 할인이 아니라 꽁돈·적금·계좌개설·카드발급·가입 이벤트·응모·무료나눔 같은 글을 거른다.
@@ -934,6 +1077,14 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     if junk:
         ok = False
         reasons.append("비할인/낚시성 글 제외(금융·이벤트·홍보)")
+    game = is_game_deal(title, d.get("store"), d.get("category"), d.get("url"), d.get("original_url"))
+    d["is_game"] = game
+    if game:
+        ok = False
+        reasons.append("게임/SW 딜 제외")
+    # 저할인·가격 메리트 약한 딜은 정가·할인율 보강 후 최종 apply_genuine_filter 에서 거른다
+    # (여기서는 참고 플래그만 남긴다)
+    d["is_weak"] = bool(weak_deal_reason(d))
     if age_h is None:
         ok = False
         reasons.append("작성시각 없음")
@@ -1039,7 +1190,7 @@ def apply_genuine_filter(deals, aff_map=None):
       단, 투표 없는 게시판에서 할인율만으로 통과하는 글은 조회 1,500 이상도 함께 요구한다.
     """
     kept = []
-    excluded = {"dogdrip_source": 0, "junk_title": 0, "no_original_url": 0,
+    excluded = {"dogdrip_source": 0, "game_sw": 0, "junk_title": 0, "weak_deal": 0, "no_original_url": 0,
                 "affiliate_low_quality": 0, "non_affiliate_strict_cut": 0}
     non_affiliate_passed = 0
     non_affiliate_by = {"upvotes": 0, "comments": 0, "discount": 0}
@@ -1052,11 +1203,17 @@ def apply_genuine_filter(deals, aff_map=None):
         if d.get("source") == "dogdrip":
             excluded["dogdrip_source"] += 1
             continue
+        if is_game_deal(title, d.get("store"), d.get("category_raw"), d.get("url"), d.get("original_url")):
+            excluded["game_sw"] += 1
+            continue
         if JUNK_DEAL_PAT.search(title):
             excluded["junk_title"] += 1
             continue
         if not (d.get("original_url") and original_url_allowed(d.get("original_url"))):
             excluded["no_original_url"] += 1
+            continue
+        if weak_deal_reason(d):
+            excluded["weak_deal"] += 1
             continue
         up = d.get("upvotes") or 0
         cm = d.get("comments") or 0
@@ -1114,6 +1271,13 @@ def apply_genuine_filter(deals, aff_map=None):
         "rules": {
             "requires_original_url_whitelist": True,
             "dogdrip_excluded": True,
+            "game_sw_excluded": True,
+            "min_deal_discount": MIN_DEAL_DISCOUNT,
+            "low_discount_keep_price": LOW_DISCOUNT_KEEP_PRICE,
+            "weak_deal_max_price": WEAK_DEAL_MAX_PRICE,
+            "weak_deal_min_upvotes": WEAK_DEAL_MIN_UPVOTES,
+            "weak_deal_min_comments": WEAK_DEAL_MIN_COMMENTS,
+            "low_discount_min_upvotes": LOW_DISCOUNT_MIN_UPVOTES,
             "affiliate_min_upvotes": AFFILIATE_MIN_UPVOTES,
             "affiliate_min_comments": AFFILIATE_MIN_COMMENTS,
             "affiliate_min_discount_rate": AFFILIATE_MIN_DISCOUNT,
@@ -1388,7 +1552,7 @@ ORIGINAL_URL_WHITELIST = (
     "humblebundle.com", "epicgames.com", "nintendo.co.kr", "playstation.com", "klook.com", "agoda.com",
     "yanolja.com", "myrealtrip.com", "kkday.com", "shein.com", "qoo10.com",
     # 이미 제휴 변환된 링크
-    "link.coupang.com", "click.linkprice.com",
+    "link.coupang.com", "click.linkprice.com", "s.click.aliexpress.com",
 )
 # 화이트리스트 도메인(naver.com 등)의 하위라도 상품 구매 링크가 아닌 포인트 적립·앱테크 정보 페이지는
 # original_url로 허용하지 않는다. (예: 퀘이사존 '네이버페이 적립 …/쇼핑라이브/… 종합 차트' → point.pay.naver.com)
@@ -2616,6 +2780,7 @@ def main(argv=None):
     url_cleaned_existing = 0
     dogdrip_existing_removed = 0
     junk_existing_removed = 0
+    game_existing_removed = 0
     goldbox_expired_removed = 0
     for d in existing.get("deals", []):
         if not isinstance(d, dict) or not d.get("id") or not d.get("url"):
@@ -2627,6 +2792,9 @@ def main(argv=None):
             continue  # 개드립 소스 수집 제외 — 기존 누적분도 제거
         if is_niche_deal(d.get("title"), d.get("category_raw")):
             continue  # 이전에 모인 니치/서브컬처 수집품도 제외
+        if is_game_deal(d.get("title"), d.get("store"), d.get("category_raw"), d.get("url"), d.get("original_url")):
+            game_existing_removed += 1
+            continue  # 스팀·PC/콘솔 게임·게임/SW 딜은 기존 누적분도 제거
         if AD_PAT.search(d.get("title") or ""):
             continue
         if JUNK_DEAL_PAT.search(d.get("title") or ""):
@@ -2641,9 +2809,11 @@ def main(argv=None):
         except Exception:
             continue
         age = (now - posted).total_seconds() / 3600
-        if d.get("source") == GOLDBOX_SOURCE:
-            # 골드박스 추출 상품은 별도 신선도(36시간)로 만료 — 커뮤니티 수집기에서 영구 고착되지 않는다
-            if age > GOLDBOX_MAX_AGE_HOURS or age < -24:
+        _direct_age = direct_max_age_hours(d.get("source"))
+        if _direct_age is not None:
+            # 직접 수집(골드박스·지마켓·11번가·알리) 상품은 별도 신선도(36시간)로 만료
+            # — 커뮤니티 수집기에서 영구 고착되지 않는다
+            if age > _direct_age or age < -24:
                 goldbox_expired_removed += 1
                 continue
         elif age > args.window_hours or age < -24:
@@ -2654,10 +2824,11 @@ def main(argv=None):
         final[d["id"]] = d
     if url_cleaned_existing:
         log(f"[safe-url] 기존 항목 중 화이트리스트 외 original_url {url_cleaned_existing}건 비움")
-    if dogdrip_existing_removed or junk_existing_removed:
-        log(f"[clean] 기존 항목 제외 — 개드립 {dogdrip_existing_removed}건 · 비할인/낚시성 제목 {junk_existing_removed}건")
+    if dogdrip_existing_removed or junk_existing_removed or game_existing_removed:
+        log(f"[clean] 기존 항목 제외 — 개드립 {dogdrip_existing_removed}건 · 게임/SW {game_existing_removed}건 · "
+            f"비할인/낚시성 제목 {junk_existing_removed}건")
     if goldbox_expired_removed:
-        log(f"[clean] 골드박스 만료 제거 {goldbox_expired_removed}건 ({GOLDBOX_MAX_AGE_HOURS}시간 초과)")
+        log(f"[clean] 직수집 만료 제거 {goldbox_expired_removed}건 (직수집 소스 {DIRECT_MAX_AGE_HOURS}시간 기준)")
     # 새 수집분이 기존 항목을 갱신(단 first_seen 등 기존 메타데이터 유지)
     for d in fresh:
         store = norm_store(d.get("store"), d.get("raw_title")) or "기타"
