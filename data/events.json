@@ -1,21 +1,21 @@
 {
- "generated_at": "2026-12-23T12:40:09+09:00",
+ "generated_at": "2026-12-23T14:36:33+09:00",
  "today": "2026-12-23",
- "count": 269,
+ "count": 270,
  "counts": {
-  "noLogin": 107,
+  "noLogin": 108,
   "sns": 130,
   "quick": 81,
-  "highValue": 136,
+  "highValue": 137,
   "withAnswer": 24,
-  "newToday": 110
+  "newToday": 111
  },
  "sources": [
   {
    "name": "utilpick",
    "label": "유틸픽 경품픽",
    "url": "https://utilpick.com/events",
-   "fetched": 255,
+   "fetched": 256,
    "ok": true
   },
   {
@@ -5909,6 +5909,29 @@
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "광주시 공공예식지원 사업 명칭 공모 (경기 광주시)",
+   "org": "경기도 광주시 (성평등가족과)",
+   "prize": "최종 당선자 1명 추첨 광주시 지역화폐 10만원",
+   "deadline": "2027-01-08",
+   "time": "",
+   "announce": "2027-01-20",
+   "url": "https://www.gjcity.go.kr/portal/saeol/gosi/view.do?mId=0202010000¬AncmtMgtNo=81525",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "contest",
+   "highValue": true,
+   "id": "ev-1391024299",
+   "sources": [
+    "utilpick"
+   ],
+   "categoryLabel": "공모",
+   "first_seen": "2026-12-23"
   },
   {
    "source": "utilpick",
