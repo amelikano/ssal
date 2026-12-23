@@ -2781,6 +2781,8 @@ def main(argv=None):
         out_sources, out_deals = [], []
         skipped = set()
         first = True
+        err_streak = 0
+        blocked_streak = {}
         for src, kind, url, page in src_feeds:
             if (src, kind) in skipped:
                 continue
@@ -2794,6 +2796,15 @@ def main(argv=None):
                                     "sec": r["sec"], "bytes": r["bytes"], "parsed": len(got)})
                 out_deals.extend(got)
                 log(f"[list] {src:8s} {kind:12s} p{page} status={r['status']} parsed={len(got)} ({r['sec']}s)")
+                err_streak = 0
+                # 차단(403/429)이 반복되면 같은 호스트를 계속 두드리지 않는다(러너에서 차단된 소스의 시간 낭비 방지).
+                if r["status"] in (403, 429):
+                    blocked_streak[(src, kind)] = blocked_streak.get((src, kind), 0) + 1
+                    if blocked_streak[(src, kind)] >= 3:
+                        log(f"       ↳ {kind} HTTP {r['status']} 연속 3회 — 차단으로 보고 이 피드는 여기서 중단")
+                        skipped.add((src, kind))
+                else:
+                    blocked_streak[(src, kind)] = 0
                 # 이 페이지의 모든 글이 수집 기간보다 오래됐으면 이 피드의 다음 페이지는 요청하지 않는다.
                 posted = []
                 for g in got:
@@ -2808,6 +2819,12 @@ def main(argv=None):
             except Exception as e:  # noqa: BLE001
                 out_sources.append({"source": src, "feed": kind, "page": page, "url": url, "error": repr(e), "parsed": 0})
                 log(f"[list] {src:8s} {kind:12s} p{page} ERROR {e!r}")
+                # 같은 소스에서 연속 실패(타임아웃 등)하면 남은 페이지·게시판을 계속 재시도하지 않는다.
+                # (빠삭처럼 러너에서 응답이 없는 호스트: 페이지당 25초×2회 타임아웃 × 16페이지 ≈ 14분 낭비 방지)
+                err_streak += 1
+                if err_streak >= 2:
+                    log(f"       ↳ {src} 연속 실패 {err_streak}회 — 이 소스의 남은 페이지/게시판 건너뜀")
+                    break
         return out_sources, out_deals
 
     from concurrent.futures import ThreadPoolExecutor as _ListPool
