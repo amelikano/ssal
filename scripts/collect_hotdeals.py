@@ -299,9 +299,33 @@ JUNK_DEAL_PAT = re.compile(
     r"(?:아이폰|iphone)\s*1[89](?:\s*(?:pro|max|plus|미니|e))?(?![\d.])|"
     r"출석\s*체크|출첵|매일\s*출석|연속\s*출석|"
     r"레퍼럴|referral|친구\s*초대|추천\s*코드|가입\s*코드|내\s*코드|"
-    r"주민등록번호|주민번호|계좌번호|비밀번호|\bOTP\b|신분증)",
+    r"주민등록번호|주민번호|계좌번호|비밀번호|\bOTP\b|신분증|"
+    # 2026-12-26 보강 — 네이버페이 등 '클릭 10원'·'클릭 15원' 같은 클릭·단순 적립 잡딜
+    # (실제 상품 특가가 아니라 클릭·적립 보상만 안내하는 글)
+    r"클릭\s*[\d,]+\s*원|^\s*클릭(?:\b|\s)|클릭\s*적립|클릭\s*당\s*[\d,]+\s*원|"
+    r"네페\s*[\d,]+\s*원|적립\s*[\d,]+\s*원|[\d,]+\s*원\s*적립)",
     re.I,
 )
+
+# 실제 상품 특가가 아닌 초저가(100원 미만) 딜 기준 — '클릭 10원'·'클릭 15원' 같은 클릭·적립 보상 글.
+# 100원·1,000원 특가 딜은 유지하고, 0원(가격 없음)은 수집 단계에서 이미 제외된다.
+MIN_REAL_PRODUCT_PRICE = 100
+
+
+def is_bogus_cheap_deal(d):
+    """실제 상품이 아니라 100원 미만의 클릭·포인트 적립 잡딜인가(제외 대상)."""
+    if not isinstance(d, dict):
+        return False
+    price = d.get("price")
+    if price is None:
+        price = d.get("price_krw")
+    if price is None:
+        return False
+    try:
+        price = int(float(str(price).replace(",", "").strip()))
+    except (TypeError, ValueError):
+        return False
+    return 0 <= price < MIN_REAL_PRODUCT_PRICE
 
 # ── 제휴(어필리에이트) 몰 — 쿠팡 파트너스 + 링크프라이스 승인 44개 몰 ──────────
 # (아직 승인 대기 중인 11번가·컬리·알리익스프레스는 비제휴로 취급한다.)
@@ -1100,6 +1124,9 @@ def evaluate(d, now, window_hours=MAX_AGE_HOURS):
     if not d.get("price_krw"):
         ok = False
         reasons.append("가격 없음(0원/정보글)")
+    elif is_bogus_cheap_deal(d):
+        ok = False
+        reasons.append("100원 미만 초저가(클릭·포인트 적립 잡딜) 제외")
     if d["source"] == "arca":
         strong = (up >= 5 or d.get("fire") or cm >= 15) and cm >= 3
         hidden = (up >= 2 or cm >= 2) and age_h is not None and age_h <= 36 and (gem or (disc or 0) >= 40)
@@ -1196,8 +1223,8 @@ def apply_genuine_filter(deals, aff_map=None):
       단, 투표 없는 게시판에서 할인율만으로 통과하는 글은 조회 1,500 이상도 함께 요구한다.
     """
     kept = []
-    excluded = {"dogdrip_source": 0, "game_sw": 0, "junk_title": 0, "weak_deal": 0, "no_original_url": 0,
-                "affiliate_low_quality": 0, "non_affiliate_strict_cut": 0}
+    excluded = {"dogdrip_source": 0, "game_sw": 0, "junk_title": 0, "low_price": 0, "weak_deal": 0,
+                "no_original_url": 0, "affiliate_low_quality": 0, "non_affiliate_strict_cut": 0}
     non_affiliate_passed = 0
     non_affiliate_by = {"upvotes": 0, "comments": 0, "discount": 0}
     affiliate_n = 0
@@ -1214,6 +1241,9 @@ def apply_genuine_filter(deals, aff_map=None):
             continue
         if JUNK_DEAL_PAT.search(title):
             excluded["junk_title"] += 1
+            continue
+        if is_bogus_cheap_deal(d):
+            excluded["low_price"] += 1
             continue
         if not (d.get("original_url") and original_url_allowed(d.get("original_url"))):
             excluded["no_original_url"] += 1
@@ -1293,6 +1323,7 @@ def apply_genuine_filter(deals, aff_map=None):
             "non_affiliate_min_comments": NON_AFFILIATE_MIN_COMMENTS,
             "non_affiliate_min_discount_rate": NON_AFFILIATE_MIN_DISCOUNT,
             "affiliate_rank_bonus": AFFILIATE_RANK_BONUS,
+            "min_real_product_price": MIN_REAL_PRODUCT_PRICE,
         },
     }
     return kept, stats
