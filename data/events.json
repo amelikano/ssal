@@ -1,28 +1,28 @@
 {
- "generated_at": "2026-12-26T12:34:29+09:00",
- "today": "2026-12-26",
- "count": 240,
+ "generated_at": "2026-12-27T12:40:11+09:00",
+ "today": "2026-12-27",
+ "count": 243,
  "counts": {
-  "noLogin": 126,
-  "sns": 104,
-  "quick": 83,
-  "highValue": 110,
-  "withAnswer": 26,
-  "newToday": 21
+  "noLogin": 130,
+  "sns": 103,
+  "quick": 86,
+  "highValue": 112,
+  "withAnswer": 29,
+  "newToday": 8
  },
  "sources": [
   {
    "name": "utilpick",
    "label": "유틸픽 경품픽",
    "url": "https://utilpick.com/events",
-   "fetched": 223,
+   "fetched": 229,
    "ok": true
   },
   {
    "name": "yeokdaega",
    "label": "오늘역대가",
    "url": "https://yeokdaega.pages.dev/events/",
-   "fetched": 89,
+   "fetched": 94,
    "ok": true
   },
   {
@@ -37,7 +37,7 @@
    "name": "nalmada",
    "label": "날마다.이벤트",
    "url": "https://event.nalmada.net/",
-   "fetched": 97,
+   "fetched": 106,
    "ok": true
   },
   {
@@ -49,102 +49,6 @@
   }
  ],
  "events": [
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2027 광산구보 다이어리 이벤트",
-   "org": "광주광역시 광산구",
-   "prize": "2027 광산구보 다이어리 (개인 200명 추첨·단체 20팀)",
-   "deadline": "2026-12-26",
-   "time": "18:00",
-   "announce": "",
-   "url": "https://form.naver.com/response/84wCDecTLX6",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-22eb2cb42e",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-25"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "홈케어 초성퀴즈 풀고 백화점상품권 타자",
-   "org": "데일리홈케어",
-   "prize": "백화점 상품권 5만원권 2명 추첨, 백화점 상품권 1만원권 5명 추첨, 스타벅스 아메리카노 T 10명 추첨",
-   "deadline": "2026-12-26",
-   "time": "",
-   "announce": "",
-   "url": "https://www.instagram.com/p/Dgdk94kkoRB/",
-   "noLogin": false,
-   "sns": true,
-   "quick": true,
-   "answer": "",
-   "category": "quiz",
-   "highValue": true,
-   "id": "ev-ffb8c6db44",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026 인천광역시 도시재생지원센터 홈페이지 이용자 만족도 조사",
-   "org": "인천광역시 도시재생지원센터",
-   "prize": "메가커피 아메리카노 모바일 기프티콘 참여자 전원(소진 시까지)",
-   "deadline": "2026-12-26",
-   "time": "",
-   "announce": "",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdzwkwUrIJh2NfisZKHkHhlDrXH4zSYcRmJUzfjItnSk8-xfQ/viewform",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-1a537538f6",
-   "sources": [
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 사학연금 홈페이지 설문 조사",
-   "org": "사립학교교직원연금공단(사학연금)",
-   "prize": "CU 모바일상품권 5,000원권 100명 추첨",
-   "deadline": "2026-12-26",
-   "time": "",
-   "announce": "2026-12-29",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfVSeYPOrABWDn0Dhf2a95o6TTPILGi37gvE3tTShE99QkCQ/viewform",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-8c206a5745",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
   {
    "source": "utilpick",
    "source_id": "",
@@ -758,6 +662,30 @@
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-23"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "2027년 울산경찰 홍보 활동을 위한 인식도 설문조사",
+   "org": "울산경찰청",
+   "prize": "경찰차 레고 (10명 추첨)·롤린더 달력 (20명 추첨)",
+   "deadline": "2026-12-27",
+   "time": "",
+   "announce": "",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdH4o6PAso4q4MoyLq2t8rBkcs0Mj0KF-jJQVKVrYJ18YCHhw/viewform",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-f0ac7d28f6",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-27"
   },
   {
    "source": "utilpick",
@@ -1430,13 +1358,14 @@
    "noLogin": true,
    "sns": false,
    "quick": true,
-   "answer": "",
+   "answer": "1) 휠체어 / 2) 수어 / 3) 한국인 / 4) 인권 / 5) 권리",
    "category": "quiz",
    "highValue": false,
    "id": "ev-3af2c036c2",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-26"
@@ -2396,7 +2325,8 @@
    "id": "ev-706e0e8b21",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-26"
@@ -2476,10 +2406,10 @@
    "first_seen": "2026-12-23"
   },
   {
-   "source": "nalmada",
+   "source": "utilpick",
    "source_id": "",
    "title": "'모두의AI 칭찬왕' 신청 — 모두의 AI 활용 사례 공모",
-   "org": "과학기술정보통신부",
+   "org": "과학기술정보통신부·정보통신산업진흥원(NIPA)",
    "prize": "상품권 3만원 (총 150건 선정)",
    "deadline": "2026-12-31",
    "time": "00:00",
@@ -2489,13 +2419,14 @@
    "sns": false,
    "quick": false,
    "answer": "",
-   "category": "event",
+   "category": "contest",
    "highValue": true,
    "id": "ev-62fd94f458",
    "sources": [
+    "utilpick",
     "nalmada"
    ],
-   "categoryLabel": "이벤트",
+   "categoryLabel": "공모",
    "first_seen": "2026-12-26"
   },
   {
@@ -2511,12 +2442,13 @@
    "noLogin": true,
    "sns": false,
    "quick": true,
-   "answer": "",
+   "answer": "1) 전상엽 / 2) 김옥균 / 3) 평화의 소녀상",
    "category": "quiz",
    "highValue": true,
    "id": "ev-cf04eeac45",
    "sources": [
-    "utilpick"
+    "utilpick",
+    "nalmada"
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-23"
@@ -2559,13 +2491,14 @@
    "url": "https://naver.me/GT4jeZjn",
    "noLogin": true,
    "sns": false,
-   "quick": false,
+   "quick": true,
    "answer": "",
    "category": "contest",
    "highValue": true,
    "id": "ev-e58f731635",
    "sources": [
-    "utilpick"
+    "utilpick",
+    "nalmada"
    ],
    "categoryLabel": "공모",
    "first_seen": "2026-12-20"
@@ -2619,6 +2552,30 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "제1회 골프저널 골프 기어 어워즈 설문조사",
+   "org": "골프저널",
+   "prize": "4인 라운드권(1명 추첨)·가누다 베개 단품(2명 추첨)·다이아윙스 골프공 1더즌(10명 추첨)·유기농 화장품 세트(10명 추첨)·버디파파 볼라이너(7명 추첨) (총 30명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "23:00",
+   "announce": "",
+   "url": "https://form.naver.com/response/52EcnES4V0x",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-4a3f4bc899",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "2026 여수시 생활문화센터 설문조사",
    "org": "여수시",
    "prize": "목 마사지기 66명 추첨",
@@ -2658,7 +2615,8 @@
    "id": "ev-972b4df366",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-26"
@@ -3212,6 +3170,30 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "글로벌 게임산업 트렌드 Vol.79 만족도 조사",
+   "org": "한국콘텐츠진흥원(KOCCA)",
+   "prize": "배달의민족 2만원권 (20명 추첨)·KOCCA LED 키캡 키링 (10명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://kocca.kr/global/2026_9+10/survey.html",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-11a5bd2095",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "눈 속 캐릭터 맞히고 배민상품권 받자",
    "org": "서천군",
    "prize": "배달의민족 상품권 5천원권 40명 추첨",
@@ -3512,6 +3494,30 @@
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "정식품 웹진 「건강한 사람들의 건강한 이야기」 4분기 낱말 퀴즈",
+   "org": "정식품",
+   "prize": "모바일 백화점 상품권 5만원권·넬보스코 쿠키 3종 세트·GS모바일 상품권 5,000원 (추첨, 인원 미표기)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://www.vegemil.co.kr/webzine/Q4_2026/event/2",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "quiz",
+   "highValue": true,
+   "id": "ev-b500469285",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "퀴즈",
+   "first_seen": "2026-12-27"
   },
   {
    "source": "utilpick",
@@ -3837,7 +3843,8 @@
    "id": "ev-6cece3838a",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-26"
@@ -4463,6 +4470,30 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "칼로리바란스 황금밸런스 이벤트 2차",
+   "org": "해태제과(칼로리바란스)",
+   "prize": "칼로리바란스 치즈 76g 10개 + 칼바 틴케이스 (10명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://promotion.ht.co.kr/?eventPk=28",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "event",
+   "highValue": false,
+   "id": "ev-e3c394d51e",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "이벤트",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "통일플러스센터 홈페이지 2026년도 만족도 설문조사",
    "org": "통일부 통일플러스센터",
    "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
@@ -4762,7 +4793,8 @@
    "id": "ev-3435a3b1e4",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-26"
@@ -5004,14 +5036,14 @@
    "first_seen": "2026-12-23"
   },
   {
-   "source": "nalmada",
+   "source": "utilpick",
    "source_id": "",
    "title": "직장인의 OTT/영화관 트렌드 서베이",
    "org": "스페이스애드",
    "prize": "메가MGC커피 아메리카노(HOT) 기프티콘 1매 (100명 추첨)",
    "deadline": "2027-01-05",
    "time": "",
-   "announce": "",
+   "announce": "2027-01-13",
    "url": "https://smore.im/form/t9C1jqycK8",
    "noLogin": true,
    "sns": true,
@@ -5021,6 +5053,7 @@
    "highValue": false,
    "id": "ev-91d9597c5a",
    "sources": [
+    "utilpick",
     "nalmada"
    ],
    "categoryLabel": "설문",
@@ -5163,7 +5196,8 @@
    "id": "ev-6a1bc9b693",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-23"
@@ -5243,6 +5277,30 @@
    "first_seen": "2026-12-25"
   },
   {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "교원 빨간펜 겨울독서 이벤트 — 숨겨진 비밀 암호를 찾아라!",
+   "org": "교원 빨간펜",
+   "prize": "도미노 포테이토 피자+콜라 (10명 추첨)·투썸 스트로베리 초코 생크림 (5명 추첨)·스타벅스 카페라떼 (20명 추첨)",
+   "deadline": "2027-01-10",
+   "time": "",
+   "announce": "",
+   "url": "https://www.kyowonedu.com/KEP/EVT/2026/WINTERCODE.jsp",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "event",
+   "highValue": true,
+   "id": "ev-2964a2b57c",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "이벤트",
+   "first_seen": "2026-12-27"
+  },
+  {
    "source": "seed",
    "source_id": "",
    "title": "2026 나만의 전시 어워즈 (올해의 전시 선정 설문)",
@@ -5316,6 +5374,30 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "요즘말 능력고사 1탄, 나는 몇 점?",
+   "org": "브라보 마이 라이프(이투데이피엔씨)",
+   "prize": "커피 쿠폰 (추첨, 인원 미표기)",
+   "deadline": "2027-01-15",
+   "time": "",
+   "announce": "",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdiSTxQnnhkIXU3uq_OpbLplxnTb5DFetv1thHoOKIOplbnXQ/viewform",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "quiz",
+   "highValue": false,
+   "id": "ev-6072df491c",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "퀴즈",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "악당칸쵸 찾아 스탠바이미 도전하자",
    "org": "롯데웰푸드",
    "prize": "티파니앤코 리턴 투 티파니 목걸이팔찌 1명 추첨, LG 스탠바이미 2 Max 1명 추첨, DJI 오즈모 포켓 4 크리에이터 콤보 짐벌 카메라 3명 추첨, 2027년 악당 칸쵸 달력 200명 추첨, 악당 칸쵸 렌티큘러 카드 10종 세트 300명 추첨",
@@ -5337,27 +5419,29 @@
    "first_seen": "2026-12-20"
   },
   {
-   "source": "yeokdaega",
+   "source": "utilpick",
    "source_id": "",
-   "title": "독립기념관 2026 겨울호 웹진 《독립 타임라인을 맞혀라!》",
+   "title": "[독립기념관] 웹진 2026 Vol.442 겨울호 — 독립 타임라인을 맞혀라!",
    "org": "독립기념관",
-   "prize": "커피 기프티콘 — 커피 기프티콘 10명 추첨",
+   "prize": "커피 기프티콘 (10명 추첨)",
    "deadline": "2027-01-22",
-   "time": "",
+   "time": "23:30",
    "announce": "2027-01-25",
-   "url": "https://www.i815.or.kr/upload/kr/magazine/magazine/97/event.html",
+   "url": "https://form.naver.com/response/JF5JNqldAvq",
    "noLogin": true,
    "sns": false,
    "quick": true,
-   "answer": "",
+   "answer": "② - ③ - ①",
    "category": "quiz",
    "highValue": false,
-   "id": "ev-cb53fec162",
+   "id": "ev-3bf40c74e3",
    "sources": [
+    "utilpick",
+    "nalmada",
     "yeokdaega"
    ],
    "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-26"
+   "first_seen": "2026-12-27"
   },
   {
    "source": "utilpick",
@@ -5629,13 +5713,14 @@
    "url": "https://docs.google.com/forms/d/e/1FAIpQLSc2dyD9TGRw6r-q5XXY4wgVqrWFwDh3ayo19sPBkJL2U1yWpg/viewform",
    "noLogin": true,
    "sns": true,
-   "quick": false,
+   "quick": true,
    "answer": "",
    "category": "event",
    "highValue": false,
    "id": "ev-098f1db764",
    "sources": [
-    "utilpick"
+    "utilpick",
+    "nalmada"
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
