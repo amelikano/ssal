@@ -1603,6 +1603,7 @@ ORIGINAL_URL_BLACKLIST = (
     "shoppinglive.naver.com",  # 쇼핑라이브 방송
     "rpp.gmarket.co.kr",       # G마켓 기획전(?exhib=)
     "tv.apple.com",            # Apple TV 스토어 프론트(단건 상품 페이지 아님)
+    "shop.coupang.com",        # 2026-12-27 — 쿠팡 파트너스 브랜드숍 랜딩(shop.coupang.com/belkin 등). 뽐뿌 상세 배너가 상품 링크로 오수집됨
 )
 # 화이트리스트 도메인의 하위라도 호스트 라벨이 이벤트·기획전 전용이면 상품 페이지가 아니다.
 # (event.gmarket.co.kr · promotion.11st.co.kr · m.event.naver.com 등)
@@ -1614,6 +1615,11 @@ SHORT_URL_HOSTS = {
     "bit.ly", "www.bit.ly", "me2.do", "tinyurl.com", "www.tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly",
     "vo.la", "han.gl", "buly.kr", "url.kr", "linktw.in", "ow.ly", "buff.ly", "rebrand.ly", "naver.me",
 }
+# 쿠팡 호스트라도 단건 상품 페이지(/vp/products/<id> · /vm/products/<id> · /products/<id>)만 original_url로
+# 허용한다. 쿠팡 파트너스 브랜드숍·기획전·홈 랜딩(예: http://shop.coupang.com/belkin — 2026-12-23~25
+# 뽐뿌 상세페이지 배너가 상품 링크로 잘못 저장된 사고)은 coupang.com 하위 도메인이라는 이유만으로
+# 화이트리스트를 통과해 왔다. 제휴 변환 링크 link.coupang.com 은 이 검사에서 제외한다.
+COUPANG_PRODUCT_PATH_RE = re.compile(r"/products/\d+", re.I)
 
 
 def _host_blacklisted(host):
@@ -1644,6 +1650,9 @@ def original_url_allowed(url):
         return False  # 홈페이지(예: www.mcdonalds.co.kr/)는 단건 상품 페이지가 아니다
     if any(frag in path_low for frag in ORIGINAL_URL_BLACKLIST_PATH_FRAGMENTS):
         return False  # 기획전·카테고리·로그인 게이트 페이지
+    if (host == "coupang.com" or host.endswith(".coupang.com")) and host != "link.coupang.com":
+        if not COUPANG_PRODUCT_PATH_RE.search(path_low):
+            return False  # 쿠팡 브랜드숍·기획전·홈 랜딩은 단건 상품 페이지가 아니다
     if "exhib=" in (p.query or "").lower():
         return False  # G마켓 기획전(exhib) 파라미터
     try:
