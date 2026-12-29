@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-28T12:47:40+09:00",
- "today": "2026-12-28",
- "count": 193,
+ "generated_at": "2026-12-29T13:55:21+09:00",
+ "today": "2026-12-29",
+ "count": 174,
  "counts": {
-  "noLogin": 112,
-  "sns": 73,
-  "quick": 70,
-  "highValue": 94,
+  "noLogin": 110,
+  "sns": 61,
+  "quick": 67,
+  "highValue": 88,
   "withAnswer": 31,
   "newToday": 8
  },
@@ -15,14 +15,14 @@
    "name": "utilpick",
    "label": "유틸픽 경품픽",
    "url": "https://utilpick.com/events",
-   "fetched": 182,
+   "fetched": 161,
    "ok": true
   },
   {
    "name": "yeokdaega",
    "label": "오늘역대가",
    "url": "https://yeokdaega.pages.dev/events/",
-   "fetched": 89,
+   "fetched": 95,
    "ok": true
   },
   {
@@ -37,7 +37,7 @@
    "name": "nalmada",
    "label": "날마다.이벤트",
    "url": "https://event.nalmada.net/",
-   "fetched": 92,
+   "fetched": 88,
    "ok": true
   },
   {
@@ -49,639 +49,6 @@
   }
  ],
  "events": [
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "올림픽공원 공연장 인지도 조사",
-   "org": "한국체육산업개발(주)",
-   "prize": "커피 쿠폰 (100명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "15:00",
-   "announce": "2027-01-04",
-   "url": "https://form.naver.com/response/7hjqyk9l8hE",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-c4d8f8b425",
-   "sources": [
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-26"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2027 제주들불축제 전국 아이디어 공모 (제주시)",
-   "org": "제주시 (관광진흥과 · 제주들불축제사무국)",
-   "prize": "최우수 1명 추첨 100만원 / 우수 1명 추첨 50만원 / 장려 2명 추첨 각 25만원 (총 200만원)",
-   "deadline": "2026-12-28",
-   "time": "18:00",
-   "announce": "",
-   "url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=113771",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "contest",
-   "highValue": true,
-   "id": "ev-bbad864e86",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "공모",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "소규모 취약시설 중 안전점검이 필요한 시설 유형 조사",
-   "org": "국토안전관리원",
-   "prize": "5,000원 상당 편의점 모바일 상품권 (40명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "18:00",
-   "announce": "",
-   "url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=b5444310a2684ac4a881de2f480d07d6",
-   "noLogin": false,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-a446601179",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-25"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "12월 게시물에 친구 태그하고 도미노피자 받자",
-   "org": "경상남도",
-   "prize": "도미노피자 필라델피아 치즈 스테이크 오리지널 M+콜라 125L 1명 추첨, 메가MGC커피 HOT 고구마라떼 10명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://www.instagram.com/p/DgZg5DAkrpZ/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": true,
-   "id": "ev-b9e0c76783",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 소방청 주요정책 및 홍보 인식 설문조사(대국민용)",
-   "org": "소방청",
-   "prize": "배달의민족 5,000원 상품권 (200명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-31",
-   "url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=bb5f4d23a9934705a0d69bf9efeba3d9",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": true,
-   "id": "ev-879eb39398",
-   "sources": [
-    "utilpick",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "경상일보 팔로우하고 나에게 응원 남겨 경품 받자",
-   "org": "경상일보",
-   "prize": "컴포즈커피 아메리카노 60명 추첨, 투썸플레이스 스초생 케이크 20명 추첨, 올리브영 모바일 상품권 1만원권 20명 추첨, 굽네치킨 기프티콘 10명 추첨, 농협 상품권 3만원권 10명 추첨, 삼성 무빙스타일 M5 2명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://www.instagram.com/p/Df9DyRwktBY/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": true,
-   "id": "ev-7462b56845",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "대한체육회 No sports, No future 국민 참여 이벤트",
-   "org": "대한체육회",
-   "prize": "커피+케이크 모바일 기프티콘 200명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://form.naver.com/response/5n9s6BatnmC",
-   "noLogin": false,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "quiz",
-   "highValue": true,
-   "id": "ev-d56aca80ef",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "한국농업기술진흥원 기관 인지도 설문조사",
-   "org": "한국농업기술진흥원",
-   "prize": "1만원 상당 경품(품목 랜덤) 20명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=a38cf854d53f4fd4a56bbf6958623206",
-   "noLogin": false,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": true,
-   "id": "ev-47d45f842f",
-   "sources": [
-    "utilpick",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "한국수산회 SNS 팔로우 이벤트",
-   "org": "한국수산회",
-   "prize": "네이버페이 포인트 쿠폰 1만원권 30명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-30",
-   "url": "https://form.naver.com/response/7PKc3JB2SGO",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": true,
-   "id": "ev-9f4a04e88e",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "1인 가구 생활실태 설문하고 기프티콘 받자",
-   "org": "원주시",
-   "prize": "기프티콘 (인원 미정)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://blog.naver.com/wonju_city/224506793048",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-7edf926413",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026 경기문화재단 고객소통채널 이용자 만족도 조사",
-   "org": "경기문화재단",
-   "prize": "GS25 모바일 상품권 2,000원권 (300명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSeZEkNvsSC-AUp7UPAo_0B0KoZo0xmlur5A40WGzwvPJ0XlSg/viewform",
-   "noLogin": true,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-eca9eff557",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-26"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026 국가미세먼지정보센터 SNS 만족도 조사 EVENT",
-   "org": "국가미세먼지정보센터",
-   "prize": "네이버페이 상품권 5,000원권 20명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-30",
-   "url": "https://blog.naver.com/airgokr1219/224524903489",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-e0cdcf4914",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026 생활체육포털 홈페이지 만족도조사",
-   "org": "서울특별시(체육진흥과)",
-   "prize": "모바일 커피 쿠폰 50명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-28",
-   "url": "https://sports.seoul.go.kr/main/board/1/8419/board_view.do",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-dc6c6fc7f6",
-   "sources": [
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-24"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 국립호남권생물자원관 SNS 이용 만족도 조사",
-   "org": "국립호남권생물자원관",
-   "prize": "메가커피 HOT 아메리카노 50명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://form.naver.com/response/FfwrcEo28VW",
-   "noLogin": true,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-b6ec7615e1",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "nalmada",
-   "source_id": "",
-   "title": "2026년 부천시를 빛낸 탄소중립 뉴스 시민투표",
-   "org": "부천시",
-   "prize": "작은 에코백 (100명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://form.naver.com/response/21n108KCN4j",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-c5cdaccf00",
-   "sources": [
-    "nalmada"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-25"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2027 금천하모니축제 구민 의견조사",
-   "org": "금천문화재단·서울특별시 금천구",
-   "prize": "커피 쿠폰 5,000원 상당 100명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLScABmVp1OgGAXmB6z6nAAXPAvdrS0aFzXOMGoo56AahMK91WA/viewform",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-503a44cb22",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "nalmada",
-   "source_id": "",
-   "title": "2027 금천하모니축제 발전방안 수립을 위한 설문조사",
-   "org": "서울특별시 금천구(문화체육과)",
-   "prize": "5천원 상당 커피쿠폰 (100명 추첨)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-28",
-   "url": "https://www.geumcheon.go.kr/portal/selectBbsNttView.do?bbsNo=4&key=293&nttNo=272283",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-d35ceacd72",
-   "sources": [
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-24"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "CU get커피 기상 유형 댓글 이벤트",
-   "org": "CU",
-   "prize": "get핫아메리카노L 1잔 30명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2027-01-04",
-   "url": "https://www.instagram.com/p/DhMCHywpb9V/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-7984e2fb74",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "건설연에 바란다! 새해 응원 댓글 이벤트 (한국건설기술연구원)",
-   "org": "한국건설기술연구원",
-   "prize": "네이버페이 포인트 3,000원권 100명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-30",
-   "url": "https://blog.naver.com/feel_kict/224525035470",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-e878b91d82",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "고객만족도 설문조사 참여하고 네이버페이 받자",
-   "org": "EBS",
-   "prize": "네이버페이 5천원권 400명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2027-01-13",
-   "url": "https://www.ebs.co.kr/customer/service/event/progressionofevent/1354589277556",
-   "noLogin": false,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-32931b4c31",
-   "sources": [
-    "utilpick",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "노년 자살예방 영상 '내 일상의 따뜻한 연결' 시청 및 퀴즈 참여",
-   "org": "서울시자살예방센터",
-   "prize": "다이소 5,000원 기프티콘 300명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-29",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdxDsIQkrq0hI_2BnB-rZpNF4I8_rn1asyg1hw38zdCYm6gxA/viewform",
-   "noLogin": false,
-   "sns": true,
-   "quick": true,
-   "answer": "",
-   "category": "quiz",
-   "highValue": false,
-   "id": "ev-dcea3cd5ff",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "농심 카프리썬 상상 굿즈 댓글 이벤트",
-   "org": "농심",
-   "prize": "카프리썬 키캡 키링+카프리썬 랜덤 1박스 20명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "2026-12-30",
-   "url": "https://www.instagram.com/p/DhMJEgkpL9A/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-03b37948d8",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "대국민 감사만족도 조사",
-   "org": "건강보험심사평가원 감사실",
-   "prize": "온라인 상품권(커피 교환권) 추첨 (인원 미공지)",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=452535d826d14730873d821947a18e31",
-   "noLogin": false,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": false,
-   "id": "ev-8d42d8580b",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-25"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "삼천리 온라인 사보 퀴즈 풀고 커피받자",
-   "org": "삼천리",
-   "prize": "메기커피 기프티콘 20명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://sabo.samchully.co.kr/202612/event.php",
-   "noLogin": false,
-   "sns": true,
-   "quick": true,
-   "answer": "",
-   "category": "quiz",
-   "highValue": false,
-   "id": "ev-8e926377b7",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "서울교육ON 댓글로 카톡 선물하기 상품권 받자",
-   "org": "서울특별시 교육청",
-   "prize": "카카오톡 선물하기 5천원권 100명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://www.instagram.com/p/Dgod42PjWbi/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-93e74c0ce8",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "연안포털 연안상식 퀴즈 이벤트",
-   "org": "해양수산부(해양공간정책과)",
-   "prize": "모바일 기프티콘 5,000원권 100명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://coast.mof.go.kr/coastScene/event/quiz.do",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "4번 (해수욕장 시설 이용료)",
-   "category": "quiz",
-   "highValue": false,
-   "id": "ev-d967d46417",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "평택시 블로그 이웃추가 이벤트",
-   "org": "평택시",
-   "prize": "아메리카노 기프티콘 50명 추첨",
-   "deadline": "2026-12-28",
-   "time": "",
-   "announce": "",
-   "url": "https://blog.naver.com/pt_story/224525116446",
-   "noLogin": false,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-ceb0d09029",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
   {
    "source": "utilpick",
    "source_id": "",
@@ -1258,6 +625,30 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "2026년 세종시 공영자전거 어울링 이용만족도 조사",
+   "org": "세종도시교통공사",
+   "prize": "투썸플레이스 기프티콘 5,000원권 (300명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "18:00",
+   "announce": "",
+   "url": "https://form.naver.com/response/7crgoVNlsDM",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-6a64159f9d",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "한국중부발전 「비전 2040」 전략 공유도 설문조사 이벤트",
    "org": "한국중부발전",
    "prize": "투썸플레이스 아메리카노 T 100명 추첨",
@@ -1463,7 +854,8 @@
    "id": "ev-9942db8d3d",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-23"
@@ -1634,7 +1026,8 @@
    "id": "ev-3b4668325f",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-23"
@@ -1739,7 +1132,7 @@
    "prize": "투썸플레이스 망고생 케이크(50명 추첨)·애플망고주스R+아메리카노R(50명 추첨)",
    "deadline": "2026-12-31",
    "time": "",
-   "announce": "",
+   "announce": "2027-01-07",
    "url": "https://www.aceetf.co.kr/cs/notice/7544",
    "noLogin": true,
    "sns": false,
@@ -1749,7 +1142,8 @@
    "highValue": true,
    "id": "ev-6c0abd025e",
    "sources": [
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-20"
@@ -2246,7 +1640,8 @@
    "sources": [
     "seed",
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
@@ -2344,6 +1739,30 @@
    ],
    "categoryLabel": "공모",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "제주관광공사 연구조사 보고서에 대한 만족도 조사",
+   "org": "제주관광공사",
+   "prize": "네이버페이 포인트 1만원 (300명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "2027-01-05",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSeHKSbxKjcdCf2s5UIxBi5b5FTiA30epXVzxa7X8l-MZTXGSg/viewform",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-07120c6670",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
   },
   {
    "source": "utilpick",
@@ -2677,6 +2096,52 @@
    "first_seen": "2026-12-20"
   },
   {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "2026 서울시자살예방센터 10대 뉴스 '올해의 사업' 투표",
+   "org": "서울시자살예방센터 (웹진 SIGNAL)",
+   "prize": "기프티콘 5,000원 상당 — 기프티콘 5,000원 상당 100명 추첨",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfIR2Hm-96_bVvwb2W-jGJmISWN6AexELEpkPXLco07bxhaMw/viewform",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-90ed18454b",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "2026년 겨울호 독자 후기",
+   "org": "한국교통안전공단 · 경성미디어그룹 (TS 매거진)",
+   "prize": "커피 교환권(메일 발송)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSeuo12tvBzaOSwT7iZybQRBtnSe7Kehxuimef7Qv4YSysRxRQ/viewform",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-e114d3f14e",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
+  },
+  {
    "source": "utilpick",
    "source_id": "",
    "title": "2026년 노원문화재단 고객만족도 조사 (개인고객용)",
@@ -2982,7 +2447,8 @@
    "id": "ev-70ac3ac37a",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-23"
@@ -3342,6 +2808,31 @@
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "해양수산부 수산정보업무포털 서비스 품질 향상 설문조사",
+   "org": "해양수산부 수산직불제팀",
+   "prize": "모바일 기프티콘 (20명 추첨)",
+   "deadline": "2026-12-31",
+   "time": "",
+   "announce": "",
+   "url": "https://ext.fips.go.kr/common/popup/f_questionPopup.jsp",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-7b098b1743",
+   "sources": [
+    "utilpick",
+    "nalmada",
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
   },
   {
    "source": "utilpick",
@@ -4053,7 +3544,8 @@
    "id": "ev-2101f0aa5e",
    "sources": [
     "utilpick",
-    "nalmada"
+    "nalmada",
+    "yeokdaega"
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-25"
@@ -4249,6 +3741,29 @@
    "first_seen": "2026-12-20"
   },
   {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "한국창의재단 크레존 시범 오픈 기념 이벤트",
+   "org": "한국창의재단 (크레존)",
+   "prize": "투썸플레이스 아메리카노 — 투썸플레이스 아메리카노 매일 5명 추첨(폼 표기 총 150명 추첨)",
+   "deadline": "2027-01-20",
+   "time": "",
+   "announce": "2027-01-26",
+   "url": "https://forms.gle/CtaSZa8qwXymbYX98",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-19f7f4500f",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-29"
+  },
+  {
    "source": "utilpick",
    "source_id": "",
    "title": "[독립기념관] 웹진 2026 Vol.442 겨울호 — 독립 타임라인을 맞혀라!",
@@ -4291,7 +3806,8 @@
    "highValue": false,
    "id": "ev-63caa76354",
    "sources": [
-    "utilpick"
+    "utilpick",
+    "yeokdaega"
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-23"
@@ -4485,6 +4001,53 @@
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "<미디어 이슈 & 트렌드> 77호 퀴즈 이벤트",
+   "org": "한국방송통신전파진흥원 (KCA)",
+   "prize": "메가MGC커피 아메리카노 모바일교환권 — 메가MGC커피 아메리카노 100명 추첨",
+   "deadline": "2027-01-31",
+   "time": "",
+   "announce": "",
+   "url": "https://www.kca.kr/Media_Issue_Trend/vol77/event.html",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "quiz",
+   "highValue": false,
+   "id": "ev-172303bf83",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "퀴즈",
+   "first_seen": "2026-12-29"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "《바이오세이프티》 27권 6호 바이오 퀴즈 이벤트",
+   "org": "한국바이오안전성정보센터",
+   "prize": "아메리카노 Tall 교환권 (구독자 30명 추첨)",
+   "deadline": "2027-01-31",
+   "time": "",
+   "announce": "",
+   "url": "https://form.naver.com/response/LKLgrxNgNZs",
+   "noLogin": true,
+   "sns": true,
+   "quick": true,
+   "answer": "1) 생물다양성 / 2) 카르타헤나 의정서",
+   "category": "quiz",
+   "highValue": false,
+   "id": "ev-ceb0acd400",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "퀴즈",
+   "first_seen": "2026-12-29"
   },
   {
    "source": "utilpick",
