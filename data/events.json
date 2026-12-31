@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-12-30T12:43:31+09:00",
- "today": "2026-12-30",
- "count": 170,
+ "generated_at": "2026-12-31T12:42:20+09:00",
+ "today": "2026-12-31",
+ "count": 169,
  "counts": {
-  "noLogin": 112,
-  "sns": 62,
-  "quick": 72,
-  "highValue": 86,
-  "withAnswer": 34,
+  "noLogin": 113,
+  "sns": 63,
+  "quick": 69,
+  "highValue": 85,
+  "withAnswer": 31,
   "newToday": 9
  },
  "sources": [
@@ -15,14 +15,14 @@
    "name": "utilpick",
    "label": "유틸픽 경품픽",
    "url": "https://utilpick.com/events",
-   "fetched": 158,
+   "fetched": 154,
    "ok": true
   },
   {
    "name": "yeokdaega",
    "label": "오늘역대가",
    "url": "https://yeokdaega.pages.dev/events/",
-   "fetched": 98,
+   "fetched": 99,
    "ok": true
   },
   {
@@ -37,7 +37,7 @@
    "name": "nalmada",
    "label": "날마다.이벤트",
    "url": "https://event.nalmada.net/",
-   "fetched": 93,
+   "fetched": 90,
    "ok": true
   },
   {
@@ -49,248 +49,6 @@
   }
  ],
  "events": [
-  {
-   "source": "yeokdaega",
-   "source_id": "",
-   "title": "2026 정부24 개선의견 이벤트",
-   "org": "행정안전부 정부24",
-   "prize": "네이버페이 1만원권 — 네이버페이 1만원권 400명 추첨",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://blog.naver.com/korea_gov/224511579543",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": true,
-   "id": "ev-def4a78940",
-   "sources": [
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-21"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 12월 안산톡톡 독자참여 이벤트 — 2027년 새해를 맞아 안산시에 대한 바람을 보내주세요!",
-   "org": "안산시(안산톡톡)",
-   "prize": "1만원 상당 모바일 상품권 100명 추첨",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://form.naver.com/response/H451O4QEx3V",
-   "noLogin": false,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "survey",
-   "highValue": true,
-   "id": "ev-30bb0df0cf",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 한국콘텐츠진흥원 SNS 이용 만족도 및 정책사업 체감도 조사",
-   "org": "한국콘텐츠진흥원(KOCCA)",
-   "prize": "네이버페이 포인트 1만원권 (250명 추첨)",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://form.naver.com/response/9y1ZKj5HJeS",
-   "noLogin": true,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "survey",
-   "highValue": true,
-   "id": "ev-706e0e8b21",
-   "sources": [
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "설문",
-   "first_seen": "2026-12-26"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "국민통합위원회 웹진 2026년 12월호 「마음을 잇다」 발행 기념 퀴즈 이벤트",
-   "org": "국민통합위원회",
-   "prize": "네이버 포인트 1만원 교환권 (50명 추첨)·편의점 모바일 5천원 상품권 (100명 추첨)",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "2026-12-31",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfEg4RdhZgzM_33MEqchv_gh-kfqlKKx2iOf6nU-JudKYZkpA/viewform",
-   "noLogin": true,
-   "sns": true,
-   "quick": true,
-   "answer": "④ 대한민국 국민통합 런",
-   "category": "quiz",
-   "highValue": true,
-   "id": "ev-b0c1cea73a",
-   "sources": [
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-28"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "자이 매거진 BEYOND A. 2026 연말 우체통 이벤트",
-   "org": "GS건설 자이 매거진 BEYOND A.",
-   "prize": "그랜드 인터컨티넨탈 서울 파르나스 웨이루 셰프 시그니처 식사권(2인) 2명 추첨 · 아웃백 기프트카드 5만원권 20명 추첨 · 투썸플레이스 스초생 30명 추첨",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "2026-12-31",
-   "url": "https://beyondapartment.kr/events/xi-298-2",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "event",
-   "highValue": true,
-   "id": "ev-2e6048684a",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-30"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "건설근로자공제회와 함께하는 겨울철 낱말 퀴즈이벤트",
-   "org": "건설근로자공제회",
-   "prize": "메가커피 상품권 (추첨, 인원 미표기)",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdtogpS8OlCVRXD0tSkSKhraArBs2tgusnXUhfwzDNZXR9e_Q/viewform",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "",
-   "category": "quiz",
-   "highValue": false,
-   "id": "ev-9452835d39",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-25"
-  },
-  {
-   "source": "seed",
-   "source_id": "",
-   "title": "월간 <서울의회> 웹진 vol.290 낱말퀴즈",
-   "org": "서울특별시의회",
-   "prize": "투썸 떠먹는 아박 + 아메리카노 10명 추첨",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://webzine.smc.seoul.kr/2026/12/event.html",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "가로: 시민 · 상생협력 · 책임의정 / 세로: 알파쉽 · 기초의원 · 도시경쟁력",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-07e588aac7",
-   "sources": [
-    "seed",
-    "utilpick",
-    "nalmada",
-    "yeokdaega"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-20"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "한국여성과학기술인육성재단 W브릿지레터 친구 태그 이벤트",
-   "org": "한국여성과학기술인육성재단",
-   "prize": "메가MGC커피 아메리카노 10명 추첨",
-   "deadline": "2026-12-30",
-   "time": "",
-   "announce": "",
-   "url": "https://www.instagram.com/p/DhMr4TaT8hc/",
-   "noLogin": false,
-   "sns": true,
-   "quick": false,
-   "answer": "",
-   "category": "event",
-   "highValue": false,
-   "id": "ev-be0e941d06",
-   "sources": [
-    "utilpick"
-   ],
-   "categoryLabel": "이벤트",
-   "first_seen": "2026-12-23"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "'모두의AI 칭찬왕' 신청 — 모두의 AI 활용 사례 공모",
-   "org": "과학기술정보통신부·정보통신산업진흥원(NIPA)",
-   "prize": "상품권 3만원 (총 150건 선정)",
-   "deadline": "2026-12-31",
-   "time": "00:00",
-   "announce": "",
-   "url": "https://form.naver.com/response/6Fgizf0uFa7",
-   "noLogin": true,
-   "sns": false,
-   "quick": false,
-   "answer": "",
-   "category": "contest",
-   "highValue": true,
-   "id": "ev-62fd94f458",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "공모",
-   "first_seen": "2026-12-26"
-  },
-  {
-   "source": "utilpick",
-   "source_id": "",
-   "title": "2026년 12월 '이달의 나라사랑 퀴즈' (광주백범기념관)",
-   "org": "광주백범기념관",
-   "prize": "모바일 문화상품권 5,000원 10명 추첨",
-   "deadline": "2026-12-31",
-   "time": "12:00",
-   "announce": "2026-12-31",
-   "url": "https://gjkimkoo.or.kr/theme/actstyle/html/sub5/01.php",
-   "noLogin": true,
-   "sns": false,
-   "quick": true,
-   "answer": "1) 전상엽 / 2) 김옥균 / 3) 평화의 소녀상",
-   "category": "quiz",
-   "highValue": true,
-   "id": "ev-cf04eeac45",
-   "sources": [
-    "utilpick",
-    "nalmada"
-   ],
-   "categoryLabel": "퀴즈",
-   "first_seen": "2026-12-23"
-  },
   {
    "source": "seed",
    "source_id": "",
@@ -2770,6 +2528,53 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "2026년 인천교통공사 Highlight Report 의견 조사",
+   "org": "인천교통공사",
+   "prize": "스타벅스 모바일 교환권 1만원 상당 (10명 추첨)",
+   "deadline": "2027-01-03",
+   "time": "23:30",
+   "announce": "2027-01-06",
+   "url": "https://form.naver.com/response/3MpgPjaaFIb",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-e7d76d446e",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-31"
+  },
+  {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "강원특별자치도교육청·강원경찰청 청소년 도박 예방 웹드라마 시청자 퀴즈",
+   "org": "강원특별자치도교육청·강원경찰청",
+   "prize": "네이버페이 1만원권 — 네이버페이 1만원권 100명 추첨",
+   "deadline": "2027-01-03",
+   "time": "",
+   "announce": "2026-12-31",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdhf4ROobEDr8sOL6XPoiycMbUzkPrBm5qR-v3DNCbay_g-oQ/viewform",
+   "noLogin": true,
+   "sns": true,
+   "quick": true,
+   "answer": "",
+   "category": "quiz",
+   "highValue": true,
+   "id": "ev-66e3799524",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "퀴즈",
+   "first_seen": "2026-12-31"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "참여 댓글 남기고 신세계상품권 10만원 노리자",
    "org": "라움클린",
    "prize": "신세계상품권 10만원권 2명 추첨, 배달의민족 상품권 2만원권 5명 추첨, 스타벅스 교환권 1만원권 10명 추첨",
@@ -2934,6 +2739,29 @@
   {
    "source": "utilpick",
    "source_id": "",
+   "title": "특수교육 실태조사 데이터 활용 시스템 '명칭' 공모전 (국립특수교육원)",
+   "org": "국립특수교육원",
+   "prize": "최우수 상품권 20만원 / 우수 상품권 5만원 (총 25만원)",
+   "deadline": "2027-01-04",
+   "time": "",
+   "announce": "2027-01-11",
+   "url": "https://www.nise.go.kr/boardCnts/view.do?boardID=13&boardSeq=745459&lev=0&m=0301&opType=N&page=1&s=nise&searchType=null&statusYN=W",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "contest",
+   "highValue": true,
+   "id": "ev-fd7cc465ff",
+   "sources": [
+    "utilpick"
+   ],
+   "categoryLabel": "공모",
+   "first_seen": "2026-12-31"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
    "title": "[비짓부산] 겨울관광 특화페이지 '올 겨울, 나에게 필요한 부산처방은?' 이벤트",
    "org": "부산관광공사",
    "prize": "부산 온기 꾸러미(부기 파우치·때타월·핸드타월·수제비누·미니 문어 괄사) 150명 추첨",
@@ -3026,6 +2854,31 @@
    ],
    "categoryLabel": "설문",
    "first_seen": "2026-12-25"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "2026 생활건강체육진흥회 연말 설문조사",
+   "org": "생활건강체육진흥회",
+   "prize": "우수 의견 모바일 상품권 2만원권 (10명 추첨) · 정성 응답 모바일 상품권 5,000원권 (90명 추첨), 총 100명 추첨",
+   "deadline": "2027-01-05",
+   "time": "",
+   "announce": "2027-01-21",
+   "url": "https://www.araform.kr/form/service/MQO4X3",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-bb64b21519",
+   "sources": [
+    "utilpick",
+    "nalmada",
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-31"
   },
   {
    "source": "utilpick",
@@ -3242,6 +3095,29 @@
    "first_seen": "2026-12-30"
   },
   {
+   "source": "yeokdaega",
+   "source_id": "",
+   "title": "우체국물류지원단 예산 운용 적정성 설문조사",
+   "org": "우체국물류지원단",
+   "prize": "모바일 상품권 1만원권(종류 미표기) — 모바일 상품권 1만원권 30명 추첨",
+   "deadline": "2027-01-08",
+   "time": "",
+   "announce": "",
+   "url": "https://form.naver.com/response/JYEFNB3PWv4",
+   "noLogin": true,
+   "sns": false,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-95ba9309e7",
+   "sources": [
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-31"
+  },
+  {
    "source": "utilpick",
    "source_id": "",
    "title": "2027년 광명시 시민과의 대화 사전 설문조사",
@@ -3315,6 +3191,30 @@
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "맥스봉 탐구생활 ─ 2027년, 맥스봉에게 새해 덕담 한마디!",
+   "org": "CJ올리브네트웍스(맥스봉 탐구생활)",
+   "prize": "네이버페이 포인트 쿠폰 3,000원 (참여자 전원)",
+   "deadline": "2027-01-08",
+   "time": "",
+   "announce": "2027-01-13",
+   "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=xfVq7k9oOUWetmR5OvCAJ4TgmR4Tbg1IkriubUI5MFpUNUhSTkZWUVFTS0ZURlJLT1czNVJLTkk0Ty4u",
+   "noLogin": true,
+   "sns": false,
+   "quick": true,
+   "answer": "",
+   "category": "event",
+   "highValue": false,
+   "id": "ev-7bd879d53d",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "이벤트",
+   "first_seen": "2026-12-31"
   },
   {
    "source": "utilpick",
@@ -3414,6 +3314,55 @@
    ],
    "categoryLabel": "이벤트",
    "first_seen": "2026-12-20"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "2026 한국벤처투자(KVIC) 기관 만족도 조사",
+   "org": "한국벤처투자(KVIC)",
+   "prize": "네이버페이 포인트 3,000원 기프티콘 (30명 추첨)",
+   "deadline": "2027-01-10",
+   "time": "",
+   "announce": "2027-01-12",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfSFEMSjEMBnuR_Hh13ei9LgDtAY_aKMQ7zGBBTf1_DmdwSpw/viewform",
+   "noLogin": true,
+   "sns": true,
+   "quick": false,
+   "answer": "",
+   "category": "survey",
+   "highValue": false,
+   "id": "ev-3eaaa16dee",
+   "sources": [
+    "utilpick",
+    "nalmada",
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-31"
+  },
+  {
+   "source": "utilpick",
+   "source_id": "",
+   "title": "사이버한국외대 X 중앙일보 '책 읽는 우리' 12월 추천 도서 증정 이벤트",
+   "org": "사이버한국외국어대학교·중앙일보",
+   "prize": "추천 도서 1권 (15권 중 1권 선택, 30명 추첨 — 도서 1권당 2명 추첨)",
+   "deadline": "2027-01-10",
+   "time": "",
+   "announce": "2027-01-13",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdRShuYeGVkUa1QWH2MRagG5c1s_YVa4fkQR7cx2YQeHakkhA/viewform",
+   "noLogin": true,
+   "sns": true,
+   "quick": false,
+   "answer": "",
+   "category": "event",
+   "highValue": false,
+   "id": "ev-19a9d078c4",
+   "sources": [
+    "utilpick",
+    "nalmada"
+   ],
+   "categoryLabel": "이벤트",
+   "first_seen": "2026-12-31"
   },
   {
    "source": "utilpick",
@@ -3579,6 +3528,30 @@
    ],
    "categoryLabel": "퀴즈",
    "first_seen": "2026-12-27"
+  },
+  {
+   "source": "nalmada",
+   "source_id": "",
+   "title": "2026년 WE호텔제주 고객 만족도 설문 — 더 나은 WE호텔제주를 위한 의견",
+   "org": "WE호텔제주",
+   "prize": "1등 WE호텔제주 슈페리어룸 1박 숙박권(1명 추첨) · 2등 오아 에어리 소닉 드라이기(2명 추첨) · 3등 올리브영 상품권 1만원권(2명 추첨)",
+   "deadline": "2027-01-17",
+   "time": "",
+   "announce": "2027-01-19",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSf7OqazIEAaMcdq3lmENJTaMrQzD5VXYFn9-ODLwU7ETO-mkQ/viewform",
+   "noLogin": true,
+   "sns": true,
+   "quick": true,
+   "answer": "",
+   "category": "survey",
+   "highValue": true,
+   "id": "ev-4d178fbc08",
+   "sources": [
+    "nalmada",
+    "yeokdaega"
+   ],
+   "categoryLabel": "설문",
+   "first_seen": "2026-12-31"
   },
   {
    "source": "utilpick",
